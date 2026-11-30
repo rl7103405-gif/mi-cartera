@@ -3045,7 +3045,7 @@ function normalizaCuentasCfg(sl, base) {
 // (29-nov-2026, Beto: "basta con los últimos 4 dígitos") la terminacion de una tarjeta: exactamente 4 digitos o nada. Se ve como
 // "<nombre> ·1234"; sin nombre, "Tarjeta ·1234". Nunca se guarda ni se muestra mas que eso
 // (29-nov-2026, revision) en Fundview la terminacion espera a los terminos: el aviso de privacidad dice que no se piden "los numeros de tus tarjetas".
-// Detras de CFG.terminacion (armar.mjs no lo pone por omision); sin el, ni se pide, ni se guarda, ni se muestra. La familia no cambia
+// Detras de CFG.terminacion (desde el 29-nov armar.mjs lo pone siempre en Fundview, con los terminos 2026-11-30 y un candado del aviso); sin el, ni se pide, ni se guarda, ni se muestra. La familia no cambia
 const CON_TERM = !CFG.multi || CFG.terminacion === true;
 if (!CON_TERM) document.documentElement.classList.add('sin-term');
 function termTdc(x) { return CON_TERM && (typeof x === 'string' && /^[0-9]{4}$/.test(x)) ? x : ''; }
@@ -4668,8 +4668,11 @@ fvGlobal.fvElegirFactor = tipo => {
 fvGlobal.fvCodReenviar = () => { if (fvSms.ctx && fvSmsFalta(fvSms.ctx.quien) === 0) { fvErr('codigo', ''); return fvSmsReenviar(fvSms.ctx); } };
 // version de terminos que se acepta al crear la cuenta y al volver a pedirlos (usuarios/<uid>.terminos). Formato AAAA-MM o AAAA-MM-DD: se comparan como texto.
 // Al cambiar el texto de copias\fundview-legal.html: subir FV_TERMINOS y reescribir FV_TERMINOS_CAMBIOS. Lo dice la pantalla "Actualizamos los términos y el aviso"
-const FV_TERMINOS = '2026-11-27';   // (27-nov-2026) ya no es prueba privada: la lista de espera invita sola (decision de Beto)
+const FV_TERMINOS = '2026-11-30';   // (29-nov-2026) la terminacion de la tarjeta (ultimos 4 digitos, opcional); el 27-nov: ya no es prueba privada
 const FV_TERMINOS_CAMBIOS = [
+  // 29-nov-2026: la terminacion de una tarjeta (CFG.terminacion, siempre prendida por armar.mjs; candado del aviso alla)
+  'Si quieres, puedes anotar los últimos 4 dígitos de una tarjeta para reconocerla. Es opcional, nunca te pedimos el número completo y solo los usamos para mostrarte tu tarjeta en la app.',
+  'Si aceptaste antes del 27 de noviembre, también cambió esto:',
   // 27-nov-2026: se quita el letrero de "prueba privada, solo con personas que Roberto conoce" (la lista de espera invita sola a quien se anote)
   'Fundview ya no es una prueba privada: cualquier persona de 18 años o más puede anotarse en la lista de espera y recibir su invitación. Lo que se hace con tus datos no cambió.',
   'Si aceptaste antes del 24 de noviembre, también cambió esto:',
