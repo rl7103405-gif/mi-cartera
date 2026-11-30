@@ -495,18 +495,14 @@ nav{position:sticky;top:0;z-index:100;background:var(--nav-bg);backdrop-filter:b
 /* TABS */
 .tabs{display:flex;border-bottom:0.5px solid var(--border);background:linear-gradient(90deg,var(--bg) 30%,transparent) left center/40px 100% no-repeat local,linear-gradient(270deg,var(--bg) 30%,transparent) right center/40px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,var(--sombra-scroll,rgba(26,46,34,.18)),transparent) left center/14px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,var(--sombra-scroll,rgba(26,46,34,.18)),transparent) right center/14px 100% no-repeat scroll,var(--bg);position:sticky;top:54px;z-index:99;overflow-x:auto}
 .tabs::-webkit-scrollbar{display:none}
-.tab{flex:0 0 auto;background:none;border:0;font:inherit;min-height:44px;padding:12px 14px;font-size:13px;color:var(--muted);text-align:center;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tab{flex:0 0 auto;background:none;border:0;font:inherit;min-height:44px;padding:12px var(--tab-pad,14px);font-size:13px;color:var(--muted);text-align:center;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
 .tab.active{color:var(--purple);border-bottom-color:var(--purple)}
 /* en arena, rosa y fucsia el acento da 3.3–4.0:1 como texto; el tono oscuro pasa de 5.5:1 (la raya se queda con el acento) */
 html[data-tema='arena'] .tab.active,html[data-tema='rosa'] .tab.active,html[data-tema='fucsia'] .tab.active,
 html[data-tema='arena'] .subtabs .stab.active,html[data-tema='rosa'] .subtabs .stab.active,html[data-tema='fucsia'] .subtabs .stab.active{color:var(--accent-dark)}
 html[data-tema='grafito'] .tabs{--sombra-scroll:rgba(255,255,255,.16)}
-/* (25-nov-2026) cuando no caben en un renglon (telefono), dos renglones parejos y todas a la vista: con Deudas,
-   Resumen y Perfil quedaban fuera de la pantalla y nadie sabia que la barra se deslizaba. La clase y --cols las pone acomodarTabs() */
-.tabs.tabs-dos{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));overflow:visible;background:var(--bg)}
-.tabs.tabs-dos .tab{padding:10px 2px;font-size:12.5px;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.tabs.tabs-chica .tab{font-size:11px}
-@media(max-width:899px){.arr-tabs{height:88px}}
+/* (29-nov-2026, Beto: "no me gusta que salgan en dos lineas") las pestañas van SIEMPRE en un renglon que se desliza de lado;
+   la sombra de las orillas dice que hay mas y showPage lleva la elegida a la vista. Se quito acomodarTabs (25-nov) */
 /* Foco visible con teclado (antes outline:none en los campos). El selector gana a .field input / .login-field input. */
 .field input:focus-visible,.field select:focus-visible,.field textarea:focus-visible,.login-field input:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible,[role="button"]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .tab:focus-visible{outline-offset:-3px}
@@ -882,7 +878,8 @@ html[data-tema='grafito'] .cat-tipo-op.on>span{color:#14171a}
 /* sin la clase .btn a proposito: en Fundview .btn::first-letter se pone en mayuscula y aqui el texto empieza con el nombre que escribio la persona */
 .saldos-x-btn{font:inherit;font-size:13px;padding:9px 12px;min-height:44px;border:0.5px solid var(--border2);border-radius:var(--rs);background:var(--bg3);color:var(--text);cursor:pointer;text-align:left}
 #saldos-x[hidden]{display:none!important}
-#cx-cards[hidden],#gasto-fuente-x[hidden],#ingreso-destino-x[hidden],#cx-nuevo-tdc-campos[hidden]{display:none!important}
+#cx-cards[hidden],#gasto-fuente-x[hidden],#ingreso-destino-x[hidden],#cx-nuevo-tdc-campos[hidden],#cx-nuevo-term-f[hidden]{display:none!important}
+html.sin-term .f-term{display:none!important}
 .desliza-pista{display:flex;align-items:center;justify-content:center;height:46px;margin-top:4px;font-size:13px;color:var(--muted);text-align:center}
 .desliza-pista[hidden]{display:none}
 /* el monto con error se ve rojo aunque tenga el foco (el anillo verde lo tapaba) */
@@ -935,7 +932,7 @@ html[data-tema='grafito'] .desliza-dlg.tono-ok{--ok:#2f6f4f}
 }
 
 /* TOAST */
-.toast{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(80px);background:var(--bg3);border:0.5px solid var(--border2);border-radius:20px;padding:10px 20px;font-size:14px;color:var(--text);transition:transform 0.3s ease;white-space:nowrap;z-index:999}
+.toast{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(80px);background:var(--bg3);border:0.5px solid var(--border2);border-radius:20px;padding:10px 20px;font-size:14px;color:var(--text);transition:transform 0.3s ease;white-space:normal;width:max-content;max-width:min(92vw,480px);text-align:center;z-index:999}
 .toast.show{transform:translateX(-50%) translateY(0)}
 .status{font-size:12px;color:var(--muted);text-align:center;margin-top:16px;padding-bottom:20px}
 .status-btn{cursor:pointer;width:fit-content;max-width:100%;margin-left:auto;margin-right:auto;min-height:44px;box-sizing:border-box;display:block;padding:13px 12px;line-height:18px;   /* bloque, no flex: en Fundview ::first-letter no llega a un contenedor flex */
@@ -2444,6 +2441,8 @@ html[data-tema='grafito'] #cal-filtro .type-opt.active>span{color:#14171a}
         <button type="button" class="btn btn-purple" id="cx-nuevo-bolsa-btn">encender inversiones</button>
       </div>
       <div id="cx-nuevo-tdc" hidden>
+        <!-- (29-nov-2026) la terminacion: con ella el nombre es opcional ("Tarjeta ·1234"). Solo 4 digitos -->
+        <div class="field f-term" id="cx-nuevo-term-f"><label for="cx-nuevo-term">terminación: los últimos 4 dígitos (opcional)</label><input type="text" id="cx-nuevo-term" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off" placeholder="ej. 1234"></div>
         <div class="row2" id="cx-nuevo-tdc-campos">
           <div class="field"><label for="cx-nuevo-corte">día de corte</label><input type="number" id="cx-nuevo-corte" min="1" max="31" step="1" inputmode="numeric" placeholder="del 1 al 31"></div>
           <div class="field"><label for="cx-nuevo-deuda">lo que debes hoy (opcional)</label><input type="number" id="cx-nuevo-deuda" min="0" step="0.01" inputmode="decimal" placeholder="ej. 800"></div>
@@ -3037,9 +3036,25 @@ function normalizaCuentasCfg(sl, base) {
       nombre: (nm => (CFG.multi && nm === NOM_VIEJO_FV[k]) ? nm.charAt(0).toUpperCase() + nm.slice(1) : nm)(nomDe(c.nombre) || nomDe(b.nombre) || s.nom),
       corte: corteDe(c.corte) ?? corteDe(b.corte) ?? (s.corte || 1)};
     if (s.garantizable) out[k].modo = (c.modo === 'garantizada' || c.modo === 'normal') ? c.modo : (b.modo === 'garantizada' ? 'garantizada' : 'normal');
+    // (29-nov-2026) terminacion de una tarjeta: SOLO 4 digitos, y solo si viene en lo leido (sin respaldo del aparato: lo que no trae el
+    // servidor no existe). Sin terminacion la clave no se pone, asi la configuracion de quien no la usa no cambia de forma
+    if (s.tipo === 'tarjeta' && termTdc(c.term)) out[k].term = termTdc(c.term);
   });
   return out;
 }
+// (29-nov-2026, Beto: "basta con los últimos 4 dígitos") la terminacion de una tarjeta: exactamente 4 digitos o nada. Se ve como
+// "<nombre> ·1234"; sin nombre, "Tarjeta ·1234". Nunca se guarda ni se muestra mas que eso
+// (29-nov-2026, revision) en Fundview la terminacion espera a los terminos: el aviso de privacidad dice que no se piden "los numeros de tus tarjetas".
+// Detras de CFG.terminacion (armar.mjs no lo pone por omision); sin el, ni se pide, ni se guarda, ni se muestra. La familia no cambia
+const CON_TERM = !CFG.multi || CFG.terminacion === true;
+if (!CON_TERM) document.documentElement.classList.add('sin-term');
+function termTdc(x) { return CON_TERM && (typeof x === 'string' && /^[0-9]{4}$/.test(x)) ? x : ''; }
+const NOM_TDC_SOLO = () => CFG.multi ? 'Tarjeta' : 'tarjeta';
+const nomConTerm = (nombre, term) => termTdc(term) ? (String(nombre || '').trim() || NOM_TDC_SOLO()) + ' ·' + term : String(nombre || '');
+// el nombre con el que se ve (y se compara) una cuenta fija configurada: nombre + terminacion si la tiene
+const nomCfg = c => c ? nomConTerm(c.nombre, c.term) : '';
+// lo que se escribio en un campo de terminacion: '' (vacio), los 4 digitos, o null si no son 4 digitos
+const leerTerm = v => { if (!CON_TERM) return ''; const t = String(v == null ? '' : v).trim(); return t === '' ? '' : (/^[0-9]{4}$/.test(t) ? t : null); };
 const leerLS = k => { try { return JSON.parse(localStorage.getItem(lsKey(k)) || 'null'); } catch (e) { return null; } };
 const CUENTAS_INI = CFG.configurable ? normalizaCuentasCfg(CFG.cuentasInicial, null) : null;
 const CUENTAS_CFG = CFG.configurable ? normalizaCuentasCfg(leerLS('cuentasCfg'), CUENTAS_INI) : null;
@@ -3192,14 +3207,14 @@ const ctaApagada = id => APAGADAS.has(id);
     }
     const cf = CONF_REG && CONF_REG[c.id];
     if (cf) {
-      const n = cf.nombre;
+      const n = nomCfg(cf);
       c.nombre = n; if (c.banco) c.banco = n;
       if (c.ui) c.ui = {...c.ui, etq: n, dist: n, corto: n, banco: n};
       c.etq = {...(c.etq || {}), boton: n};
       if (c.tarjeta) c.etq = {...c.etq, destino: n + ' (pago)', deuda: n + ' (crédito)'};
     }
     if (CONF_REG && c.id === 'revTdcDep') {
-      const n = CONF_REG.tarjetaRev.nombre;
+      const n = nomCfg(CONF_REG.tarjetaRev);
       c.nombre = 'depósito ' + n;
       c.etq = {...(c.etq || {}), transfer: 'depósito ' + n + ' (solo retirable)', destino: 'depósito ' + n + ' (sube tu límite)'};
       if (c.ui) c.ui = {...c.ui, etq: 'depósito de ' + n};
@@ -3693,6 +3708,7 @@ function cxTipoTdc() {
   const caja = document.getElementById('cx-nuevo-tdc'); if (!caja || !CUENTAS_CFG) return;
   caja.hidden = !es; if (!es) return;
   document.getElementById('cx-nuevo-tdc-campos').hidden = !k;
+  { const f = document.getElementById('cx-nuevo-term-f'); if (f) f.hidden = !k; }
   { const d = document.getElementById('cx-nuevo-deuda'), c = d && d.closest('.field'); if (c) c.hidden = !deudaAlAltaTdc(k); }
   document.getElementById('cx-nuevo-tdc-nota').textContent = k
     ? 'Tu día de corte sale en tu estado de cuenta. Con tu tarjeta anotas tus compras y ves cuánto debes; eso sale en inicio, bajo tu total.'
@@ -3711,9 +3727,12 @@ async function agregarTarjetaFija() {
   const btn = document.getElementById('cx-nuevo-tdc-btn'), campoDeuda = document.getElementById('cx-nuevo-deuda');
   if (!btn || btn.disabled) return;
   const v = id => { const x = document.getElementById(id); return x ? String(x.value || '').trim() : ''; };
-  const nombre = v('cx-nuevo-nombre').slice(0, 24).trim(), corteTxt = v('cx-nuevo-corte'), corte = Number(corteTxt);
+  const term = leerTerm(v('cx-nuevo-term'));
+  // (29-nov-2026) con terminacion el nombre es opcional: se guarda "Tarjeta" y se ve "Tarjeta ·1234"
+  const nombre = v('cx-nuevo-nombre').slice(0, 24).trim() || (term ? NOM_TDC_SOLO() : ''), corteTxt = v('cx-nuevo-corte'), corte = Number(corteTxt);
   const previo = tdcAlta && tdcAlta.k === k ? tdcAlta : null;
-  if (!nombre) { showToast('ponle un nombre a tu tarjeta, por ejemplo el de tu banco'); return; }
+  if (term === null) { showToast(CFG.multi ? 'La terminación son los últimos 4 dígitos de tu tarjeta, solo números (por ejemplo 1234)' : 'la terminación son los últimos 4 dígitos de tu tarjeta, solo números (por ejemplo 1234)'); return; }
+  if (!nombre) { showToast('ponle un nombre a tu tarjeta (por ejemplo el de tu banco) o escribe su terminación'); return; }
   if (corteTxt === '' || !Number.isInteger(corte) || corte < 1 || corte > 31) { showToast('escribe el día de corte de tu tarjeta, del 1 al 31 (sale en tu estado de cuenta)'); return; }
   let deuda = 0;
   if (previo && (previo.duda || previo.hecho)) deuda = previo.monto;
@@ -3721,8 +3740,10 @@ async function agregarTarjetaFija() {
     if (!(Number.isFinite(dd) && dd >= 0 && dd <= 1e7)) { showToast('lo que debes hoy va como número, por ejemplo 800'); return; }
     deuda = c2(dd); }
   // dos cuentas con el mismo nombre vuelven ilegible el historial (las mismas reglas de guardarCuentas)
-  if (Object.keys(SLOTS_CFG).some(x => x !== k && normNomCta(confCta(x).nombre) === normNomCta(nombre))) { showToast('ya tienes otra cuenta con ese nombre: ponle otro a tu tarjeta'); return; }
-  if (nombreChocaConX(nombre)) { showToast(avisoNombreCuenta(nombre)); return; }
+  // (29-nov-2026) se compara el nombre con su terminacion: dos «Tarjeta» con terminaciones distintas si caben
+  const visto = nomConTerm(nombre, term);
+  if (Object.keys(SLOTS_CFG).some(x => x !== k && normNomCta(nomCfg(confCta(x))) === normNomCta(visto))) { showToast(term ? 'ya tienes otra tarjeta con ese nombre y esa terminación' : 'ya tienes otra cuenta con ese nombre: ponle otro a tu tarjeta'); return; }
+  if (nombreChocaConX(visto)) { showToast(avisoNombreCuenta(nombre)); return; }
   if (!datosCargados || cargaDesdeCache || navigator.onLine === false) { showToast('para agregar tu tarjeta necesitas señal'); return; }
   if (dineroOcupado) { showToast('espera, hay otra operación en curso'); return; }
   let recarga = false;
@@ -3736,7 +3757,7 @@ async function agregarTarjetaFija() {
       if (r !== 'ok') { showToast('no se pudo agregar tu tarjeta: inténtalo otra vez'); return; }
       tdcAlta.hecho = true; if (campoDeuda) campoDeuda.disabled = true;
     }
-    recarga = await escribirCuentasCfg(cfgConTarjetas([{k, nombre, corte}]), null, tdcAlta && tdcAlta.k === k && tdcAlta.hecho
+    recarga = await escribirCuentasCfg(cfgConTarjetas([{k, nombre, corte, term}]), null, tdcAlta && tdcAlta.k === k && tdcAlta.hecho
       ? 'lo que debes ya quedó anotado, pero tu tarjeta no se encendió: revisa tu señal e inténtalo otra vez'
       : 'no se pudo agregar tu tarjeta: revisa tu señal e inténtalo otra vez');
   } finally { if (!recarga) btn.disabled = false; }   // si guardo, la app se recarga: el boton se queda apagado
@@ -3975,11 +3996,11 @@ function pintaTotal(el, v) {
   };
   totalAnim=requestAnimationFrame(paso);
 }
-function showToast(msg) {
+function showToast(msg, ms) {
   const el = document.getElementById('toast');
   el.textContent = msg; el.classList.add('show');
   clearTimeout(el._t);
-  el._t = setTimeout(() => el.classList.remove('show'), 2200);
+  el._t = setTimeout(() => el.classList.remove('show'), ms || 2200);   // (29-nov-2026) ms: un aviso largo (el del fondo) se queda mas
 }
 // Teclado: Enter/Espacio sobre un control no nativo marcado role=button lo activa;
 // Enter en monto o nota de gasto/ingreso pulsa su botón (el bloqueo dineroOcupado sigue mandando).
@@ -7913,7 +7934,7 @@ async function procesarPendientesAtajo() {
   try{
     const resultado=await runTransaction(db, async tx=>{
       const sSnap=await tx.get(saldosRef), tSnap=await tx.get(tarjetaRef), trvSnap=await tx.get(tarjetaRevRef);
-      // lo apartado del fondo: un gasto del Atajo que lo tomaria se rechaza como los invalidos
+      // lo apartado del fondo: un gasto del Atajo que deja la cuenta bajo lo apartado SE ANOTA y se avisa (29-nov-2026, decision de Beto: un gasto real no se niega)
       const fSnapAt=await tx.get(doc(db,NS,'fondo'));
       const apAt=saneaFondo(fSnapAt.exists()?fSnapAt.data():null).saldosPorCuenta;
       const s=sSnap.exists()?sSnap.data():{};
@@ -7926,7 +7947,7 @@ async function procesarPendientesAtajo() {
       const msRevAt=trvSnap.exists()?saneaMeses(trvSnap.data().meses):[], hoyAt=hoyLocal();
       const usadoMsAt=mesesCargadoTotal(msRevAt,CORTE_TJREV,hoyAt)+mesesFaltaTotal(msRevAt,CORTE_TJREV,hoyAt);
       let cambioCuentas=false, cambioTarjeta=false, cambioTarjetaRev=false;
-      const estados=[];
+      const estados=[], bajoFondo=[];
       // fase de LECTURA (en paralelo, todas ANTES de cualquier escritura, como exige la transaccion):
       // solo lee y devuelve el dato crudo, sin validar ni acumular todavia
       const lee=async (c,tipo)=>{
@@ -7953,13 +7974,10 @@ async function procesarPendientesAtajo() {
         // TDC Revolut: limite = deposito; aqui SI se valida contra los valores canonicos
         // (este es el unico flujo genuinamente concurrente); si excede, se rechaza
         if(valido&&cta==='tarjetaRev'&&tdcGarantizada()&&Math.round((Math.max(0,revTdcDeuda+usadoMsAt)+d.monto)*100)>Math.round(revTdcDeposito*100)){ valido=false; motivoR='pasaría el límite de la tarjeta'; }
-        if(valido&&tipo==='gasto'){
-          const campoAt=CAMPO_SIMPLE[cta];
-          if(campoAt&&apAt[cta]&&Math.round((cuentas[campoAt]-d.monto)*100)<Math.round(apAt[cta]*100)){ valido=false; motivoR='tomaría dinero del fondo'; }
-        }
         if(valido){
           const sgn=tipo==='gasto'?-1:1;
-          if(CAMPO_SIMPLE[cta]){ cuentas[CAMPO_SIMPLE[cta]]+=sgn*d.monto; cambioCuentas=true; }
+          if(CAMPO_SIMPLE[cta]){ cuentas[CAMPO_SIMPLE[cta]]+=sgn*d.monto; cambioCuentas=true;
+            if(tipo==='gasto'&&apAt[cta]&&Math.round(cuentas[CAMPO_SIMPLE[cta]]*100)<Math.round(apAt[cta]*100)){ const i=bajoFondo.findIndex(b=>b.cuenta===cta), b={cuenta:cta,apartado:Math.round(apAt[cta]*100)/100,saldo:Math.round(cuentas[CAMPO_SIMPLE[cta]]*100)/100}; if(i<0) bajoFondo.push(b); else bajoFondo[i]=b; } }
           else if(cta==='tarjeta'){ tarjetaDeuda+=d.monto; cambioTarjeta=true; }
           else if(cta==='tarjetaRev'){ revTdcDeuda+=d.monto; cambioTarjetaRev=true; }
         }
@@ -7976,7 +7994,7 @@ async function procesarPendientesAtajo() {
       // set con merge: el doc tarjetaRev puede no existir todavia (update fallaria);
       // si es doc nuevo, incluir movimientos:[] para no dejarlo sin ese campo
       if(cambioTarjetaRev) tx.set(tarjetaRevRef, trvSnap.exists()?{deuda:revTdcDeuda,deposito:revTdcDeposito}:{deuda:revTdcDeuda,deposito:revTdcDeposito,movimientos:[]}, {merge:true});
-      return {estados,cuentas,tarjetaDeuda,revTdcDeuda,cambioCuentas,cambioTarjeta,cambioTarjetaRev};
+      return {estados,cuentas,tarjetaDeuda,revTdcDeuda,cambioCuentas,cambioTarjeta,cambioTarjetaRev,bajoFondo};
     });
     // reflejar en memoria lo que la transaccion dejo en Firestore
     resultado.estados.forEach(e=>{
@@ -7991,6 +8009,7 @@ async function procesarPendientesAtajo() {
     if(resultado.cambioTarjeta) state.tarjetaDeudaG=resultado.tarjetaDeuda;
     if(resultado.cambioTarjetaRev) state.revTdcDeudaG=resultado.revTdcDeuda;
     fijarDeudasTj();
+    if(resultado.bajoFondo.length) try{ avisarBajoFondo({},'gasto',resultado.bajoFondo); }catch(e){ console.error('aviso del fondo (atajo)',e); }
   }catch(e){ console.error('procesarPendientesAtajo',e); resumen.error=true; }
   return resumen;
 }
@@ -8813,6 +8832,7 @@ async function txDinero(plan) {
       // Solo se juzgan las cuentas que ESTA operacion toca, y solo si las empeora: una entrada
       // nunca se bloquea aunque la cuenta ya estuviera bajo lo apartado.
       let fondo = null;
+      const bajoFondo = [];   // (29-nov-2026) cuentas que un gasto dejo bajo lo apartado (permitirBajoFondo): se avisa, no se bloquea
       if (fSnap) {
         const fd = saneaFondo(fSnap.exists() ? fSnap.data() : null);
         const ap = {...fd.saldosPorCuenta};
@@ -8860,6 +8880,11 @@ async function txDinero(plan) {
           if (!ap[k]) continue;
           const fin = saldoFinalSlot(k, sal, campos, ahora), ini = saldoFinalSlot(k, sal, {}, ahora);
           const subioApartado = cent(ap[k]) > cent(nFin(fd.saldosPorCuenta[k]));
+          // (29-nov-2026, decision de Beto) un GASTO ya ocurrio en la vida real: se anota aunque deje la cuenta bajo lo apartado, y la
+          // pantalla lo avisa (como el saldo negativo de permitirNegativo). Solo el gasto (planAltaGasto), sin movimiento del fondo ni
+          // apartado que suba; transferencias, deudas, bolsa y ajustes se siguen negando aqui
+          if (cent(fin) < cent(ap[k]) && (cent(fin) < cent(ini) || subioApartado) && plan.permitirBajoFondo === true && !plan.fondo && !subioApartado) {
+            bajoFondo.push({cuenta: k, apartado: c2(ap[k]), saldo: c2(fin)}); continue; }
           if (cent(fin) < cent(ap[k]) && (cent(fin) < cent(ini) || subioApartado))
             return {error:'eso tomaría dinero del fondo de la universidad: en ' + (CUENTAS[k]||k) + ' quedarían ' +
                           fmtFondo(fin) + ' y hay ' + fmtFondo(ap[k]) + ' apartados'};
@@ -9014,7 +9039,7 @@ async function txDinero(plan) {
       for (const c of (plan.crear||[])) tx.set(c.ref, c.data);
       for (const r of (plan.borrar||[])) tx.delete(r);
       for (const t of tramos) tx.set(t.ref, t.data);
-      return {ok:true, saldos:saldosFinales, campos, tarjeta, tdcRev, persona, fondo, tarjetaMeses: tjMeses, tdcRevMeses: rvMeses,
+      return {ok:true, saldos:saldosFinales, campos, tarjeta, tdcRev, persona, fondo, tarjetaMeses: tjMeses, tdcRevMeses: rvMeses, bajoFondo,
               cx: Object.keys(cxCambios).length ? cxCambios : null,
               cambios: listaCb,
               tramos: tramos.map(t => ({id:t.ref.id || null, ...t.data})),
@@ -9041,7 +9066,10 @@ function msgFalloDinero() {
 
 // aplica a memoria el resultado CANONICO que devolvio la transaccion (post-commit).
 // Se usa lo que quedo en el servidor, NO lo que esta pantalla creia tener.
-function aplicarRes(res) {
+function aplicarRes(res, que) {
+  // (29-nov-2026) lo que tenia cada cuenta con fondo ANTES de aplicar: si una salida la deja bajo lo de su fondo, se avisa (avisarBajoFondo)
+  let antesF = null;
+  try { if (!res.fondo) antesF = Object.fromEntries(CTAS_FONDO.filter(k => apartadoDe(k) > 0).map(k => [k, getSaldoCuenta(k)])); } catch (e) { antesF = null; }
   if (res.campos) {
     const cp = res.campos;
     // base y fecha van juntas: txDinero siempre escribe las dos al reanclar una cuenta compuesta
@@ -9060,6 +9088,7 @@ function aplicarRes(res) {
   if (res.tarjeta || res.tdcRev) fijarDeudasTj();
   if (Array.isArray(res.tramos) && res.tramos.length) state.rendimientos = [...(state.rendimientos||[]), ...res.tramos];
   if (Array.isArray(res.cambios)) state.cambios = res.cambios;
+  if (antesF || (Array.isArray(res.bajoFondo) && res.bajoFondo.length)) try { avisarBajoFondo(antesF || {}, que, res.bajoFondo); } catch (e) { console.error('aviso del fondo', e); }
 }
 // (19-nov-2026) lo que debes HOY en cada tarjeta = la deuda guardada + las mensualidades de sus compras a meses que ya cayeron en un corte.
 // Se recalcula en cada llegada del servidor y en cada render(): un corte que pasa con la app abierta sube la deuda sin escribir nada
@@ -9942,28 +9971,6 @@ window.susQuitar = async function(btn) {
   renderSuscripciones(); renderAvisosSus();
 };
 // ── NAVIGATION ────────────────────────────────────────────────
-// (25-nov-2026) si las pestañas no caben en un renglon, van en dos renglones parejos (mitad y mitad) en vez de deslizarse.
-// Se mide con la barra en un renglon; se repite al cambiar el ancho y al prender o apagar una pestaña (inversiones, fondo).
-(function acomodarTabs(){
-  const t = document.querySelector('.tabs'); if (!t) return;
-  let ancho = -1, n = -1;
-  const medir = () => {
-    const vis = t.querySelectorAll('.tab:not([hidden])').length;
-    if (!t.clientWidth) return;
-    if (t.clientWidth === ancho && vis === n) return;
-    ancho = t.clientWidth; n = vis;
-    t.classList.remove('tabs-dos', 'tabs-chica');
-    if (t.scrollWidth > t.clientWidth + 1) {
-      t.style.setProperty('--cols', String(Math.ceil(vis / 2))); t.classList.add('tabs-dos');
-      // telefono angosto con todas prendidas: si alguna no cabe, letra un poco menor antes que cortarla
-      if ([...t.querySelectorAll('.tab:not([hidden])')].some(x => x.scrollWidth > x.clientWidth)) t.classList.add('tabs-chica');
-    }
-  };
-  medir();
-  if (typeof ResizeObserver === 'function') new ResizeObserver(medir).observe(t);
-  else window.addEventListener('resize', medir);
-  new MutationObserver(medir).observe(t, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
-})();
 // (28-nov-2026, auditoria por aparato) Movimientos en la compu: la lista mide el doble que la forma y abajo de la forma quedaba
 // un hueco de ~1400 px. La forma se queda a la vista (sticky, debajo de nav y .tabs) SOLO si cabe en la pantalla: con la forma
 // de tarjeta abierta mide mas que la pantalla y pegada su parte de abajo no se alcanzaria nunca. "Cabe" admite que solo el
@@ -9991,6 +9998,41 @@ window.susQuitar = async function(btn) {
   if (typeof ResizeObserver === 'function') { const ro = new ResizeObserver(pedir); ro.observe(sec); ro.observe(grid); if (tabs) ro.observe(tabs); }
   window.addEventListener('resize', pedir);
   medir();
+})();
+// (29-nov-2026) las pestañas en UN renglon que se desliza (Beto: "como estaba antes"). Para que se note que hay mas, la que queda en la
+// orilla derecha se asoma a la mitad (entre 35% y 70% a la vista): se ajusta el relleno de cada pestaña entre 9 y 18 px. Si caben todas
+// (compu), nada cambia. Se repite al cambiar el ancho y al prender o apagar una pestaña (inversiones, fondo)
+(function asomarTabs(){
+  const t = document.querySelector('.tabs'); if (!t) return;
+  let ancho = -1, n = -1;
+  const corte = () => {   // que fraccion de la pestaña de la orilla derecha se ve (1 = ninguna cortada)
+    const cw = t.clientWidth, x0 = t.getBoundingClientRect().left - t.scrollLeft;
+    for (const x of t.querySelectorAll('.tab:not([hidden])')) { const r = x.getBoundingClientRect(), l = r.left - x0, d = l + r.width;
+      if (d > cw + 0.5) return Math.max(0, (cw - l) / r.width); }
+    return 1;
+  };
+  const medir = () => {
+    const vis = t.querySelectorAll('.tab:not([hidden])').length;
+    if (!t.clientWidth) return;
+    if (t.clientWidth === ancho && vis === n) return;
+    ancho = t.clientWidth; n = vis;
+    t.style.removeProperty('--tab-pad');
+    if (t.scrollWidth <= t.clientWidth + 1) return;
+    let mejor = null;
+    for (let p = 14; p >= 9 || p <= 18;) {
+      t.style.setProperty('--tab-pad', p + 'px');
+      const f = corte(), dist = Math.abs(f - 0.5);
+      if (f >= 0.35 && f <= 0.7 && (!mejor || dist < mejor.dist - 0.01 || (Math.abs(dist - mejor.dist) <= 0.01 && Math.abs(p - 14) < Math.abs(mejor.p - 14)))) mejor = {p, dist};
+      // de 14 hacia abajo hasta 9 y luego de 14.5 hacia arriba hasta 18
+      p = p <= 14 ? (p - 0.5 < 9 ? 14.5 : p - 0.5) : p + 0.5;
+      if (p > 18) break;
+    }
+    if (mejor) t.style.setProperty('--tab-pad', mejor.p + 'px'); else t.style.removeProperty('--tab-pad');
+  };
+  medir();
+  if (typeof ResizeObserver === 'function') new ResizeObserver(medir).observe(t);
+  else window.addEventListener('resize', medir);
+  new MutationObserver(medir).observe(t, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
 })();
 // cada pestaña recuerda hasta dónde bajaste (solo en esta sesión); `arriba` la abre desde el principio
 const scrollPorPagina = {};
@@ -12499,7 +12541,8 @@ async function yaAplicado() {
 }
 // el plan de cada alta, compartido por el formulario y por la bandeja: un solo lugar
 function planAltaGasto(ref, gasto) {
-  const plan = {crear:[{ref, data:gasto}], permitirNegativo:true};
+  // (29-nov-2026) permitirBajoFondo: el gasto ya ocurrio; si deja la cuenta bajo lo apartado de su fondo se anota y se avisa
+  const plan = {crear:[{ref, data:gasto}], permitirNegativo:true, permitirBajoFondo:true};
   const m = gasto.monto, fuente = gasto.fuente;
   if (fuente === 'tarjeta') plan.tarjetaDelta = m;
   else if (fuente === 'tarjetaRev') plan.tdcRevDelta = m;
@@ -12557,7 +12600,7 @@ async function subirComando(c) {
   }
   // lo que va a pantalla se entrega para aplicarlo DESPUES de soltar el candado (ver correrBandeja)
   return {ok:true, aplicar:() => {
-    aplicarRes(res);
+    aplicarRes(res, esGasto ? 'gasto' : undefined);
     if (!lista.some(x => x.id === ref.id)) insertarPorFecha(lista, {...mov, id:ref.id});
     refrescar(render, renderMovimientos);
   }};
@@ -12820,7 +12863,7 @@ async function altaGasto(cat,monto,nota,fuente,btn,fecha,extra) {
   }
   if(res.error){ showToast(res.error); return false; }
   // -- post-commit: se refleja lo que quedo en el SERVIDOR, no lo que creia la pantalla --
-  aplicarRes(res);
+  aplicarRes(res,'gasto');
   gasto.id=ref.id; insertarPorFecha(state.gastos,gasto);
   const quedoNegativo=!!plan.deltas && res.saldos[fuente]<0;
   refrescar(render,renderMovimientos);
@@ -12889,7 +12932,38 @@ const TICKET_CADENAS = [[/\bOXXO\s*GAS\b/, 'Oxxo Gas'], [/\bOXXO\b/, 'Oxxo'], [/
 // renglones que llevan un monto que NO es el total
 const TICKET_NO_TOTAL = /SUB\s*-?\s*TOTAL|\bI\s?\.?\s?V\s?\.?\s?A\b|\bIEPS\b|CAMBIO|EFECTIVO|\bPAG(O|ADO|AS|ASTE|A\s+CON)\b|\bSU\s+PAGO\b|RECIBID|DESCUENTO|\bDESC\b|AHORR|PROPINA|ARTICULO|\bARTS?\b|PIEZA|\bPZAS?\b|PRODUCTOS|LITRO|\bLTS?\b|PUNTOS|SALDO|REDONDEO|DONATIVO|IMPUESTO|\bTASA\b|\bBASE\b|TARJETA|\bTDC\b|\bTDD\b|DEBITO|CREDITO|VISA|MASTER|AMEX|VALES?\b|\bCANT\b|DESCRIPCION|PRECIO|\bP\.?\s?U\b|UNITARIO|ENVIO/;
 // los que son un pago: si dicen lo mismo que el total, lo confirman
-const TICKET_PAGO = /TARJETA|\bTDC\b|\bTDD\b|DEBITO|CREDITO|VISA|MASTER|AMEX|EFECTIVO|\bPAG(O|ADO)\b|\bSU\s+PAGO\b|AUTORIZ/;
+// (29-nov) tambien CASH/TEND/DEBIT: hay terminales que imprimen en ingles (fotos reales de internet)
+const TICKET_PAGO = /TARJETA|\bTDC\b|\bTDD\b|DEBITO|CREDITO|VISA|MASTER|AMEX|EFECTIVO|\bPAG(O|ADO)\b|\bSU\s+PAGO\b|AUTORIZ|\bCASH\b|\bTEND(ERED)?\b|\bDEBIT\b/;
+// (29-nov) el importe con letra de los tickets de Mexico ("CUATROCIENTOS TRES PESOS 29/100 M.N."): otra lectura del total, independiente de
+// la cifra. Devuelve el monto, o null si no hay o si alguna palabra no se reconoce (una palabra de 7 o mas letras puede tener una letra mal
+// leida; de 10 o mas, dos). Las palabras se toman hacia atras desde PESOS hasta la primera que no sea numero
+const TICKET_NUM = {UN: 1, UNO: 1, DOS: 2, TRES: 3, CUATRO: 4, CINCO: 5, SEIS: 6, SIETE: 7, OCHO: 8, NUEVE: 9, DIEZ: 10, ONCE: 11, DOCE: 12, TRECE: 13,
+  CATORCE: 14, QUINCE: 15, DIECISEIS: 16, DIECISIETE: 17, DIECIOCHO: 18, DIECINUEVE: 19, VEINTE: 20, VEINTIUN: 21, VEINTIUNO: 21, VEINTIDOS: 22,
+  VEINTITRES: 23, VEINTICUATRO: 24, VEINTICINCO: 25, VEINTISEIS: 26, VEINTISIETE: 27, VEINTIOCHO: 28, VEINTINUEVE: 29, TREINTA: 30, CUARENTA: 40,
+  CINCUENTA: 50, SESENTA: 60, SETENTA: 70, OCHENTA: 80, NOVENTA: 90, CIEN: 100, CIENTO: 100, DOSCIENTOS: 200, TRESCIENTOS: 300, CUATROCIENTOS: 400,
+  QUINIENTOS: 500, SEISCIENTOS: 600, SETECIENTOS: 700, OCHOCIENTOS: 800, NOVECIENTOS: 900, MIL: 1000, Y: 0};
+function ticketConLetra(texto) {
+  const t = ticketNorm(texto).replace(/[^A-Z0-9\/]+/g, ' ');
+  const m = t.match(/((?:[A-Z]+ ){1,8})PESOS? (\d{2}) ?\/ ?1[O0][O0]\b/);
+  if (!m) return null;
+  const pals = m[1].trim().split(' ');
+  const claves = Object.keys(TICKET_NUM);
+  const valor = w => {
+    if (w in TICKET_NUM) return TICKET_NUM[w];
+    const tope = w.length >= 10 ? 2 : w.length >= 7 ? 1 : 0;
+    if (!tope) return undefined;
+    const c = claves.filter(k => Math.abs(k.length - w.length) <= tope && k[0] === w[0] && ticketDistancia(k, w) <= tope);
+    return c.length === 1 ? TICKET_NUM[c[0]] : undefined;
+  };
+  const vals = [];
+  for (let i = pals.length - 1; i >= 0; i--) { const v = valor(pals[i]); if (v === undefined) break; vals.unshift({w: pals[i], v}); }
+  while (vals.length && vals[0].v === 0) vals.shift();   // una "Y" suelta al principio no es numero
+  if (!vals.length) return null;
+  let total = 0, grupo = 0;
+  for (const {v} of vals) { if (v === 1000) { total += (grupo || 1) * 1000; grupo = 0; } else grupo += v; }
+  const r = total + grupo + parseInt(m[2], 10) / 100;
+  return r > 0 && r <= TICKET_TOPE ? Math.round(r * 100) / 100 : null;
+}
 function ticketNorm(s) { return String(s == null ? '' : s).normalize('NFD').replace(/\p{M}/gu, '').toUpperCase(); }
 // letreros que el lector suele leer mal: T0TAL, TOTA L, TOTAI, 5UBTOTAL
 function ticketLetrero(s) {
@@ -12915,7 +12989,7 @@ function ticketMontos(linea) {
 }
 function ticketSoloMonto(linea) { return /^\s*(?:MXN|M\.?N\.?)?\s*\$?\s*[\d.,\s]+(?:MXN|M\.?N\.?)?\s*$/.test(ticketNorm(linea)) && /\d/.test(linea); }
 function ticketMonto(lineas) {
-  const cand = [], pagos = [], subs = [], ivas = [], cambios = [];
+  const cand = [], pagos = [], pagosDec = [], subs = [], ivas = [], cambios = [];
   let descuento = false, litros = null, precio = null;
   for (let i = 0; i < lineas.length; i++) {
     const n = ticketLetrero(ticketNorm(lineas[i]));
@@ -12930,9 +13004,14 @@ function ticketMonto(lineas) {
     if (!montos.length) continue;
     const conDec = montos.filter(x => x.dec || x.peso), ult = (conDec.length ? conDec : montos)[(conDec.length ? conDec : montos).length - 1];
     if (/SUB\s*-?\s*TOTAL/.test(etiqueta)) { subs.push(ult.v); continue; }
-    if (/\bI\s?\.?\s?V\s?\.?\s?A\b|\bIEPS\b|IMPUESTO/.test(etiqueta)) { ivas.push(ult.v); continue; }
-    if (/CAMBIO/.test(etiqueta)) { cambios.push(ult.v); continue; }
-    if (TICKET_PAGO.test(etiqueta)) { pagos.push(ult.v); continue; }
+    if (/\bI\s?\.?\s?V\s?\.?\s?A\b|\bIEPS\b|IMPUESTO|\bTAX\s?\d?\b/.test(etiqueta)) { ivas.push(ult.v); continue; }
+    if (/CAMBIO|\bCHANGE\b/.test(etiqueta)) { cambios.push(ult.v); continue; }
+    if (TICKET_PAGO.test(etiqueta)) {
+      pagos.push(ult.v);
+      // (29-nov) los pagos con centavos se usan tambien para ver si CONTRADICEN al total (no los de ahorro, puntos o monedero)
+      if ((ult.dec || ult.peso) && !/AHORR|DESCUENTO|PUNTOS|SALDO|MONEDERO|BONIFIC|PROPINA/.test(etiqueta)) pagosDec.push({v: ult.v, efectivo: /EFECTIVO|\bCASH\b/.test(etiqueta)});
+      continue;
+    }
     if (TICKET_NO_TOTAL.test(etiqueta)) continue;
     // "A PAGAR" gana sobre "TOTAL" (con descuento, el TOTAL de arriba es el de antes); IMPORTE/MONTO/NETO solo con algo que los confirme
     let prio = 0;
@@ -12950,11 +13029,24 @@ function ticketMonto(lineas) {
   const monto = mejores[0].v;
   if (!(monto > 0) || monto > TICKET_TOPE) return {monto: null, confianza: 'baja', motivo: 'fuera-de-rango'};
   const cerca = (a, b) => Math.abs(a - b) <= 0.02;
+  // (29-nov, fotos reales de internet) un pago que NO cuadra con el total lo contradice: el lector leyo mal una de las dos cifras (en una foto
+  // real "TOTAL 28.99" salio 28.59 y la tarjeta 28.99). No se sabe cual es: no se llena. Cuadra si es igual, si pago menos cambio da el total,
+  // si la suma de los pagos (menos el cambio) da el total, o si es efectivo de mas sin renglon de cambio (el lector pudo no verlo)
+  if (pagosDec.length) {
+    const sumaCambio = cambios.reduce((a, b) => a + b, 0), sumaPagos = pagosDec.reduce((a, p) => a + p.v, 0);
+    const cuadra = pagosDec.some(p => cerca(p.v, monto) || cambios.some(c => cerca(p.v - c, monto)) || (p.efectivo && !cambios.length && p.v > monto))
+      || cerca(sumaPagos - sumaCambio, monto);
+    if (!cuadra) return {monto: null, confianza: 'baja', motivo: 'pago-distinto'};
+  }
+  // (29-nov) el importe con letra es otra lectura del total: si dice lo mismo lo confirma; si dice otra cosa, no se llena
+  const letra = ticketConLetra(lineas.join(' '));
+  if (letra !== null && !cerca(letra, monto)) return {monto: null, confianza: 'baja', motivo: 'letra-distinta'};
   // lo confirma: subtotal + impuestos (si no hubo descuento), un pago igual (sin cambio) o pago menos cambio, o litros por precio
   const sumaIva = ivas.reduce((a, b) => a + b, 0);
   const confirma = (!descuento && subs.some(s => cerca(s + sumaIva, monto) || cerca(s, monto)))
     || pagos.some(p => cambios.length ? cambios.some(c => cerca(p - c, monto)) : cerca(p, monto))
-    || (litros && precio ? Math.abs(litros * precio - monto) <= Math.max(1, monto * 0.005) : false);
+    || (litros && precio ? Math.abs(litros * precio - monto) <= Math.max(1, monto * 0.005) : false)
+    || letra !== null;
   // TOTAL o A PAGAR con centavos: media; confirmado: alta. IMPORTE, o sin centavos: solo si se confirma
   const NIV = ['baja', 'media', 'alta'];
   const confianza = NIV[Math.max(0, Math.min(2, (tope >= 3 ? 1 : 0) + (confirma ? 1 : 0)))];
@@ -12996,7 +13088,7 @@ function ticketFecha(texto, hoy) {
   return cands.sort((a, b) => a.idx - b.idx)[0].f;
 }
 // (8-nov) los departamentos y renglones de pago tampoco son nombres: con el encabezado perdido, "frutas y verduras" salia como la tienda
-const TICKET_NO_NOMBRE = /R\s?\.?\s?F\s?\.?\s?C|TICKET|FOLIO|FECHA|HORA|CAJA|CAJERO|\bTEL\b|TELEFONO|SUCURSAL|TIENDA\s+\d|CALLE|\bAV\b|AVENIDA|\bCOL\b|COLONIA|C\s?\.?\s?P\b|\bMEXICO\b|CDMX|ESTADO\s+DE|MUNICIPIO|BIENVENID|GRACIAS|FACTUR|REGIMEN|S\.?\s?A\.?\s+DE\s+C|\bNO\.|CLIENTE|\bMESA\b|MESERO|ORDEN|COMPROBANTE|DIRECCION|DOMICILIO|\bTOTAL\b|ARTICULO|VENTA|\bCP\b|\bRFC\b|COPIA|ORIGINAL|ESTACION|SERVICIO\s+\d|IMPORTE|DESCRIPCION|\bCANT\b|PRECIO|SUBTOTAL|\bIVA\b|CAMBIO|EFECTIVO|DEBITO|CREDITO|TARJETA|DESCUENTO|AHORR|PROMOCION|FARMACIA\s*$|DEPARTAMENTO|OPERADOR|ATENDIO|ENCUESTA|AVISO|PRIVACIDAD/;
+const TICKET_NO_NOMBRE = /R\s?\.?\s?F\s?\.?\s?C|TICKET|FOLIO|FECHA|HORA|CAJA|CAJERO|\bTEL\b|TELEFONO|SUCURSAL|TIENDA\s+\d|CALLE|\bAV\b|AVENIDA|\bCOL\b|COLONIA|C\s?\.?\s?P\b|\bMEXICO\b|CDMX|ESTADO\s+DE|MUNICIPIO|BIENVENID|GRACIAS|FACTUR|REGIMEN|S\.?\s?A\.?\s+DE\s+C|\bNO\.|CLIENTE|\bMESA\b|MESERO|ORDEN|COMPROBANTE|DIRECCION|DOMICILIO|\bTOTAL\b|ARTICULO|VENTA|\bCP\b|\bRFC\b|COPIA|ORIGINAL|ESTACION|SERVICIO\s+\d|IMPORTE|DESCRIPCION|\bCANT\b|PRECIO|SUBTOTAL|\bIVA\b|CAMBIO|EFECTIVO|DEBITO|CREDITO|TARJETA|DESCUENTO|AHORR|PROMOCION|FARMACIA\s*$|DEPARTAMENTO|OPERADOR|ATENDIO|ENCUESTA|AVISO|PRIVACIDAD|\bBLVD\b|BOULEVARD|BULEVAR|CALZADA|\bCALZ\b|CARRETERA|\bCARR\b|\bKM\b|\bESQ\b|\bMZA?\b|\bLOTE\b|\bPRIV\b|SOLICITUD|NOTA\s+DE|CURP|\bREG\b\.?|STORE|\bAVE\b|\bSTREET\b|\bDATE\b|\bTIME\b|INVOICE|SERVER|\bDEBIT\b|\bACCT\b/;
 // nombres de departamento: bloquean solo si NO estan en los dos primeros renglones ("Panaderia La Flor" arriba si es la tienda; "frutas y verduras" en medio no)
 const TICKET_DEPTOS = /FRUTAS|VERDURAS|LACTEOS|REFRI|ALIMENTOS|ABARROTES|HIGIENE|PERFUMERIA|CARNES|SALCHICHONERIA|PANADERIA|TORTILLERIA|CONGELADO|BEBIDAS|LIMPIEZA|MASCOTAS/;
 // (8-nov) cadenas que se reconocen aunque el lector cambie una letra (CHEORAUI, CHENRAUI, CHEDAAUT en una foto real de Chedraui).
@@ -13034,13 +13126,17 @@ function ticketComercio(lineas) {
   if (cadena) return cadena;
   const arriba = lineas.slice(0, 6);
   for (let i = 0; i < arriba.length; i++) {
-    const l = String(arriba[i] || '').trim(), n = ticketNorm(l);
+    // (29-nov, fotos reales) el lector deja huecos anchos entre columnas: el nombre es la primera ("Taqueria Maria      $ DAN" era "Taqueria Maria Dan")
+    const todo = String(arriba[i] || '').trim(), cols = todo.split(/\s{3,}/), l = cols[0], n = ticketNorm(l), nTodo = ticketNorm(todo);
+    // una etiqueta con su valor en otra columna ("Date      09/16/03") no es un nombre
+    if (cols.length > 1 && (cols.slice(1).join(' ').match(/\d/g) || []).length >= 2) continue;
     const letras = (n.match(/[A-Z]/g) || []).length, cifras = (n.match(/\d/g) || []).length;
-    if (letras < 4 || cifras > 2 || letras / n.replace(/\s/g, '').length < 0.75 || TICKET_NO_NOMBRE.test(n) || (i >= 2 && TICKET_DEPTOS.test(n))) continue;
+    if (letras < 4 || cifras > 2 || letras / n.replace(/\s/g, '').length < 0.75 || TICKET_NO_NOMBRE.test(n) || (i >= 2 && TICKET_DEPTOS.test(nTodo))) continue;
     // (8-nov) letras sueltas del lector ("O Ny E", "erduras PE se"): en un nombre, una palabra de una o dos letras solo puede ser un conector
     // (El, La, De, Y...), y alguna lleva cuatro o mas. Ante la duda, nota vacia: una nota con basura es peor que ninguna
-    const pals = n.split(/[^A-Z]+/).filter(Boolean);
-    if (pals.some(w => w.length <= 2 && !TICKET_CONECTORES.has(w)) || !pals.some(w => w.length >= 4)) continue;
+    // (29-nov) las letras sueltas se buscan en el renglon ENTERO, no solo en la primera columna ("erduras      PE      se" sigue sin ser nombre)
+    const pals = n.split(/[^A-Z]+/).filter(Boolean), palsTodo = nTodo.split(/[^A-Z]+/).filter(Boolean);
+    if (palsTodo.some(w => w.length <= 2 && !TICKET_CONECTORES.has(w)) || !pals.some(w => w.length >= 4)) continue;
     const limpio = l.replace(/\bS\.?\s?A\.?\s+DE\s+C\.?\s?V\.?/i, '').replace(/[^\p{L}\p{N}'&.\- ]/gu, ' ').replace(/\s+/g, ' ').trim();
     if (limpio.length < 3) continue;
     const chicas = new Set(['de', 'del', 'y']);
@@ -13059,8 +13155,26 @@ function ticketMezclar(base, rs) {
   const orden = Object.entries(cuenta).sort((a, b) => b[1] - a[1]);
   const fecha = !orden.length ? null : (orden.length > 1 && orden[0][1] === orden[1][1]) ? null : orden[0][0];
   const cadenas = [...new Set(rs.map(r => r.comercio).filter(c => c && TICKET_NOMBRES_CADENA.has(c)))];
-  const comercio = cadenas.length === 1 ? cadenas[0] : cadenas.length > 1 ? null : (base.comercio || (rs.find(r => r.comercio) || {}).comercio || null);
+  const comercio = cadenas.length === 1 ? cadenas[0] : cadenas.length > 1 ? null : rs.length < 2 ? (base.comercio || null) : ticketNombreComun(rs.map(r => r.comercio));
   return {...base, fecha, comercio};
+}
+// (29-nov, fotos reales de internet) con varias pasadas, un nombre de respaldo (no una cadena conocida) solo vale si DOS pasadas lo leen igual,
+// al menos en sus primeras palabras: lo que el lector inventa ("Family 3 Didluan", "Oafron Reto") cambia de una pasada a otra; lo que esta
+// impreso, no. Se queda lo que comparten. Nada en comun: nota vacia
+function ticketNombreComun(nombres) {
+  const ns = nombres.filter(Boolean), pals = ns.map(x => ticketNorm(x).split(/[^A-Z0-9&']+/).filter(Boolean));
+  for (let a = 0; a < ns.length; a++) for (let b = a + 1; b < ns.length; b++) {
+    let k = 0;
+    while (k < pals[a].length && k < pals[b].length && pals[a][k] === pals[b][k]) k++;
+    if (k && pals[a].slice(0, k).some(w => w.length >= 4)) {
+      const orig = ns[a].split(' ').filter(Boolean);
+      // un nombre no termina en conector ("La Esquina de"): se quitan los que queden al final
+      let fin = Math.min(k, orig.length);
+      while (fin > 1 && (TICKET_CONECTORES.has(ticketNorm(orig[fin - 1])) || ticketNorm(orig[fin - 1]) === 'DEL')) fin--;
+      return orig.slice(0, fin).join(' ');
+    }
+  }
+  return null;
 }
 function ticketElegir(textos, hoy) {
   const rs = (textos || []).map(t => ticketLeer(t, hoy));
@@ -13075,7 +13189,8 @@ function ticketElegir(textos, hoy) {
 }
 // (8-nov) basta con estas pasadas si ya hay total confirmado, fecha y comercio; si no, se lee otra vez de otra forma
 // (8-nov) sin comercio solo basta si ya hay dos pasadas: no se corre la tercera solo por falta de nota, pero la segunda si (lee el encabezado)
-function ticketCompleto(textos, hoy) { const r = ticketElegir(textos, hoy); return r.monto !== null && r.confianza === 'alta' && !!r.fecha && (!!r.comercio || textos.length >= 2); }
+// (29-nov) con una sola pasada solo cuenta una cadena conocida: un nombre de respaldo necesita que otra pasada lo confirme (ticketNombreComun)
+function ticketCompleto(textos, hoy) { const r = ticketElegir(textos, hoy); return r.monto !== null && r.confianza === 'alta' && !!r.fecha && (TICKET_NOMBRES_CADENA.has(r.comercio) || textos.length >= 2); }
 // todo junto: hoy es 'AAAA-MM-DD' local
 function ticketLeer(texto, hoy) {
   const lineas = String(texto || '').split(/\r?\n/).map(l => l.trim()).filter(l => l);
@@ -16134,22 +16249,47 @@ function renderScore() {
     +`<span class="pie-pct" style="font-size:13px">${escapeHtml(sc.nivel)}</span></div>`
     +barra
     +`<div class="item-meta">calificado sobre ${escapeHtml(MESES[pi.getMonth()])} (último mes completo)</div>`
-    +textoScoreDebes()
+    +avisoScoreVer(el)
     +filas
+    +filaScoreDeuda(sc)
     +(sc.excluidos.length?`<div class="item-meta" style="padding-top:6px">no se calificó: ${escapeHtml(sc.excluidos.join(' · '))}</div>`:'')
-    +`<div class="item-meta" style="padding-top:8px">índice propio de hábitos, orientativo: mide lo que registras en la app y no mide lo que debes. Tu referencia sale de tu perfil — ${escapeHtml(sc.est.fuente)}.</div>`;
+    +`<div class="item-meta" style="padding-top:8px">índice propio de hábitos, orientativo: mide lo que registras en la app y lo que debes. Tu referencia sale de tu perfil — ${escapeHtml(sc.est.fuente)}.</div>`;
 }
-// (24-nov-2026, Marcela: "72/100 · Muy bien" el mismo dia que el Resumen le decia que debe el 121% de su dinero) la calificacion mide habitos
-// del mes, no lo que debes: se dice junto a la nota, con la MISMA cifra de datosDebes() y la misma comparacion de "tu salud financiera".
-// Hechos, sin veredicto. Con la copia local o la bolsa sin precio no se afirma la cifra
-function textoScoreDebes() {
-  let d=null; try { d=datosDebes(); } catch(e) { return ''; }
-  const fila=t=>`<div class="item-meta score-debes">${escapeHtml(t)}</div>`;
-  if(!d||!(d.total>0.005)) return '';
-  if(!d.seguro) return fila('esta calificación no mide lo que debes: lo ves en Resumen › Tu salud financiera');
-  const tuyo=totalesInicio.tuyo||0;
-  const rel=d.bolsaPend?'':(tuyo>0.005?', el equivalente al '+Math.round(d.total/tuyo*100)+'% de tu dinero':', más de lo que tienes');
-  return fila('esta calificación no mide lo que debes: hoy debes '+fmt(d.total)+rel+'. Lo ves en Resumen › Tu salud financiera');
+// (29-nov-2026, Beto: la calificacion cuenta lo que debes, version 1.2) el renglon de lo que debes: hechos, con las MISMAS cuentas y
+// referencias de "tu salud financiera" (pagosDeudaMes, debesContraTienes). No es un componente que se sume: es lo que se resta a lo de
+// arriba (sin deudas no resta nada, asi nadie sin deudas cambia de calificacion). Lo bueno se dice; la copia local no afirma cifras
+function filaScoreDeuda(sc) {
+  const dz=sc.deuda; if(!dz) return '';
+  const pc=v=>Math.round(v)+'%', L=[];
+  const p=dz.pagos;
+  if(p&&p.pct===null) { if(p.hayPagos) L.push('en '+dz.mes+' pagaste a préstamos y créditos, pero sin ingresos anotados no se compara: no te resta'); }
+  else if(p&&p.pagos>0.005) L.push('en '+dz.mes+' tus pagos a préstamos y créditos fueron el '+pc(p.pct)+' de lo que entró'
+    +(p.resta?' · la referencia de la CONDUSEF es hasta '+DEUDA_PCT_IDEAL+'%: te restó '+p.resta:', dentro de la referencia de la CONDUSEF (hasta '+DEUDA_PCT_IDEAL+'%): bien llevado, no te resta'));
+  const d=dz.debes;
+  if(d.sinConfirmar) L.push('copia local, sin confirmar: lo que debes se cuenta cuando se confirme');
+  else if(d.bolsaPend) L.push('falta el precio de tu bolsa: lo que debes no se compara con lo que tienes, no te resta');
+  else if(d.nada) L.push(d.tdc>0.005?'sin contar tus tarjetas (lo que compraste con ellas ya contó como gasto) no debes nada: no te resta':p&&p.pagos>0.005?'hoy no debes nada':'no debes nada: tu calificación no pierde puntos por deudas');
+  else if(d.sinTienes) L.push('hoy debes '+fmt(d.total)+' (sin contar tus tarjetas), pero todavía no hay dinero tuyo contra qué compararlo: no te resta');
+  else L.push('hoy debes '+fmt(d.total)+' (sin contar tus tarjetas), el equivalente al '+pc(d.pct)+' de tu dinero'+(d.resta?': te restó '+d.resta:': dentro de lo que no resta (hasta '+DEUDA_DEBES_LIBRE+'%)'));
+  if(dz.resta>0) L.push('sin lo que debes serían '+sc.base+' puntos; el detalle está en Resumen › Tu salud financiera');
+  const der=dz.resta>0?'−'+dz.resta:'sin restar';
+  return `<div class="item-row score-deuda"><div><div class="item-cat">lo que debes</div>${L.map(t=>`<div class="item-meta">${escapeHtml(t)}</div>`).join('')}</div><div class="item-meta score-resta" style="font-size:14px;font-weight:600;color:var(--text);white-space:nowrap">${der}</div></div>`;
+}
+// (29-nov-2026) el cambio de version se dice UNA vez: se ensena en la carga en que la persona lo ve (el panel visible) y se recuerda en el aparato.
+// Solo a quien pudo ver una calificacion de antes (movimientos de antes de noviembre de 2026): a alguien nuevo no le dice nada
+const SCORE_VER_DESDE='2026-11-01';
+let scoreAvisoSesion=null;
+function avisoScoreVer(el) {
+  if(scoreAvisoSesion===false) return '';
+  if(scoreAvisoSesion===null){
+    let visto=''; try { visto=localStorage.getItem(lsKey('score-ver'))||''; } catch(e) {}
+    if(visto===SCORE_VER) { scoreAvisoSesion=false; return ''; }
+    const vieja=[...(state.gastos||[]),...(state.ingresos||[])].filter(movValido).some(m=>{ const k=diaLocalMov(m.fecha); return k&&k<SCORE_VER_DESDE; });
+    if(!vieja) return '';   // sin movimientos de antes todavia no se decide (puede faltar la carga)
+    scoreAvisoSesion=true;
+  }
+  if(el&&el.getClientRects().length) { try { localStorage.setItem(lsKey('score-ver'),SCORE_VER); } catch(e) {} }
+  return '<div class="item-meta score-aviso-ver">la calificación ahora cuenta lo que debes; por eso puede cambiar respecto a la de antes</div>';
 }
 function renderPerfil() {
   const el=document.getElementById('perfil-resumen');
@@ -16289,6 +16429,8 @@ function pintarAsistente() {
   // los campos de una tarjeta, los mismos en el paso de un banco y en el de la tarjeta. t = lo escrito, k = su lugar, ej = el nombre de ejemplo
   // (7-nov-2026, solo Fundview) lo que debes hoy se puede anotar ahi mismo
   const camposTdc = (t, k, ej) => '<div class="field" style="margin-top:10px"><label for="asis-tdc-nombre">cómo se llama (el de tu banco, por ejemplo)</label><input type="text" id="asis-tdc-nombre" maxlength="24" placeholder="' + e(ej) + '" value="' + e(t.nombre) + '"></div>' +
+    // (29-nov-2026) la terminacion, opcional: con ella el nombre tambien lo es
+    '<div class="field f-term"><label for="asis-tdc-term">terminación: los últimos 4 dígitos (opcional)</label><input type="text" id="asis-tdc-term" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off" placeholder="ej. 1234" value="' + e(t.term || '') + '"></div>' +
     '<div class="field"><label for="asis-tdc-corte">día de corte</label><input type="number" id="asis-tdc-corte" min="1" max="31" step="1" inputmode="numeric" placeholder="del 1 al 31" value="' + e(t.corte) + '"></div>' +
     (deudaAlAltaTdc(k) ? '<div class="field"><label for="asis-tdc-deuda">¿Cuánto debes hoy en esta tarjeta? (opcional)</label><input type="number" id="asis-tdc-deuda" min="0" step="0.01" inputmode="decimal" placeholder="ej. 800" value="' + e(t.deuda) + '"></div>'
       : (CFG.multi && k && Math.abs(saldoSlotCfg(k)) >= 0.005 ? '<p class="item-meta" style="line-height:1.5">Esta tarjeta ya trae anotado que debes ' + e(fmt(saldoSlotCfg(k))) + ': solo se enciende.</p>' : ''));
@@ -16343,7 +16485,7 @@ function asisEnfocar(cual) { const x = [...document.querySelectorAll('#asis-cuer
 // guarda lo que hay en pantalla en asis (sin validar: la validacion es al avanzar)
 function asisLeer() {
   const v = id => { const el = document.getElementById(id); return el ? el.value.trim() : undefined; }, p = asisPasos()[asis.paso];
-  const leeTdc = t => { const n = v('asis-tdc-nombre'), c = v('asis-tdc-corte'), d = v('asis-tdc-deuda'); if (n !== undefined) t.nombre = n; if (c !== undefined) t.corte = c; if (d !== undefined) t.deuda = d; };
+  const leeTdc = t => { const n = v('asis-tdc-nombre'), c = v('asis-tdc-corte'), d = v('asis-tdc-deuda'), tm = v('asis-tdc-term'); if (n !== undefined) t.nombre = n; if (c !== undefined) t.corte = c; if (d !== undefined) t.deuda = d; if (tm !== undefined) t.term = tm; };
   if (p === 'efectivo') asis.efectivo = v('asis-efectivo');
   if (p === 'bancos') asis.otro = v('asis-otro') || '';
   if (p && p.startsWith('det')) { const d = asisDet(asis.elegidos[+p.slice(3)]); ['cuenta', 'cajita', 'tasa'].forEach(k => { const x = v('asis-' + k); if (x !== undefined) d[k] = x; }); leeTdc(d.tdc); }
@@ -16354,8 +16496,9 @@ function asisLeer() {
 // "tarjeta". Nombre y corte: lo escrito o, vacio, lo que ya tiene ese lugar. deuda: lo que debes hoy (null = no se anota ahora)
 function asisTdcs() {
   if (!asis.libres.length) return [];
-  const una = (k, t, banco) => { const c = confCta(k), dd = deudaAlAltaTdc(k) ? asisNum(t.deuda) : null;
-    return {k, banco, nombre: (t.nombre || '').trim().slice(0, 24) || c.nombre, corte: t.corte === '' || t.corte == null ? c.corte : Number(t.corte), deuda: Number.isFinite(dd) && dd > 0 ? c2(dd) : null}; };
+  // (29-nov-2026) term: la terminacion escrita ('' sin ella, null si no son 4 digitos); con ella y sin nombre, la tarjeta se llama "Tarjeta"
+  const una = (k, t, banco) => { const c = confCta(k), dd = deudaAlAltaTdc(k) ? asisNum(t.deuda) : null, term = leerTerm(t.term);
+    return {k, banco, term, nombre: (t.nombre || '').trim().slice(0, 24) || (term ? NOM_TDC_SOLO() : c.nombre), corte: t.corte === '' || t.corte == null ? c.corte : Number(t.corte), deuda: Number.isFinite(dd) && dd > 0 ? c2(dd) : null}; };
   const con = asisBancosTdc();
   if (con.length) return con.map((b, i) => una(asis.libres[i], asis.det[b].tdc, b));
   return asis.tdc.si ? [una(asis.libres[0], asis.tdc, null)] : [];
@@ -16363,18 +16506,20 @@ function asisTdcs() {
 // lo que no deja avanzar con una tarjeta ('' = todo bien). t = lo escrito. estricto: nombre y corte tienen que estar escritos
 // (7-nov-2026: en Fundview lo que se ve en gris es un EJEMPLO, no un valor; en el paso de un banco, igual en todas las carteras)
 function asisErrorTdc(tj, t, estricto) {
-  if (estricto && !(t.nombre || '').trim()) return 'ponle un nombre a tu tarjeta, por ejemplo el de tu banco';
+  if (tj.term === null) return 'la terminación son los últimos 4 dígitos de tu tarjeta, solo números (por ejemplo 1234)';
+  if (estricto && !(t.nombre || '').trim() && !tj.term) return 'ponle un nombre a tu tarjeta (por ejemplo el de tu banco) o escribe su terminación';
   if (estricto && String(t.corte == null ? '' : t.corte).trim() === '') return 'escribe el día de corte de tu tarjeta, del 1 al 31 (sale en tu estado de cuenta)';
   if (deudaAlAltaTdc(tj.k)) { const dd = asisNum(t.deuda); if (t.deuda !== '' && t.deuda != null && !(Number.isFinite(dd) && dd >= 0 && dd <= 1e7)) return 'lo que debes hoy va como número, por ejemplo 800'; }
   if (!Number.isInteger(tj.corte) || tj.corte < 1 || tj.corte > 31) return 'el día de corte va del 1 al 31';
   // dos cuentas con el mismo nombre vuelven ilegible el historial (la misma regla de guardarCuentas). La otra tarjeta que este asistente
   // va a encender cuenta con el nombre que va a llevar, no con el que hoy tiene su lugar
-  const otras = asisTdcs().filter(x => x.k !== tj.k);
-  if (Object.keys(SLOTS_CFG).some(k => k !== tj.k && normNomCta((otras.find(x => x.k === k) || confCta(k)).nombre) === normNomCta(tj.nombre))) return 'ya tienes otra cuenta con ese nombre: ponle otro a tu tarjeta';
+  // (29-nov-2026) con su terminacion: dos «Tarjeta» con terminaciones distintas si caben
+  const otras = asisTdcs().filter(x => x.k !== tj.k), visto = nomConTerm(tj.nombre, tj.term);
+  if (Object.keys(SLOTS_CFG).some(k => k !== tj.k && normNomCta(nomCfg(otras.find(x => x.k === k) || confCta(k))) === normNomCta(visto))) return tj.term ? 'ya tienes otra tarjeta con ese nombre y esa terminación' : 'ya tienes otra cuenta con ese nombre: ponle otro a tu tarjeta';
   // (7-nov-2026) tambien contra las cuentas agregadas y contra lo que este mismo asistente va a crear (bancos y sus cajitas, como los nombra asisCrear)
   const porCrear = []; asis.elegidos.forEach(b => { const s = asisDet(b).sel; if (s.cuenta) porCrear.push(b); if (s.cajita) porCrear.push((b + ' cajita').slice(0, 24)); });
   // (7-nov-2026, solo Fundview) "ya tienes una cuenta" solo si de verdad existe; si es un banco que el mismo asistente va a crear, se dice eso (aun no existe)
-  if (nombreChocaConX(tj.nombre, porCrear)) return CFG.multi && !nombreChocaConX(tj.nombre, []) ? avisoNombreElegido(tj.nombre) : avisoNombreCuenta(tj.nombre);
+  if (nombreChocaConX(visto, porCrear)) return CFG.multi && !nombreChocaConX(visto, []) ? avisoNombreElegido(tj.nombre) : avisoNombreCuenta(tj.nombre);
   return '';
 }
 // todas las tarjetas otra vez, justo antes de crear: un nombre pudo quedar repetido al regresar y cambiar otro paso
@@ -16392,9 +16537,9 @@ function asisResumen() {
     if (s.cajita) l.push([b + ' cajita · ' + (asisNum(d.tasa) > 0 ? asisNum(d.tasa) + '% anual' : 'sin tasa por ahora'), fmt(asisNum(d.cajita) || 0)]); });
   asisFondos().forEach(n => l.push(['fondo: ' + n, 'vacío, para apartarle']));
   const tjs = asisTdcs();
-  tjs.forEach(tj => { l.push(['tarjeta de crédito: ' + tj.nombre, 'corte el ' + tj.corte]);
+  tjs.forEach(tj => { const n = nomConTerm(tj.nombre, tj.term); l.push(['tarjeta de crédito: ' + n, 'corte el ' + tj.corte]);
     // solo Fundview (asisTdcs solo trae deuda ahi). Con dos tarjetas se dice de cual
-    if (tj.deuda) l.push([tjs.length > 1 ? 'Lo que debes hoy en ' + tj.nombre : 'Lo que debes hoy en ella', fmt(tj.deuda)]); });
+    if (tj.deuda) l.push([tjs.length > 1 ? 'Lo que debes hoy en ' + n : 'Lo que debes hoy en ella', fmt(tj.deuda)]); });
   return l;
 }
 window.asisMover = async function(dir) {
@@ -16440,10 +16585,12 @@ async function cargoDeudaInicial(k, monto, id) {
 function cfgConTarjetas(tjs) {
   const nuevo = {};
   Object.keys(SLOTS_CFG).forEach(k => { const s = SLOTS_CFG[k], c = confCta(k), x = {on: s.fijo ? true : c.on, nombre: c.nombre};
-    if (s.tipo === 'tarjeta') x.corte = c.corte;
+    if (s.tipo === 'tarjeta') { x.corte = c.corte; if (termTdc(c.term)) x.term = c.term; }
     if (s.garantizable) x.modo = c.modo === 'garantizada' ? 'garantizada' : 'normal';
     nuevo[k] = x; });
   tjs.forEach(tj => { Object.assign(nuevo[tj.k], {on: true, nombre: tj.nombre, corte: tj.corte});
+    // (29-nov-2026) la terminacion que se escribio (o ninguna: la del lugar se quita, como el nombre se reemplaza)
+    if (termTdc(tj.term)) nuevo[tj.k].term = tj.term; else delete nuevo[tj.k].term;
     // la garantizada pide un deposito que aqui no se pregunta: se enciende normal (sin deposito no hay nada que perder)
     if (SLOTS_CFG[tj.k].garantizable && !(Math.abs(nFin(state.revTdcDeposito)) >= 0.005)) nuevo[tj.k].modo = 'normal'; });
   return nuevo;
@@ -16493,7 +16640,7 @@ async function asisCrearTrabajo() {
   // (7-nov-2026, solo Fundview) lo que debes hoy en cada tarjeta, ANTES de encenderlas (encenderlas recarga la app). Si falla, la cartera ya
   // quedo armada y el aviso dice donde anotarlo
   const sinDeuda = [], enDuda = [], conDeuda = [];   // 'error' (no se anoto), 'duda' (pudo anotarse) y 'ok'
-  for (const tj of tjs) if (tj.deuda) { const r = await cargoDeudaInicial(tj.k, tj.deuda, nuevoId()); (r === 'ok' ? conDeuda : r === 'duda' ? enDuda : sinDeuda).push(tj.nombre); }
+  for (const tj of tjs) if (tj.deuda) { const r = await cargoDeudaInicial(tj.k, tj.deuda, nuevoId()); (r === 'ok' ? conDeuda : r === 'duda' ? enDuda : sinDeuda).push(nomConTerm(tj.nombre, tj.term)); }
   const avisoDeuda = enDuda.length ? 'tu cartera quedó armada, pero no pude confirmar si se anotó lo que debes hoy' + (tjs.length > 1 ? ' en ' + enDuda.join(' ni en ') : '') + ': revísalo en Movimientos, Registrar, Tarjeta antes de anotarlo'
     : sinDeuda.length ? 'tu cartera quedó armada, pero no pude anotar lo que debes hoy' + (tjs.length > 1 ? ' en ' + sinDeuda.join(' ni en ') : '') + ': anótalo en Movimientos, Registrar, Tarjeta, con «+ Cargo»' : '';
   asisMarcarHecho();
@@ -16543,9 +16690,10 @@ function renderMisCuentas() {
   // Lo que debes nunca sumo al banco (neg): ningun total cambia. Van despues de las cuentas agregadas para encontrar su banco; por eso
   // un cuadrito que es solo de una tarjeta ahora sale al final de los bancos (antes, entre los fijos y los agregados): primero donde
   // esta tu dinero y despues lo que debes. Quien tiene la tarjeta dentro de un banco fijo (Nu, Revolut) la ve donde siempre
-  const bancoDeTdc = nom => { const b = String(nom).replace(/ tarjeta$/i, '').trim(), k = b.toLowerCase(); return b && k !== String(nom).toLowerCase() && bancos.has(k) ? bancos.get(k).nombre : nom; };
-  if (!ctaApagada('tarjeta') && Number.isFinite(state.tarjetaDeuda)) meter(bancoDeTdc(ctaReg('tarjeta').banco || 'Nu'), {prod: 'tarjeta de crédito', sub: 'lo que debes · corte el ' + CORTE_TJ, corte: CORTE_TJ, monto: fmt(state.tarjetaDeuda), neg: true});
-  if (!ctaApagada('tarjetaRev') && !tdcGarantizada()) meter(bancoDeTdc(ctaReg('tarjetaRev').banco || CUENTAS.tarjetaRev), {prod: 'tarjeta de crédito', sub: 'lo que debes · corte el ' + CORTE_TJREV, corte: CORTE_TJREV, monto: fmt(state.revTdcDeuda || 0), neg: true});
+  // (29-nov-2026) «BBVA tarjeta ·1234» tambien va dentro de BBVA (la terminacion no es parte del nombre del banco)
+  const bancoDeTdc = nom => { const sin = String(nom).replace(/ ·[0-9]{4}$/, ''), b = sin.replace(/ tarjeta$/i, '').trim(), k = b.toLowerCase(); return b && k !== sin.toLowerCase() && bancos.has(k) ? bancos.get(k).nombre : sin; };   // sin banco conocido el titulo no repite la terminacion: ya va en el producto ("tarjeta de crédito ·1234")
+  if (!ctaApagada('tarjeta') && Number.isFinite(state.tarjetaDeuda)) meter(bancoDeTdc(ctaReg('tarjeta').banco || 'Nu'), {prod: 'tarjeta de crédito' + (termTdc(confCta('tarjeta').term) ? ' ·' + confCta('tarjeta').term : ''), sub: 'lo que debes · corte el ' + CORTE_TJ, corte: CORTE_TJ, monto: fmt(state.tarjetaDeuda), neg: true});
+  if (!ctaApagada('tarjetaRev') && !tdcGarantizada()) meter(bancoDeTdc(ctaReg('tarjetaRev').banco || CUENTAS.tarjetaRev), {prod: 'tarjeta de crédito' + (termTdc(confCta('tarjetaRev').term) ? ' ·' + confCta('tarjetaRev').term : ''), sub: 'lo que debes · corte el ' + CORTE_TJREV, corte: CORTE_TJREV, monto: fmt(state.revTdcDeuda || 0), neg: true});
   // (28-oct-2026, Beto: "no se distingue qué es cada cosa") TODO va en un cuadrito igual: nombre, qué es y su total
   const caja = (tit, tipo, filas, total) => '<div class="mc-banco"><div class="item-row" style="border-bottom:0;padding-bottom:2px"><div style="min-width:0">' +
     '<div class="item-title" style="font-weight:600">' + e(tit) + '</div><div class="mc-tipo">' + e(tipo) + '</div></div>' +
@@ -16703,8 +16851,8 @@ const AYUDA_BASE = [
     r:['Está en el Resumen: hechos con lo que anotaste, cada uno contra una referencia (pagos a préstamos, colchón, ahorro y lo que debes). Se miden con un mes completo.', 'Dice que puede estar viejo si hace más de un mes que no pones al día tus saldos o más de dos semanas que no anotas nada. Se arregla en Inicio, en Actualizar saldos, o guardando el saldo de una cuenta que agregaste.'],
     claves:'salud financiera viejo desactualizado colchon referencia condusef'},
   {id:'manejo', g:'ver', p:'¿Qué es tu manejo del dinero?', donde:'Perfil › Tu manejo del dinero', ir:'manejo', boton:'ir a tu manejo del dinero',
-    r:['Es una calificación de 0 a 100 de tus hábitos del último mes completo: cuánto apartaste a ahorro e inversión, cuánto gastaste de lo que entró, cuántos meses seguidos vas dentro de tu referencia y para cuántos meses te alcanza lo que tienes.', 'No mide lo que debes: eso está en el Resumen, en "Tu salud financiera", junto a lo que tienes. Tu referencia sale de tus datos del perfil.'],
-    claves:'manejo calificacion califica puntos puntaje score nota habitos perfil'},
+    r:['Una calificación de 0 a 100 de tu último mes completo: cuánto apartaste, cuánto gastaste de lo que entró, cuántos meses seguidos vas bien y para cuántos meses te alcanza lo que tienes.', 'También cuenta lo que debes: tus pagos a préstamos contra el 30% de lo que entra (CONDUSEF) y lo que debes sin contar tus tarjetas (lo que compraste con ellas ya contó) contra lo que tienes: hasta el 30% no resta.'],
+    claves:'manejo calificacion califica puntos puntaje score nota habitos perfil resta'},
   {id:'real', g:'ver', p:'¿Es real este número?', donde:'Inicio', ir:'inicio', boton:'ir a inicio',
     r:['Es lo que tú has anotado, sumado. Fundview no se conecta a tu banco ni lo lee, así que no puede saber si coincide con lo que tienes de verdad.', 'El interés de una cajita es un estimado con la tasa que escribiste. Para acercarlo a tu banco, pon tu saldo al día en "Actualizar saldos".'],
     claves:'real reales numero cifra cifras cantidad verdad correcto correcta cierto exacto exacta confiable estimado estimada estimacion cajita dice dinero total interes intereses'},
@@ -17608,6 +17756,9 @@ function aplicarVisibilidadAmigos(){
   if(on&&typeof datosCargados!=='undefined'&&datosCargados) publicarFicha();
 }
 // la ficha: indicadores del ULTIMO MES COMPLETO (un mes a medias es ruido) + como va el ahorro este mes
+// (29-nov-2026, revision) con lo que debes sin confirmar (copia local, bolsa sin precio) la calificacion cambiaria al confirmarse: no se publica
+// (publicarFicha salta la escritura) para no subir y bajar el numero en amigos/
+let fichaScorePend=false;
 function miFicha(){
   const now=new Date();
   const pi=new Date(now.getFullYear(),now.getMonth()-1,1), pf=new Date(now.getFullYear(),now.getMonth(),1);
@@ -17615,14 +17766,17 @@ function miFicha(){
   const act=calcularCierre(new Date(now.getFullYear(),now.getMonth(),1),new Date(now.getFullYear(),now.getMonth()+1,1),'mes');
   // sin ingresos capturados ese mes no hay calificacion (fuera de la tabla, nunca un cero)
   const conIngreso=!!(mPrev&&!mPrev.vacio&&Number.isFinite(mPrev.gPct)&&mPrev.totalI>0);
+  fichaScorePend=!!(conIngreso&&sc&&sc.deuda&&(sc.deuda.debes.sinConfirmar||sc.deuda.debes.bolsaPend));
   const nombre=((state.perfil&&state.perfil.nombre)||'').trim().slice(0,24)||AMIGO_NOMBRES[AMIGO_ID]||AMIGO_ID;
   return {participa:true, nombre, inicial:nombre.charAt(0).toUpperCase(),
     mes:pi.getFullYear()+'-'+String(pi.getMonth()+1).padStart(2,'0'),
-    score:(conIngreso&&sc)?sc.score:null,
+    score:(conIngreso&&sc&&!fichaScorePend)?sc.score:null,
     gasto:conIngreso?bandaGasto(mPrev.gPct):null, ahorro:conIngreso?bandaAhorro(mPrev.aPct):null,
     racha:calcRacha(), ahorroMes:(act&&!act.vacio&&Number.isFinite(act.aPct)&&act.totalI>0)?bandaAhorro(act.aPct):null, ver:SCORE_VER,
     // los cuatro componentes de la calificacion (puntos sobre su maximo): sin esto la tabla no deja ver por que gana quien gana
-    puntos:(conIngreso&&sc&&Array.isArray(sc.comps))?sc.comps.slice(0,6).map(c=>({n:String(c.nombre||'').slice(0,28),p:Math.round(c.puntos),m:Math.round(c.max)})):null};
+    // + lo que resta la deuda (m:0): asi los puntos explican el score publicado (la regla de amigos admite hasta 6)
+    puntos:(conIngreso&&sc&&!fichaScorePend&&Array.isArray(sc.comps))?[...sc.comps.slice(0,5).map(c=>({n:String(c.nombre||'').slice(0,28),p:Math.round(c.puntos),m:Math.round(c.max)})),
+      ...((sc.deuda&&sc.deuda.resta>0)?[{n:'deudas',p:-Math.round(sc.deuda.resta),m:0}]:[])]:null};
 }
 // BANDAS, no porcentajes exactos: un porcentaje exacto junto a una cifra conocida (una aportacion
 // que alguien vio) permitiria deducir el ingreso; una banda no
@@ -17634,6 +17788,7 @@ let fichaFallo=null;   // motivo del ultimo rechazo al publicar, para que NO sea
 async function publicarFicha(forzar){
   if(!amigosVisible()||!datosCargados) return;
   let f; try{ f=miFicha(); }catch(e){ console.error('amigos ficha',e); return; }
+  if(fichaScorePend&&!forzar) return;   // lo que debes aun no esta confirmado: no se sube un score que cambiaria
   const clave=JSON.stringify(f);
   // si la ultima publicacion fallo hay que REINTENTAR aunque la ficha no haya cambiado:
   // con el memo a secas, un rechazo dejaba el aviso pegado y ya nadie volvia a intentar
@@ -17700,9 +17855,11 @@ async function renderAmigos(){
   const fila=(d,enTabla)=>{
     const pos=enTabla?posDe(d):null;
     const yo=d.id===AMIGO_ID, gana=pos===1&&liderClaro, empate=pos!==null&&act.filter(x=>x.score===d.score).length>1;
-    const l1=Number.isFinite(d.score)?`${mesTxt(d.mes)}: gasto ${b(d.gasto)} · ahorro ${b(d.ahorro)} · racha ${Number.isFinite(d.racha)?d.racha:'—'}`:'sin calificación: sin ingresos capturados en '+mesTxt(d.mes);
+    // (29-nov-2026) una ficha de otra version se calculo distinto: se dice, para no leerla junto a las de la tabla como si fueran iguales
+    const otraVer=Number.isFinite(d.score)&&d.ver!==SCORE_VER?(parseFloat(d.ver||0)<parseFloat(SCORE_VER)?' · calculada antes de que la calificación contara lo que debes':' · calculada con otra versión de la app'):'';
+    const l1=Number.isFinite(d.score)?`${mesTxt(d.mes)}: gasto ${b(d.gasto)} · ahorro ${b(d.ahorro)} · racha ${Number.isFinite(d.racha)?d.racha:'—'}${otraVer}`:'sin calificación: sin ingresos capturados en '+mesTxt(d.mes);
     const l2=`${mesAct} (a medias): ahorra ${b(d.ahorroMes)}`;
-    const comp=Array.isArray(d.puntos)&&d.puntos.length?`<div class="amigo-comp">${d.puntos.map(c=>escapeHtml(String(c.n||'').split(' ')[0])+' '+escapeHtml(String(c.p))+'/'+escapeHtml(String(c.m))).join(' · ')}</div>`:'';
+    const comp=Array.isArray(d.puntos)&&d.puntos.length?`<div class="amigo-comp">${d.puntos.map(c=>escapeHtml(String(c.n||'').split(' ')[0])+' '+escapeHtml(String(c.p))+(c.m?'/'+escapeHtml(String(c.m)):'')).join(' · ')}</div>`:'';
     const ms=d.actualizado?new Date(d.actualizado).getTime():NaN, dias=Number.isFinite(ms)?Math.floor((Date.now()-ms)/86400000):null;
     const fresco=(!yo&&dias!==null&&dias>=2)?`<div class="item-meta">hace ${dias} días</div>`:'';
     return `<div class="item-row amigo-fila${yo?' amigo-yo':''}"><div style="display:flex;align-items:center;gap:10px;min-width:0"><div class="amigo-av">${escapeHtml(String(d.inicial||d.nombre.charAt(0)).toUpperCase())}</div><div style="min-width:0"><div class="item-cat">${pos!==null?pos+'. ':''}${escapeHtml(d.nombre)}${yo?' <span class="item-meta">(tú)</span>':''}${gana?' <span class="pie-pct">va ganando</span>':''}${empate?' <span class="item-meta">empate</span>':''}</div><div class="item-meta">${escapeHtml(l1)}</div><div class="item-meta">${escapeHtml(l2)}</div>${comp}</div></div><div class="amigo-der"><div style="font-size:20px;font-weight:700">${Number.isFinite(d.score)?d.score+'<span class="item-meta">/100</span>':'<span class="item-meta">sin calif.</span>'}</div>${fresco}</div></div>`;
@@ -19442,7 +19599,34 @@ function avisoLimite(monto,fechaMov,cat){
   // el del limite gana al de categoria: dos avisos seguidos se pisarian
   if(avisoCatTimer){ clearTimeout(avisoCatTimer); avisoCatTimer=null; }
   if(avisoLimTimer) clearTimeout(avisoLimTimer);
-  avisoLimTimer=setTimeout(()=>{ avisoLimTimer=null; showToast(txt); },2400);
+  // (29-nov-2026) si el mismo gasto dejo una cuenta bajo lo de su fondo, los dos avisos van juntos (el del fondo primero) y se quedan mas
+  const fondo=avisoFondoTxt; if(fondo){ avisoFondoTxt=''; if(avisoFondoTimer){ clearTimeout(avisoFondoTimer); avisoFondoTimer=null; } }
+  avisoLimTimer=setTimeout(()=>{ avisoLimTimer=null; showToast(fondo?fondo+' · '+txt:txt, fondo?8000:undefined); },2400);
+}
+// (29-nov-2026, decision de Beto) una salida que deja una cuenta abajo de lo que es de su fondo se ANOTA y se avisa, nunca se bloquea
+// (como el limite del mes). Lo del fondo = lo apartado + su interes estimado sin registrar (sin el tope al saldo de fondoEnCuenta).
+// Solo avisa si esa cuenta bajo con esta operacion. No escribe nada. 'que' = 'gasto' para decir "con este gasto"
+let avisoFondoTxt='', avisoFondoTimer=null;
+function textoBajoFondo(k, que, dato){
+  // dato = {apartado, saldo} que devolvio txDinero (res.bajoFondo): manda sobre el estado en vivo, que liberarDinero() pudo mover con un snapshot
+  const A=dato?dato.apartado:apartadoDe(k); if(!(A>0.005)) return '';
+  const P=Math.max(0,pendienteFondo(k)), F=c2(A+P), s=dato?dato.saldo:getSaldoCuenta(k);
+  if(!(cent(s)<cent(F))) return '';
+  const nom=listaFondos(true).filter(f=>apartadoFondo(f.id,k)>0.005).map(f=>'«'+f.nombre+'»');
+  const fondos=nom.length>1?'tus fondos '+nom.slice(0,-1).join(', ')+' y '+nom[nom.length-1]:nom.length?'tu fondo '+nom[0]:'tu fondo';
+  return (que==='gasto'?'con este gasto, ':'con este movimiento, ')+(CUENTAS[k]||k)+' quedó abajo de lo que apartaste para '+fondos+' ('
+    +fmt(F)+(P>0.005?' entre lo apartado y su interés estimado':' apartado')+', '+fmt(s)+' en la cuenta)';
+}
+function avisarBajoFondo(antes, que, bajo){
+  const dato={}; (bajo||[]).forEach(b=>{ if(b&&b.cuenta) dato[b.cuenta]=b; });
+  const claves=[...new Set([...Object.keys(dato),...Object.keys(antes).filter(k=>cent(getSaldoCuenta(k))<cent(antes[k]))])];
+  const txt=claves.map(k=>textoBajoFondo(k,que,dato[k])).filter(Boolean).join(' · ');
+  if(!txt) return;
+  // el del fondo gana al de la categoria (el del limite, si sale, lo lleva junto: avisoLimite)
+  if(avisoCatTimer){ clearTimeout(avisoCatTimer); avisoCatTimer=null; }
+  avisoFondoTxt=txt;
+  if(avisoFondoTimer) clearTimeout(avisoFondoTimer);
+  avisoFondoTimer=setTimeout(()=>{ avisoFondoTimer=null; const t=avisoFondoTxt; avisoFondoTxt=''; if(t) showToast(t,8000); },2400);
 }
 function renderLimite(){
   const el=document.getElementById('limite-panel'); if(!el) return;
@@ -19542,6 +19726,7 @@ function avisoCategoria(cat,fechaMov) {
   if(sums.length<2) return; // con un solo mes de historia seria muy ruidoso
   const prom=sums.reduce((a,b)=>a+b,0)/sums.length;
   if(totalMes>prom*1.5 && totalMes-prom>300){
+    if(avisoFondoTxt) return;   // (29-nov-2026) el aviso del fondo de este mismo gasto va primero
     if(avisoCatTimer) clearTimeout(avisoCatTimer); // no acumular avisos si registra varios seguidos
     avisoCatTimer=setTimeout(()=>{ avisoCatTimer=null; showToast('ojo: ya gastaste mucho en '+cat+' este mes ('+fmt(totalMes)+')'); },2400);
   }
@@ -20448,7 +20633,31 @@ function calcularCierre(start,end,modo) {
 // renormaliza, informando cuales quedaron fuera.
 // 1.1 (28-oct-2026, Roberto): constancia completa con 3 meses seguidos (antes 6). Las calificaciones de amigos solo se
 // comparan entre la MISMA version: por eso cambia en las cinco carteras a la vez
-const SCORE_VER='1.1';
+// 1.2 (29-nov-2026, Beto): cuenta lo que debes (deudaScore): hasta 20 puntos menos, 10 por los pagos a prestamos del mes contra el 30% de la
+// CONDUSEF y 10 por lo que debes hoy (SIN el saldo de las tarjetas, y con una franja libre de DEUDA_DEBES_LIBRE) contra lo que tienes. Se RESTA a lo de antes (no se reparten pesos): sin deudas la calificacion es identica
+const SCORE_VER='1.2';
+const DEUDA_SCORE_PAGOS=10, DEUDA_SCORE_DEBES=10;
+// franja libre (decision de Claude, 29-nov, revision): hasta este % de lo que tienes, lo que debes (sin tarjetas) no resta; de ahi al 100% sube la resta
+const DEUDA_DEBES_LIBRE=30;
+// la parte de la deuda, con las MISMAS cuentas de "tu salud financiera": pagosDeudaMes (servicio de deuda del mes; pagar la tarjeta al corte no
+// cuenta) y debesContraTienes (datosDebes().total contra totalesInicio.tuyo). Pagos: nada hasta el 30%, todo al doble (60%), como el control
+// de gasto. Lo que debes: proporcional hasta el 100% de tu dinero (la referencia de "alto" de la salud). Con la copia local o la bolsa sin precio
+// lo que debes no se cuenta (no se afirma la cifra) y se dice
+function deudaScore(m) {
+  let pagos=null;
+  const pd=pagosDeudaMes(m.start,m.end);
+  if(pd.pct===null) pagos={pct:null, pagos:pd.pagos, hayPagos:pd.pagos>0.005, resta:0};
+  else { const exceso=Math.max(0,(pd.pct-DEUDA_PCT_IDEAL)/DEUDA_PCT_IDEAL);
+    pagos={pct:pd.pct, pagos:pd.pagos, resta:DEUDA_SCORE_PAGOS-Math.round(DEUDA_SCORE_PAGOS*Math.max(0,Math.min(1,1-exceso)))}; }
+  const dt=debesContraTienes(); let debes;
+  if(!dt.seguro) debes={sinConfirmar:true, resta:0};
+  else if(!(dt.debes>0.005)) debes={nada:true, tdc:dt.tdc, resta:0};
+  else if(dt.bolsaPend) debes={bolsaPend:true, resta:0};
+  else if(dt.mas) debes={sinTienes:true, total:dt.debes, resta:0};   // lo que tienes es 0 o menos: no hay contra que comparar, no se resta
+  else if(dt.pct!==null) debes={pct:dt.pct, total:dt.debes, tdc:dt.tdc, resta:Math.round(DEUDA_SCORE_DEBES*Math.min(1,Math.max(0,(dt.pct-DEUDA_DEBES_LIBRE)/(100-DEUDA_DEBES_LIBRE))))};
+  else debes={sinConfirmar:true, resta:0};
+  return {pagos, debes, resta:pagos.resta+debes.resta, mes:MESES[m.start.getMonth()]};
+}
 // por que un mes NO cuenta como bueno, en una frase — para que 0/20 diga que arreglar
 function porQueNoConto(m) {
   if(m.gPct===null) return 'no hay ingresos registrados';
@@ -20497,9 +20706,11 @@ function calcScore(m) {
   const maxTotal=comps.reduce((s,c)=>s+c.max,0);
   if(!maxTotal) return null;
   const bruto=comps.reduce((s,c)=>s+c.puntos,0);
-  const score=Math.round(bruto/maxTotal*100); // renormalizado si algun componente no aplica
+  const base=Math.round(bruto/maxTotal*100); // renormalizado si algun componente no aplica
+  let deuda=null; try { deuda=deudaScore(m); } catch(e) { console.warn('deudaScore',e); }
+  const score=Math.max(0,base-(deuda?deuda.resta:0));   // (29-nov-2026, 1.2) lo que debes se resta; sin deudas, igual que antes
   const nivel=score>=85?'excelente':score>=70?'muy bien':score>=55?'vas bien':score>=40?'a mejorar':'necesita atención';
-  return {score,nivel,comps,excluidos,maxTotal,preliminar:!m.maduro,ver:SCORE_VER,est};
+  return {score,base,deuda,nivel,comps,excluidos,maxTotal,preliminar:!m.maduro,ver:SCORE_VER,est};
 }
 // gasto mensual de referencia: promedio de los ultimos 3 meses COMPLETOS con datos.
 // (22-nov-2026) conAbonos: el colchon mide contra TODO lo que sale al mes (el capital de un prestamo no es gasto, pero hay que
@@ -20839,6 +21050,17 @@ function marcarAlDia() {
   return setDoc(doc(db,NS,'perfil'),{alDia:h},{merge:true}).then(()=>{ state.perfil.alDia=h; refrescar(renderSalud); }).catch(e=>console.warn('alDia',e&&e.code));
 }
 const diasDesde=k=>Math.max(0,Math.round((parseFechaLocal(hoyLocal())-parseFechaLocal(k))/864e5));
+// (29-nov-2026) UNA cuenta para "pagos a deudas" y "lo que debes contra lo que tienes": la usan la salud y la calificacion (deudaScore)
+function pagosDeudaMes(start,end) {
+  const t=totalesPeriodo(start,end), pagos=pagosDeudaEnRango(start,end,t.gastos);
+  return {t, pagos, pct:t.totalI>0?pagos/t.totalI*100:null};
+}
+// (29-nov-2026, revision) SIN el saldo de las tarjetas: usarlas es normal, lo que se compro ya conto como gasto y pagarla al corte no es deuda.
+// Cuenta personas, prestamos y creditos y compras a meses por cargar. tdc = lo que hay en tarjetas, solo para decirlo
+function debesContraTienes() {
+  const T=totalesInicio||{}, d=datosDebes(), tdc=Math.max(0,d.tdc), debes=Math.max(0,c2(d.total-tdc)), comp=!!T.listo&&!T.bolsaPend;
+  return {d, debes, tdc, pct:comp&&(T.tuyo||0)>0.005?debes/T.tuyo*100:null, mas:comp&&debes>0.005&&(T.tuyo||0)<=0.005, seguro:d.seguro, bolsaPend:!!T.bolsaPend};
+}
 function datosSalud() {
   const hoy=hoyLocal(), p=state.perfil||{}, est=estandarDe(p);
   const movs=[...(state.gastos||[]),...(state.ingresos||[])].filter(movValido).map(m=>diaLocalMov(m.fecha)).filter(k=>k&&k<=hoy).sort();
@@ -20850,19 +21072,17 @@ function datosSalud() {
     :(dAl===null||dAl>30||dMov>14?'vieja':(dAl>14||dMov>7?'revisa':'al dia'));
   // el ultimo mes completo, como la calificacion: un mes a medias no dice nada
   const now=new Date(), pi=new Date(now.getFullYear(),now.getMonth()-1,1), pf=new Date(now.getFullYear(),now.getMonth(),1);
-  const t=totalesPeriodo(pi,pf);
-  const pagosDeuda=pagosDeudaEnRango(pi,pf,t.gastos);
+  const pdm=pagosDeudaMes(pi,pf), t=pdm.t;
   // (24-nov-2026, Marcela: "Pagos a deudas 0%" el mes en que pago su tarjeta) pagar la tarjeta no entra aqui, y se dice cuando hubo pagos
   const pagoTdcMes=pagosTarjetaHist().some(m=>m.it.tipo==='pago'&&(ms=>ms!==null&&ms>=pi.getTime()&&ms<pf.getTime())(msFechaMov(m.it.fecha)));   // (revision) la misma de "dónde recortar": pagar la tarjeta al corte es consumo que ya contó
-  const deudaPct=t.totalI>0?pagosDeuda/t.totalI*100:null;
+  const deudaPct=pdm.pct;
   const cierre=calcularCierre(pi,pf,'mes');
   const aPct=cierre&&!cierre.vacio&&cierre.gPct!==null?Math.max(0,cierre.aPct):null;
   const gastoRef=promedioGastoMensual(true);   // (22-nov-2026) el colchon, contra todo lo que sale al mes
   const liquido=[...ctasGrupo('disponible'),...ctasGrupo('ahorro')].reduce((s,c)=>s+Math.max(0,saldoTuyo(c)),0)
     +Object.values(state.cuentasX||{}).reduce((s,x)=>{ const tc=tcDe(x.moneda); return s+(tc?Math.max(0,saldoX(x)*tc):0); },0);
   const colchon=gastoRef>0?liquido/gastoRef:null;
-  const T=totalesInicio||{}, debes=datosDebes().total;
-  const debesPct=T.listo&&!T.bolsaPend&&(T.tuyo||0)>0.005?debes/T.tuyo*100:null, debesMas=T.listo&&!T.bolsaPend&&debes>0.005&&(T.tuyo||0)<=0.005;
+  const dct=debesContraTienes(), debes=dct.debes, debesPct=dct.pct, debesMas=dct.mas;
   // (22-nov-2026, Marcela) primer mes: todo lo anotado es de este mes, asi que no hay mes completo que medir
   const primerMes=!movs.length||movs[0]>=hoy.slice(0,7)+'-01';
   return {pagoTdcMes, dAl, dMov, alDia:p.alDia||'', ultMov, confianza, mes:MESES[pi.getMonth()], mesActual:MESES[now.getMonth()], primerMes, deudaPct, aPct, est, colchon, debesPct, debesMas, debes};
@@ -20888,8 +21108,8 @@ function renderSalud() {
   h+=s.aPct===null?fila('ahorro','sin ingresos anotados en '+s.mes+': no se puede medir','—','')
     :fila('ahorro','en '+s.mes+' apartaste el '+pc(s.aPct)+' de lo que entró · tu referencia es '+s.est.ahorroObj+'%',pc(s.aPct),'');
   }
-  if(s.debesMas) h+=fila('lo que debes contra lo que tienes','debes más de lo que tienes','más','alto');
-  if(s.debesPct!==null&&s.debes>0.005) h+=fila('lo que debes contra lo que tienes','debes el equivalente al '+pc(s.debesPct)+' de tu dinero',pc(s.debesPct),s.debesPct>100?'alto':'');
+  if(s.debesMas) h+=fila('lo que debes contra lo que tienes','debes más de lo que tienes, sin contar el saldo de tus tarjetas','más','alto');
+  if(s.debesPct!==null&&s.debes>0.005) h+=fila('lo que debes contra lo que tienes','debes el equivalente al '+pc(s.debesPct)+' de tu dinero, sin contar el saldo de tus tarjetas: lo que compraste con ellas ya contó como gasto',pc(s.debesPct),s.debesPct>100?'alto':'');
   el.innerHTML=h+'<div class="item-meta salud-nota">son hechos con lo que anotaste, cada uno contra una referencia; no es una calificación ni un consejo</div>';
 }
 function renderDebes() {
@@ -21312,6 +21532,8 @@ function htmlSlotCfg(k, e) {
     return '<div class="cta-cfg" data-off="' + (c.on ? '0' : '1') + '"><div class="cta-cfg-top"><label class="cta-cfg-on"><input type="checkbox" id="cfg-on-' + k + '"'
       + (c.on ? ' checked' : '') + (s.fijo ? ' disabled' : '') + '><span>' + e(TIPO_TXT[s.tipo] || s.tipo) + '</span></label><span class="item-meta">' + e(aviso) + '</span></div>'
       + '<div class="field"><label>cómo se llama</label><input type="text" id="cfg-nom-' + k + '" maxlength="24" value="' + e(c.nombre) + '" placeholder="' + e(s.nom) + '"></div>'
+      // (29-nov-2026) la terminacion de una tarjeta: solo 4 digitos, opcional
+      + (s.tipo === 'tarjeta' ? '<div class="field f-term"><label for="cfg-term-' + k + '">terminación: los últimos 4 dígitos (opcional)</label><input type="text" id="cfg-term-' + k + '" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off" placeholder="ej. 1234" value="' + e(termTdc(c.term)) + '"></div>' : '')
       + corte + '</div>';
   }
 }
@@ -21323,18 +21545,23 @@ window.guardarCuentas = async function() {
   for (const k of Object.keys(SLOTS_CFG)) {
     const s = SLOTS_CFG[k], antes = confCta(k);
     const on = s.fijo ? true : document.getElementById('cfg-on-' + k).checked;
-    const nom = document.getElementById('cfg-nom-' + k).value.trim().slice(0, 24);
+    // (29-nov-2026) una tarjeta puede llevar su terminacion (solo 4 digitos); con ella el nombre es opcional ("Tarjeta ·1234")
+    const termEl = s.tipo === 'tarjeta' ? document.getElementById('cfg-term-' + k) : null, term = termEl ? leerTerm(termEl.value) : '';
+    if (term === null) { showToast('la terminación de "' + (document.getElementById('cfg-nom-' + k).value.trim() || antes.nombre) + '" son los últimos 4 dígitos, solo números (por ejemplo 1234)'); return; }
+    const nom = document.getElementById('cfg-nom-' + k).value.trim().slice(0, 24) || (term ? NOM_TDC_SOLO() : '');
     if (!nom) { showToast('ponle nombre a todas tus cuentas'); return; }
-    // dos cuentas con el mismo nombre vuelven ilegible el historial (tambien contra las apagadas)
-    if (usados.has(nom.toLowerCase())) { showToast('ya tienes otra cuenta llamada "' + nom + '"'); return; }
-    usados.add(nom.toLowerCase());
+    // dos cuentas con el mismo nombre vuelven ilegible el historial (tambien contra las apagadas). Una tarjeta se compara con su terminacion
+    const visto = nomConTerm(nom, term);
+    if (usados.has(normNomCta(visto))) { showToast('ya tienes otra cuenta llamada "' + visto + '"'); return; }
+    usados.add(normNomCta(visto));
     // (7-nov-2026) tampoco con una cuenta agregada. Solo si el nombre es nuevo o la cuenta se enciende: quien ya tenia un empate no se queda sin poder guardar
-    if ((normNomCta(nom) !== normNomCta(antes.nombre) || (on && !antes.on)) && nombreChocaConX(nom)) { showToast(avisoNombreCuenta(nom)); return; }
+    if ((normNomCta(visto) !== normNomCta(nomCfg(antes)) || (on && !antes.on)) && nombreChocaConX(visto)) { showToast(avisoNombreCuenta(nom)); return; }
     // apagar una cuenta con dinero la esconderia sin sacarla del patrimonio: primero se mueve el dinero
     if (!on && antes.on && Math.abs(saldoSlotCfg(k)) >= 0.005) {
       showToast('"' + antes.nombre + '" todavía tiene ' + fmt(saldoSlotCfg(k)) + ': muévelo a otra cuenta antes de apagarla'); return; }
     const c = {on, nombre: nom};
     if (s.tipo === 'tarjeta') {
+      if (term) c.term = term;
       const d = parseInt(document.getElementById('cfg-corte-' + k).value, 10);
       if (!Number.isInteger(d) || d < 1 || d > 31) { showToast('el día de corte de "' + nom + '" debe estar entre 1 y 31'); return; }
       c.corte = d;
@@ -21384,6 +21611,7 @@ async function escribirCuentasCfg(nuevo, btn, msgError) {
         if (!!a0.on !== !!a1.on) qd.push(a1.on ? 'encendida' : 'apagada');
         if ((a0.nombre || '') !== (a1.nombre || '')) qd.push('nombre ' + (a0.nombre || '—') + ' → ' + (a1.nombre || '—'));
         if ((a0.corte || '') !== (a1.corte || '')) qd.push('corte ' + (a0.corte || '—') + ' → ' + (a1.corte || '—'));
+        if ((a0.term || '') !== (a1.term || '')) qd.push('terminación ' + (a0.term ? '·' + a0.term : '—') + ' → ' + (a1.term ? '·' + a1.term : '—'));
         if ((a0.modo || '') !== (a1.modo || '')) qd.push('tipo ' + (a0.modo || '—') + ' → ' + (a1.modo || '—'));
         if (qd.length) nuevos.push({id: idCb + i, en: enCb, t: 'edicion', clase: 'cuenta', cuenta: id, nota: txtCorto(qd.join(' · '), 120)});
       });
