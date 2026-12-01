@@ -18217,12 +18217,13 @@ function renderFondo() {
     const neg = t => t === 'salida' || t === 'liberar';
     mv.innerHTML = movs.length
       ? movs.slice(0, 60).map(m =>
-          '<div class="item-row"><div><div class="item-cat">' + escapeHtml(FONDO_TIPOS_TXT[m.tipo] || m.tipo) + ' · ' + escapeHtml(nomCtaFondo(m.cuenta)) +
+          // (1-dic-2026, Beto: "se ven raros") la misma rejilla que Movimientos: texto, y el monto y la X pegados a la derecha
+          '<div class="item-row mov-row"><div><div class="item-cat">' + escapeHtml(FONDO_TIPOS_TXT[m.tipo] || m.tipo) + ' · ' + escapeHtml(nomCtaFondo(m.cuenta)) +
           (m.tipo === 'traspaso' && m.destino ? ' → ' + escapeHtml(nomCtaFondo(m.destino)) : '') + '</div>' +
           '<div class="item-meta">' + escapeHtml(diaCorto(m.fecha)) + (m.nota ? ' · ' + escapeHtml(m.nota) : '') + '</div></div>' +
-          '<span class="' + (neg(m.tipo) ? 'item-amt-neg' : m.tipo === 'traspaso' ? '' : 'item-amt-pos') + '">' +
-          (neg(m.tipo) ? '−' : m.tipo === 'traspaso' ? '' : '+') + fmt(m.monto) + '</span>' +
-          (typeof m.id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(m.id) ? '<button type="button" class="del-btn del-x" aria-label="' + escapeHtml('deshacer: ' + (FONDO_TIPOS_TXT[m.tipo] || m.tipo) + ' · ' + nomCtaFondo(m.cuenta) + ' · ' + diaCorto(m.fecha)) + '" title="deshacer" onclick="deshacerMovFondo(\'' + m.id + '\')">' + ICONO_BORRAR + '</button>' : '') +
+          '<div class="mov-amt ' + (neg(m.tipo) ? 'item-amt-neg' : m.tipo === 'traspaso' ? '' : 'item-amt-pos') + '">' +
+          (neg(m.tipo) ? '−' : m.tipo === 'traspaso' ? '' : '+') + fmt(m.monto) + '</div>' +
+          (typeof m.id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(m.id) ? '<div class="mov-acc"><button type="button" class="del-btn del-x" aria-label="' + escapeHtml('deshacer: ' + (FONDO_TIPOS_TXT[m.tipo] || m.tipo) + ' · ' + nomCtaFondo(m.cuenta) + ' · ' + diaCorto(m.fecha)) + '" title="deshacer" onclick="deshacerMovFondo(\'' + m.id + '\')">' + ICONO_BORRAR + '</button></div>' : '<div class="mov-acc" style="width:44px"></div>') +
           '</div>').join('') +
         '<div class="item-meta" style="margin-top:8px">si te equivocaste, toca la ✕ para deshacer ese movimiento: lo apartado y el saldo regresan a como estaban, y después lo capturas bien</div>'
       : '<div class="empty-state">sin movimientos todavía</div>';
