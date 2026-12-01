@@ -527,6 +527,7 @@ html[data-tema='grafito'] .tabs{--sombra-scroll:rgba(255,255,255,.16)}
 .meta-invita-ops{display:flex;flex-direction:column;align-items:flex-start;margin:6px 0 2px}.meta-invita-ops .volver-btn{min-height:44px;text-align:left}
 .meta-ritmo{font-weight:600;color:var(--text);margin-top:6px;font-size:13px}
 .retiro-calc .field{margin-bottom:10px}.retiro-filas{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+#page-fondo.fondo-vacio>:not(.dhead):not(#fondo-subtabs):not(#fondo-nuevo){display:none}
 #metas-sub-metas[hidden],#metas-sub-retiro[hidden]{display:none}   /* (24-nov-2026, code-reviewer) .inicio-grid fija display:grid a 900 px y le ganaba a hidden */
 .retiro-fondo{margin-top:12px;padding-top:12px;border-top:0.5px solid var(--border)}.retiro-fondo-tit{font-weight:600;font-size:13px;color:var(--text)}
 .retiro-fondo-acc{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.retiro-fondo-acc .btn{margin:0;width:auto;flex:1 1 auto;min-height:44px}
@@ -3370,7 +3371,7 @@ document.addEventListener('change',e=>{ const el=e.target; if(el&&el.tagName==='
 // dispara su change; cualquier cambio del select (opciones nuevas, una apagada, un value='' tras guardar) repinta los botones. La opcion
 // vacia ('elige una cuenta') no lleva boton: sin cuenta elegida ningun boton se marca. Las cuentas agregadas (optgroup) van en su propio
 // renglon, como en gasto e ingreso. Teclado: cada grupo es un radiogroup con UNA parada de Tab; flechas, Inicio y Fin eligen.
-const CTA_BOTONES=['transfer-origen','transfer-destino','tarjeta-pago-fuente','tarjeta-rev-pago-fuente','deuda-cuenta'];
+const CTA_BOTONES=['transfer-origen','transfer-destino','tarjeta-pago-fuente','tarjeta-rev-pago-fuente','deuda-cuenta','fondo-cuenta','fondo-destino'];   // (30-nov-2026) y el fondo
 const ctaGrupoDe=el=>el&&el.dataset&&el.dataset.botones?document.getElementById(el.id+'-botones'):null;
 const valorRadio=b=>!b||!b.dataset?null:b.dataset.valor!==undefined?b.dataset.valor:(b.dataset.cuenta!==undefined?b.dataset.cuenta:(b.dataset.cx||''));
 // una parada de Tab: la elegida; sin elegida, la primera que se pueda tocar
@@ -7192,7 +7193,8 @@ function creditoTarjetaHTML(id) {
       if (!extraPago && e.k + 1 >= p.n) partes.interes = Math.min(sug, c2(e.debe * p.r));   // el ultimo pago: su interes sale de lo que de verdad queda
       pagar = '<div class="g-pagar" onclick="event.stopPropagation()">'
         + '<div class="field"><label for="g-cr-cta">pagado con</label><select id="g-cr-cta"><option value="">' + TXT_ELIGE_CUENTA + '</option>'
-        + fs.map(f => '<option value="' + escapeHtml(f) + '">' + escapeHtml(susCuenta(f)) + '</option>').join('') + '</select></div>'
+        + fs.filter(f => !esIdX(f)).map(f => '<option value="' + escapeHtml(f) + '">' + escapeHtml(susCuenta(f)) + '</option>').join('')
+        + (fs.some(esIdX) ? '<optgroup label="cuentas que agregaste" data-cx="1">' + fs.filter(esIdX).map(f => '<option value="' + escapeHtml(f) + '">' + escapeHtml(susCuenta(f)) + '</option>').join('') + '</optgroup>' : '') + '</select></div>'
         + '<div class="field"><label for="g-cr-monto">monto</label><input type="number" id="g-cr-monto" step="0.01" inputmode="decimal" value="' + (modoPrivado ? '' : c2(extraPago ? cr.monto : sug)) + '" placeholder="' + (modoPrivado ? 'el monto del pago' : '') + '"></div>'
         + '<div class="field"><label for="g-cr-fecha">fecha (si no la eliges, es hoy)</label><input type="date" id="g-cr-fecha" data-hasta-hoy></div>'
         + '<div class="item-meta g-nota">' + (c.tipo === 'tienda' ? 'se anota como gasto en ' + escapeHtml(c.cat) + ': es lo que compraste, pagado en partes'
@@ -7218,8 +7220,12 @@ function renderCreditos() {
   if (pan) pan.hidden = !CON_CREDITOS; if (tit) tit.hidden = !CON_CREDITOS;
   if (!CON_CREDITOS) { el.innerHTML = ''; return; }
   const ids = Object.keys(state.creditos || {}).sort((a, b) => String(state.creditos[a].creado).localeCompare(String(state.creditos[b].creado)));
+  // (30-nov-2026, Marcela) la cuenta del pago va con botones, como "Pagado con"; lo elegido no se pierde al repintar
+  const ctaAntes = (document.getElementById('g-cr-cta') || {}).value || '';
   el.innerHTML = ids.length ? ids.map(creditoTarjetaHTML).join('')
     : '<div class="item-meta g-nota">aquí van tus préstamos del banco, tu hipoteca, tu crédito de auto y lo que compraste a plazos en una tienda. Lo que compraste a meses con tu tarjeta se anota como gasto, con tu tarjeta en «pagado con» y la casilla «la compré a meses»: tu tarjeta lo carga mes a mes.</div>';
+  const sCta = document.getElementById('g-cr-cta');
+  if (sCta) { if (ctaAntes && [...sCta.options].some(o => o.value === ctaAntes)) sCta.value = ctaAntes; ctaBotonesMontar(sCta); }
   pintarCatsCredito();
 }
 function pintarCatsCredito() {
@@ -7231,7 +7237,7 @@ function pintarCatsCredito() {
     const hit = cats.find(c => pref.includes(normTxtG(c))); if (hit) s.value = hit; }
 }
 window.pintarCatsCredito = pintarCatsCredito;   // la llama el select de la forma de alta
-window.abrirPagoCredito = function(id) { creditoPagando = id; creditoAjustando = null; renderCreditos(); const s = document.getElementById('g-cr-cta'); if (s) s.focus(); };
+window.abrirPagoCredito = function(id) { creditoPagando = id; creditoAjustando = null; renderCreditos(); if (document.getElementById('g-cr-cta')) ctaEnfocar('g-cr-cta', true); };
 window.abrirAjusteCredito = function(id) { creditoAjustando = id; creditoPagando = null; renderCreditos(); const s = document.getElementById('g-cr-razon'); if (s) s.focus(); };
 // (23-nov-2026, decision de Beto) cerrar o reabrir un prestamo cuyos pagos no dieron lo pactado: UNA transaccion sobre creditos (solo el
 // campo ajuste de ESE credito) y su constancia en el registro. No mueve ninguna cuenta ni toca los pagos (que son gastos)
@@ -8321,16 +8327,23 @@ const CAMPO_SIMPLE=Object.fromEntries(ctasEn('simple').map(id=>[id,REG_CUENTAS.f
 // muestra una estimacion y Roberto concilia lo que el banco abono (tipo 'rendimiento').
 const CTAS_FONDO = ctasEn('fondo');
 const TIPOS_FONDO = ['entrada', 'salida', 'traspaso', 'apartar', 'rendimiento', 'liberar'];
+// (30-nov-2026) CUENTAS AGREGADAS EN PESOS DENTRO DEL FONDO. En cartera/fondo una cuenta x_<id> se guarda como 'cx'+<id>: las versiones
+// viejas solo conservan (fondoAjeno, movsFondoConservados) las claves sin guion bajo, y con 'x_' borrarian lo apartado al reescribir el
+// documento. Fuera de cartera/fondo la cuenta sigue siendo x_<id> (plan.fx, cuentasX). Solo en pesos: lo apartado y el saldo se comparan sin tipo de cambio
+const esFkX = k => typeof k === 'string' && /^cx[a-z0-9]{6,16}$/.test(k);
+const fkDeX = id => 'cx' + id.slice(2);
+const xDeFk = k => 'x_' + k.slice(2);
+const esCtaFondo = k => CTAS_FONDO.includes(k) || esFkX(k);
 function saneaFondo(d) {
   const out = {saldosPorCuenta:{}, movs:[]};
   if (!d || typeof d !== 'object') return out;
   const sp = d.saldosPorCuenta;
   if (sp && typeof sp === 'object' && !Array.isArray(sp))
-    CTAS_FONDO.forEach(k => { const v = sp[k]; if (Number.isFinite(v) && v > 0) out.saldosPorCuenta[k] = Math.round(v * 100) / 100; });
+    Object.keys(sp).forEach(k => { const v = sp[k]; if (esCtaFondo(k) && Number.isFinite(v) && v > 0) out.saldosPorCuenta[k] = Math.round(v * 100) / 100; });
   if (Array.isArray(d.movs))
     out.movs = d.movs.filter(m => m && typeof m === 'object' && TIPOS_FONDO.includes(m.tipo) &&
-      Number.isFinite(m.monto) && m.monto > 0 && CTAS_FONDO.includes(m.cuenta) &&
-      (m.tipo !== 'traspaso' || (CTAS_FONDO.includes(m.destino) && m.destino !== m.cuenta)))
+      Number.isFinite(m.monto) && m.monto > 0 && esCtaFondo(m.cuenta) &&
+      (m.tipo !== 'traspaso' || (esCtaFondo(m.destino) && m.destino !== m.cuenta)))
       // (28-oct-2026) los de otros fondos nunca se recortan: de ellos sale cuanto tiene cada fondo
       .filter((m, i) => i < 2000 || (typeof m.fondo === 'string' && m.fondo !== 'u'));
   // (28-oct-2026) varios fondos: la lista con nombre y si esta cerrado. 'u' es el de la universidad (el de siempre)
@@ -8368,7 +8381,7 @@ function fondoAjeno(d) {
   if (!d || typeof d !== 'object') return out;
   const sp = d.saldosPorCuenta;
   if (sp && typeof sp === 'object' && !Array.isArray(sp))
-    Object.keys(sp).forEach(k => { if (!CTAS_FONDO.includes(k) && /^[A-Za-z][A-Za-z0-9]{0,30}$/.test(k) && Number.isFinite(sp[k]) && sp[k] > 0) out.saldos[k] = sp[k]; });
+    Object.keys(sp).forEach(k => { if (!esCtaFondo(k) && /^[A-Za-z][A-Za-z0-9]{0,30}$/.test(k) && Number.isFinite(sp[k]) && sp[k] > 0) out.saldos[k] = sp[k]; });
   return out;
 }
 // los movimientos del fondo en su orden original: los validos de esta version y, sin tocarlos, los de
@@ -8379,7 +8392,7 @@ function movsFondoConservados(d) {
   return d.movs.filter(m => {
     if (!m || typeof m !== 'object' || !TIPOS_FONDO.includes(m.tipo) || !Number.isFinite(m.monto) || !(m.monto > 0)) return false;
     if (saneaFondo({movs:[m]}).movs.length === 1) return true;
-    const ajena = (idOk(m.cuenta) && !CTAS_FONDO.includes(m.cuenta)) || (m.tipo === 'traspaso' && idOk(m.destino) && !CTAS_FONDO.includes(m.destino));
+    const ajena = (idOk(m.cuenta) && !esCtaFondo(m.cuenta)) || (m.tipo === 'traspaso' && idOk(m.destino) && !esCtaFondo(m.destino));
     return ajena;
   }).filter((m, i) => i < 2000 || (typeof m.fondo === 'string' && m.fondo !== 'u'));   // los de otros fondos no se recortan
 }
@@ -8531,7 +8544,8 @@ async function txDinero(plan) {
   const usaCambios = CON_CAMBIOS && (Object.keys(absolutos).some(k => CAMPO_SALDO_SLOT[k]) || plan.tdcRevDeposito !== undefined || !!msD
     || Object.keys(fxAbs).length > 0 || Object.keys(fxCrea).length > 0 || Object.keys((fxPlan && fxPlan.editar) || {}).length > 0
     || !!mb || !!me || (plan.borrar || []).length > 0
-    || !!(plan.persona && plan.persona.movDelId) || !!plan.tarjetaMovDelId || !!plan.tdcRevMovDelId);
+    || !!(plan.persona && plan.persona.movDelId) || !!plan.tarjetaMovDelId || !!plan.tdcRevMovDelId
+    || !!(plan.fondo && plan.fondo.delId));
   const razonReg = plan.registro && Object.prototype.hasOwnProperty.call(RAZONES_AJUSTE, plan.registro.razon) ? plan.registro.razon : '';
   const notaReg = plan.registro ? txtCorto(plan.registro.nota, 120) : '';
   const reg = {...(razonReg ? {razon:razonReg} : {}), ...(notaReg ? {nota:notaReg} : {})};
@@ -8555,7 +8569,8 @@ async function txDinero(plan) {
       const rSnap  = usaTdcRev           ? await tx.get(doc(db,NS,'tarjetaRev')): null;
       const pSnap  = usaPersona          ? await tx.get(doc(db,NS,'personas')) : null;
       // el fondo se lee en TODA operacion que toque saldos: es lo que protege el dinero apartado
-      const fSnap  = (usaSaldos || usaDep || mb || me) ? await tx.get(doc(db,NS,'fondo')) : null;
+      // (30-nov-2026) y en toda operacion que mueva una cuenta agregada: tambien puede tener dinero apartado
+      const fSnap  = (usaSaldos || usaDep || mb || me || fxPlan) ? await tx.get(doc(db,NS,'fondo')) : null;
       const req = [];
       for (const r of (plan.requerirDocs||[])) req.push(await tx.get(r));
       // requerirAusentes: aborta si alguno YA existe. Es lo que impide registrar dos veces
@@ -8571,7 +8586,9 @@ async function txDinero(plan) {
       const mbSnap = mb ? await tx.get(mb.ref) : null;
       const meSnap = me ? await tx.get(me.ref) : null;
       // cuentas en otra moneda: si el plan las mueve, o si se borra/edita un movimiento (puede ser x_)
-      const xSnap  = (fxPlan || mb || me) ? await tx.get(docCX()) : null;
+      // (30-nov-2026) y si un movimiento del fondo toca una cuenta agregada: su saldo es lo que protege lo apartado
+      const fondoEnX = !!(plan.fondo && (esFkX((plan.fondo.mov || {}).cuenta) || esFkX((plan.fondo.mov || {}).destino) || Object.keys(plan.fondo.delta || {}).some(esFkX)));
+      const xSnap  = (fxPlan || mb || me || fondoEnX) ? await tx.get(docCX()) : null;
       // (23-nov-2026) registro de cambios: lo que ya habia, y lo que se va a borrar (para guardar su copia)
       const cbSnap = usaCambios ? await tx.get(doc(db,NS,'cambios')) : null;
       const borSnaps = [];
@@ -8601,6 +8618,12 @@ async function txDinero(plan) {
         const fm = (fSnap.data() || {}).movs;
         if (Array.isArray(fm) && fm.some(x => x && x.id === plan.fondo.mov.id))
           return {error:'ese movimiento ya estaba registrado', codigo:'ya-existe'};
+      }
+      // (1-dic-2026) deshacer: si el movimiento ya no esta, ya se deshizo (respuesta perdida u otro aparato)
+      if (plan.fondo && plan.fondo.delId) {
+        const fm = fSnap && fSnap.exists() ? (fSnap.data() || {}).movs : null;
+        if (!(Array.isArray(fm) && fm.some(x => x && x.id === plan.fondo.delId)))
+          return {error:'ese movimiento del fondo ya se había deshecho', codigo:'ya-existe'};
       }
       for (const s of req) if (!s.exists()) return {error:'ese movimiento ya lo eliminó alguien más — recarga la app'};
       // codigo: la bandeja del telefono reusa requerirAusentes con el id fijado al capturar; si ya
@@ -8689,7 +8712,10 @@ async function txDinero(plan) {
           const n = {...cx[k]};
           if (typeof ed[k].nombre === 'string' && ed[k].nombre.trim()) n.nombre = ed[k].nombre.trim().slice(0,24);
           // apagar no saca dinero del patrimonio: solo se puede con saldo en cero (como en las copias)
-          if (ed[k].on === false) { if (cent(saldoX(cx[k], ahora)) !== 0) return {error:'para apagar ' + cx[k].nombre + ' su saldo debe estar en cero'}; n.on = false; }
+          if (ed[k].on === false) { if (cent(saldoX(cx[k], ahora)) !== 0) return {error:'para apagar ' + cx[k].nombre + ' su saldo debe estar en cero'};
+            // (30-nov-2026) ni con dinero del fondo apartado en ella: se dejaria de ver
+            if (nFin(saneaFondo(fSnap && fSnap.exists() ? fSnap.data() : null).saldosPorCuenta[fkDeX(k)]) > 0) return {error:'para apagar ' + cx[k].nombre + ' primero libera lo que tiene apartado tu fondo'};
+            n.on = false; }
           // (28-oct-2026) cambiar la tasa de una cajita: primero se cristaliza lo que gano con la vieja (saldo de hoy, fecha hoy)
           // (4-nov-2026) y cambiar la retencion igual: lo ya ganado no se recalcula
           if (ed[k].tasa !== undefined || ed[k].ret !== undefined) {
@@ -8840,48 +8866,99 @@ async function txDinero(plan) {
         const fd = saneaFondo(fSnap.exists() ? fSnap.data() : null);
         const ap = {...fd.saldosPorCuenta};
         const dAp = (plan.fondo && plan.fondo.delta) || {};
+        // (30-nov-2026) una cuenta agregada en el fondo: que exista, en pesos. Para meterle dinero (apartar, entrada, rendimiento,
+        // destino de un traspaso) ademas encendida; sacar lo que ya tiene se puede aunque se haya apagado en otro aparato
+        const nomF = k => esFkX(k) ? ((cx[xDeFk(k)] || {}).nombre || 'esa cuenta') : (CUENTAS[k] || k);
+        const fkMal = (k, mete) => { const x = cx[xDeFk(k)];
+          if (!x) return 'esa cuenta ya no existe — recarga la app';
+          if (x.moneda !== 'MXN') return 'el fondo solo se aparta en cuentas en pesos';
+          if (mete && !x.on) return 'la cuenta ' + x.nombre + ' está apagada: enciéndela en perfil';
+          return ''; };
+        // los pesos que el plan mueve en una cuenta del fondo: las fijas en plan.deltas, las agregadas en plan.fx.deltas
+        const fxDeltasPlan = (fxPlan && fxPlan.deltas) || {};
+        const dSalDe = k => esFkX(k) ? fxDeltasPlan[xDeFk(k)] : deltasPlan[k];
         // el plan lo arma la pantalla: aqui NO se le cree. El movimiento y los deltas deben cuadrar
         // (un traspaso a la misma cuenta colapsaba los dos deltas en uno y creaba dinero de la nada)
+        // (1-dic-2026) deshacer un movimiento del fondo: se toma el del SERVIDOR (no el de la pantalla) y tiene que ser el que se vio
+        const delFondo = !!(plan.fondo && plan.fondo.delId);
+        let mvDel = null;
+        if (delFondo) {
+          mvDel = fd.movs.find(x => x && x.id === plan.fondo.delId);
+          const es = plan.fondo.esperado || {};
+          if (!mvDel) return {error:'ese movimiento del fondo ya no está — recarga la app'};
+          if (fd.movs.filter(x => x && x.id === plan.fondo.delId).length !== 1) return {error:'no se pudo deshacer ese movimiento — recarga la app'};
+          if (mvDel.tipo !== es.tipo || mvDel.cuenta !== es.cuenta || (mvDel.destino || '') !== (es.destino || '') ||
+              cent(nFin(mvDel.monto)) !== cent(nFin(es.monto)) || fondoDeMov(mvDel) !== es.fondo)
+            return {error:'ese movimiento cambió en otro aparato — recarga la app'};
+        }
         if (plan.fondo) {
-          const mv = plan.fondo.mov || {}, t = mv.tipo;
-          if (!TIPOS_FONDO.includes(t) || !CTAS_FONDO.includes(mv.cuenta) || !(cent(nFin(mv.monto)) > 0))
+          const mv = delFondo ? mvDel : (plan.fondo.mov || {}), t = mv.tipo;
+          if (!TIPOS_FONDO.includes(t) || !esCtaFondo(mv.cuenta) || !(cent(nFin(mv.monto)) > 0))
             return {error:'movimiento del fondo no válido'};
-          if (t === 'traspaso' && (!CTAS_FONDO.includes(mv.destino) || mv.destino === mv.cuenta))
+          if (t === 'traspaso' && (!esCtaFondo(mv.destino) || mv.destino === mv.cuenta))
             return {error:'el traspaso necesita dos cuentas distintas'};
+          if (!delFondo && esFkX(mv.cuenta)) { const e = fkMal(mv.cuenta, ['entrada', 'apartar', 'rendimiento'].includes(t)); if (e) return {error:e}; }
+          if (!delFondo && t === 'traspaso' && esFkX(mv.destino)) { const e = fkMal(mv.destino, true); if (e) return {error:e}; }
+          // ninguna cuenta agregada se mueve aparte en un movimiento del fondo: solo las del propio movimiento
+          if (Object.keys(fxDeltasPlan).some(x => x !== (esFkX(mv.cuenta) ? xDeFk(mv.cuenta) : null) && !(t === 'traspaso' && x === (esFkX(mv.destino) ? xDeFk(mv.destino) : null)))) return {error:'movimiento del fondo no válido'};
           // (28-oct-2026) el fondo del movimiento debe existir y estar abierto; sacar no puede pasar de lo que ESE fondo tiene
           const fid = fondoDeMov(mv);
           if (mv.fondo !== undefined && !esIdFondo(mv.fondo)) return {error:'ese fondo no existe'};
           // (code-reviewer) una version vieja reescribe el documento sin la lista: un fondo con movimientos sigue existiendo
           const entF = (fd.fondos || []).find(x => x.id === fid), existeF = entF ? !entF.cerrado : fd.movs.some(m => fondoDeMov(m) === fid);
-          if (fid !== FONDO_U && !existeF) return {error:'ese fondo no existe o está cerrado — recarga la app'};
-          if (['salida', 'traspaso', 'liberar'].includes(t) && cent(nFin(mv.monto)) > cent(apartadoFondoEn(fd, fid, mv.cuenta)))
-            return {error:'en ' + (CUENTAS[mv.cuenta] || mv.cuenta) + ' ese fondo solo tiene ' + fmtFondo(apartadoFondoEn(fd, fid, mv.cuenta))};
+          if (!delFondo && fid !== FONDO_U && !existeF) return {error:'ese fondo no existe o está cerrado — recarga la app'};
+          if (!delFondo && ['salida', 'traspaso', 'liberar'].includes(t) && cent(nFin(mv.monto)) > cent(apartadoFondoEn(fd, fid, mv.cuenta)))
+            return {error:'en ' + nomF(mv.cuenta) + ' ese fondo solo tiene ' + fmtFondo(apartadoFondoEn(fd, fid, mv.cuenta))};
           const mueveSaldo = t === 'entrada' || t === 'salida' || t === 'traspaso';
           // lo esperado sale del MOVIMIENTO: el apartado y el saldo deben ser exactamente eso
           const mm = c2(nFin(mv.monto)), esperado = {};
           if (t === 'entrada' || t === 'apartar' || t === 'rendimiento') esperado[mv.cuenta] = mm;
           else if (t === 'salida' || t === 'liberar') esperado[mv.cuenta] = -mm;
           else { esperado[mv.cuenta] = -mm; esperado[mv.destino] = mm; }
-          for (const k of new Set([...Object.keys(esperado), ...Object.keys(dAp), ...Object.keys(deltasPlan)])) {
-            const e = cent(nFin(esperado[k])), dF = cent(nFin(dAp[k])), dSal = cent(nFin(deltasPlan[k]));
+          if (delFondo) Object.keys(esperado).forEach(k => { esperado[k] = -esperado[k]; });   // deshacer = el contrario exacto
+          if (delFondo && entF && entF.cerrado && Object.values(esperado).some(v => v > 0)) return {error:'ese fondo ya está cerrado — recarga la app'};
+          for (const k of new Set([...Object.keys(esperado), ...Object.keys(dAp), ...Object.keys(deltasPlan), ...Object.keys(fxDeltasPlan).filter(esIdX).map(fkDeX)])) {
+            const e = cent(nFin(esperado[k])), dF = cent(nFin(dAp[k])), dSal = cent(nFin(dSalDe(k)));
             if (dF !== e || dSal !== (mueveSaldo ? e : 0)) return {error:'movimiento del fondo no válido'};
           }
         }
         for (const k in dAp) {
-          if (!CTAS_FONDO.includes(k)) return {error:'esa cuenta no puede guardar dinero del fondo'};
+          if (!esCtaFondo(k)) return {error:'esa cuenta no puede guardar dinero del fondo'};
+          if (esFkX(k)) { const e = fkMal(k, nFin(dAp[k]) > 0); if (e) return {error:e}; }
           const antes = nFin(ap[k]);
           ap[k] = c2(antes + nFin(dAp[k]));
-          if (cent(ap[k]) < 0) return {error:'en ' + (CUENTAS[k]||k) + ' el fondo solo tiene ' + fmtFondo(antes)};
+          if (cent(ap[k]) < 0) return {error: delFondo ? 'no se puede deshacer: después de ese movimiento ya usaste ese dinero del fondo en ' + nomF(k) + '. Deshaz primero lo más reciente' : 'en ' + nomF(k) + ' el fondo solo tiene ' + fmtFondo(antes)};
           if (cent(ap[k]) === 0) delete ap[k];
+        }
+        if (delFondo) {
+          const restantes = fd.movs.filter(x => !(x && x.id === plan.fondo.delId)), fidD = fondoDeMov(mvDel);
+          const suyoEn = (id, c) => c2(restantes.reduce((tt, m) => fondoDeMov(m) === id ? tt + deltaFondo(m, c) : tt, 0));
+          for (const c of [mvDel.cuenta, mvDel.destino].filter(Boolean)) {
+            let queda;
+            if (fidD !== FONDO_U) queda = suyoEn(fidD, c);
+            else { const otros = new Set(restantes.map(fondoDeMov).filter(id => id !== FONDO_U));
+              queda = c2(nFin(ap[c]) - [...otros].reduce((tt, id) => tt + Math.max(0, suyoEn(id, c)), 0)); }
+            if (cent(queda) < 0) return {error:'no se puede deshacer: después de ese movimiento ya usaste ese dinero del fondo en ' + nomF(c) + '. Deshaz primero lo más reciente'};
+          }
+          { const nomFd = ((fd.fondos || []).find(x => x.id === fidD) || {}).nombre;
+            anota({t:'borrado', clase:'fondo', cuenta:mvDel.cuenta, mov:copiaMov(mvDel), ...(fidD !== FONDO_U && nomFd ? {nota:'fondo ' + nomFd} : {})}); }
         }
         const tocadas = new Set([...slotsAplicar, ...Object.keys(dAp)]);
         CTAS_FONDO.forEach(k => {
           const f = CAMPO_SIMPLE[k] || (CAMPO_COMP[k] && CAMPO_COMP[k].base);
           if (f && campos[f] !== undefined) tocadas.add(k);
         });
+        // (30-nov-2026) toda cuenta agregada cuyo saldo cambia en esta operacion (gasto, ingreso, transferencia, deuda, pago de tarjeta,
+        // ajuste, borrar o editar un movimiento): se juzga igual que una fija
+        Object.keys(cxCambios).forEach(x => { if (cx[x]) tocadas.add(fkDeX(x)); });
+        const saldoFondoFin = (k, conCambios) => {
+          if (!esFkX(k)) return saldoFinalSlot(k, sal, conCambios ? campos : {}, ahora);
+          const x = xDeFk(k), b = (conCambios && cxCambios[x]) || cx[x];
+          return b ? saldoX(b, ahora) : 0;
+        };
         for (const k of tocadas) {
           if (!ap[k]) continue;
-          const fin = saldoFinalSlot(k, sal, campos, ahora), ini = saldoFinalSlot(k, sal, {}, ahora);
+          const fin = saldoFondoFin(k, true), ini = saldoFondoFin(k, false);
           const subioApartado = cent(ap[k]) > cent(nFin(fd.saldosPorCuenta[k]));
           // (29-nov-2026, decision de Beto) un GASTO ya ocurrio en la vida real: se anota aunque deje la cuenta bajo lo apartado, y la
           // pantalla lo avisa (como el saldo negativo de permitirNegativo). Solo el gasto (planAltaGasto), sin movimiento del fondo ni
@@ -8889,12 +8966,13 @@ async function txDinero(plan) {
           if (cent(fin) < cent(ap[k]) && (cent(fin) < cent(ini) || subioApartado) && plan.permitirBajoFondo === true && !plan.fondo && !subioApartado) {
             bajoFondo.push({cuenta: k, apartado: c2(ap[k]), saldo: c2(fin)}); continue; }
           if (cent(fin) < cent(ap[k]) && (cent(fin) < cent(ini) || subioApartado))
-            return {error:'eso tomaría dinero del fondo de la universidad: en ' + (CUENTAS[k]||k) + ' quedarían ' +
+            return {error:'eso tomaría dinero del fondo de la universidad: en ' + nomF(k) + ' quedarían ' +
                           fmtFondo(fin) + ' y hay ' + fmtFondo(ap[k]) + ' apartados'};
         }
         if (plan.fondo) {
           const crudo = fSnap.exists() ? fSnap.data() : null;
-          fondo = {saldosPorCuenta: {...fondoAjeno(crudo).saldos, ...ap}, movs: [plan.fondo.mov, ...movsFondoConservados(crudo)],
+          const movsF = delFondo ? movsFondoConservados(crudo).filter(m => !(m && m.id === plan.fondo.delId)) : [plan.fondo.mov, ...movsFondoConservados(crudo)];
+          fondo = {saldosPorCuenta: {...fondoAjeno(crudo).saldos, ...ap}, movs: movsF,
                    ...(crudo && Array.isArray(crudo.fondos) ? {fondos: crudo.fondos} : {})};   // la lista de fondos se conserva tal cual
         }
       }
@@ -9072,7 +9150,7 @@ function msgFalloDinero() {
 function aplicarRes(res, que) {
   // (29-nov-2026) lo que tenia cada cuenta con fondo ANTES de aplicar: si una salida la deja bajo lo de su fondo, se avisa (avisarBajoFondo)
   let antesF = null;
-  try { if (!res.fondo) antesF = Object.fromEntries(CTAS_FONDO.filter(k => apartadoDe(k) > 0).map(k => [k, getSaldoCuenta(k)])); } catch (e) { antesF = null; }
+  try { if (!res.fondo) antesF = Object.fromEntries(ctasFondo().filter(k => apartadoDe(k) > 0).map(k => [k, getSaldoCuenta(k)])); } catch (e) { antesF = null; }
   if (res.campos) {
     const cp = res.campos;
     // base y fecha van juntas: txDinero siempre escribe las dos al reanclar una cuenta compuesta
@@ -10947,7 +11025,7 @@ function render() {
     const tdc=tdcInicio;
     const f=(t,v,cls)=>'<div class="dg-fila'+(cls?' '+cls:'')+'"><span>'+t+'</span><span>'+v+'</span></div>';
     document.getElementById('neto-display').innerHTML=f(fondoTot>0?'tu dinero (sin el fondo)':'tus cuentas',fmt(total))
-      +(Math.abs(cxTot.mxn)>0.005||cxTot.pendiente?f(Object.values(state.cuentasX||{}).some(x=>x.moneda!=='MXN')?'incluye las cuentas que agregaste (con otra moneda)':'incluye las cuentas que agregaste',cxTot.pendiente?'≈ '+fmt(cxTot.mxn)+' (falta un tipo de cambio)':(Object.values(state.cuentasX||{}).some(x=>x.moneda!=='MXN')?'≈ ':'')+fmt(cxTot.mxn)):'')
+      +(Math.abs(cxTot.mxn-(cxTot.fondo||0))>0.005||cxTot.pendiente?f(Object.values(state.cuentasX||{}).some(x=>x.moneda!=='MXN')?'incluye las cuentas que agregaste (con otra moneda)':'incluye las cuentas que agregaste',cxTot.pendiente?'≈ '+fmt(cxTot.mxn-(cxTot.fondo||0))+' (falta un tipo de cambio)':(Object.values(state.cuentasX||{}).some(x=>x.moneda!=='MXN')?'≈ ':'')+fmt(cxTot.mxn-(cxTot.fondo||0))):'')   // (30-nov) sin lo de su fondo: cuadra con 'tu dinero (sin el fondo)'
       +(teDeben>0.005?f('te deben','+'+fmt(teDeben)):'')+(debes>0.005?f('tú debes','−'+fmt(debes)):'')
       +(Math.abs(tdc)>0.005?f(tdc>0?'tarjetas de crédito':'saldo a favor en tarjetas',(tdc>0?'−':'+')+fmt(Math.abs(tdc))):'')+(msFalta>0.005?f('compras a meses, por cargar','−'+fmt(msFalta)):'')+(credTot>0.005?f('préstamos y créditos','−'+fmt(credTot)):'')+(bolsaPend?f('tu bolsa',stocksConPrecio>0?'Falta el precio de parte':'Precio pendiente'):'')+f(bolsaPend?(stocksConPrecio>0?'patrimonio neto, falta el precio de parte de tu bolsa':'patrimonio neto, sin tu bolsa'):'patrimonio neto',fmt(neto),'dg-total')
       +(fondoTot>0?f(listaFondos().length>1?'tus fondos, aparte':'fondo de la universidad, aparte',fmt(fondoTot+fondoGenerado())+(fondoGenerado()>0.005?' (≈'+fmt(fondoGenerado())+' de interés estimado)':'')):'')
@@ -10980,7 +11058,7 @@ function render() {
   try { renderSalud(); } catch(e) { console.error('salud',e); }
   refrescar(aplicarVisibilidadFondo);
   // lo apartado se resta POR CUENTA: en Savings reduce 'ahorro', en MXN reduce 'disponible'
-  renderDistribucion(sumaGrupo('ahorro',true)+cxTot.ahorro, nvdaVal, sumaGrupo('disponible',true)+cxTot.mxn-cxTot.ahorro, tdcDep, posAbiertas.length>0&&!stocksCompleto);
+  renderDistribucion(sumaGrupo('ahorro',true)+cxTot.ahorro-cxTot.fondoAhorro, nvdaVal, sumaGrupo('disponible',true)+(cxTot.mxn-cxTot.fondo)-(cxTot.ahorro-cxTot.fondoAhorro), tdcDep, posAbiertas.length>0&&!stocksCompleto);
   refrescar(renderCuentasX);
   renderMetas({stocks:nvdaVal, stocksPendiente:posAbiertas.length>0&&!stocksCompleto, patrimonio:total});
   renderApartados();
@@ -11361,14 +11439,40 @@ function getSaldoCuenta(c) {
   // (27-oct-2026, paso 6) saldo simple o compuesto segun el registro (legadas incluidas)
   if(Object.hasOwn(CAMPO_SIMPLE,c)) return state[CAMPO_SIMPLE[c]];
   if(Object.hasOwn(CAMPO_COMP,c)) return calcCompAt(c,Date.now());
+  // (30-nov-2026) una cuenta agregada en pesos dentro del fondo ('cx'+id): su saldo de hoy
+  if(esFkX(c)){ const x=xDeCtaFondo(c); return x?saldoX(x):0; }
   // OJO: para el deposito de la TDC devuelve el RETIRABLE (piso $250 y deuda usada
   // quedan bloqueados por Revolut), NO el deposito total — no usar para mostrarlo
   if(c==='revTdcDep') return Math.max(0,Math.min((state.revTdcDeposito||0)-250,(state.revTdcDeposito||0)-Math.max(0,(state.revTdcDeuda||0)+mesesFaltaTotal(state.revTdcMeses,CORTE_TJREV,hoyLocal()))));
   return 0;
 }
 // ── FONDO: lo apartado y lo libre de cada cuenta ──
+// (30-nov-2026) la cuenta agregada detras de una clave 'cx' del fondo (null si no esta o no es de las agregadas)
+function xDeCtaFondo(k) { return esFkX(k) ? ((state.cuentasX || {})[xDeFk(k)] || null) : null; }
+// las cuentas que pueden tener fondo: las fijas y las agregadas en pesos, mas toda clave 'cx' que tenga algo apartado (nunca se esconde dinero)
+function ctasFondo() {
+  const out = [...CTAS_FONDO];
+  for (const [id, x] of Object.entries(state.cuentasX || {})) if (x.moneda === 'MXN') out.push(fkDeX(id));
+  const sp = (state.fondo && state.fondo.saldosPorCuenta) || {};
+  for (const k of Object.keys(sp)) if (esFkX(k) && !out.includes(k)) out.push(k);
+  return out;
+}
+// las que se ofrecen para un movimiento nuevo: las fijas (sin las que no se usan) y las agregadas en pesos encendidas, como 'Pagado con'.
+// Una con dinero apartado siempre sale, para poder sacarlo
+function ctasFondoOfrecer() {
+  const sinUso = typeof sinUsoFV !== 'undefined' ? sinUsoFV : new Set();
+  const fijas = CTAS_FONDO.filter(c => !sinUso.has(c) || apartadoDe(c) > 0);
+  const xs = cuentasXActivas().filter(([, x]) => x.moneda === 'MXN').map(([id]) => fkDeX(id));
+  const conAp = ctasFondo().filter(k => esFkX(k) && apartadoDe(k) > 0 && !xs.includes(k));
+  return [...fijas, ...xs, ...conAp];
+}
+const nomCtaFondo = k => esFkX(k) ? ((xDeCtaFondo(k) || {}).nombre || 'cuenta que ya no está') : (CUENTAS[k] || k);
+// una cuenta que le genera interes al fondo: las cajitas fijas y las cajitas agregadas
+const ctaFondoGana = k => !!CAMPO_COMP[k] || (xDeCtaFondo(k) || {}).tipo === 'cajita';
+// lo tuyo de una cuenta agregada: su saldo sin lo del fondo (la misma regla de saldoTuyo)
+function saldoTuyoX(id) { const x = (state.cuentasX || {})[id]; if (!x) return 0; const s = saldoX(x); if (x.moneda !== 'MXN') return s; const k = fkDeX(id); return apartadoDe(k) > 0 ? Math.max(0, s - fondoEnCuenta(k)) : s; }
 function apartadoDe(c) { const sp = state.fondo && state.fondo.saldosPorCuenta; const v = sp ? sp[c] : 0; return Number.isFinite(v) ? v : 0; }
-function fondoTotal() { return CTAS_FONDO.reduce((t, k) => t + apartadoDe(k), 0); }
+function fondoTotal() { return ctasFondo().reduce((t, k) => t + apartadoDe(k), 0); }
 // (28-oct-2026) varios fondos en pantalla: la lista (universidad primero; los que tengan movimientos aunque no esten en
 // la lista salen como 'fondo sin nombre': nunca se esconde dinero), lo de cada uno por cuenta, su total y su interes
 // (3-nov-2026) Fundview: el de fabrica es 'Mi fondo'. Mismo patron que NOM_VIEJO_FV: un nombre viejo por omision guardado se ve
@@ -11388,7 +11492,7 @@ function listaFondos(conCerrados) {
   return out.filter(x => conCerrados || !x.cerrado || totalFondo(x.id) > 0.005);
 }
 const apartadoFondo = (fid, c) => apartadoFondoEn(state.fondo, fid, c);
-function totalFondo(fid) { return CTAS_FONDO.reduce((t, c) => t + apartadoFondo(fid, c), 0); }
+function totalFondo(fid) { return ctasFondo().reduce((t, c) => t + apartadoFondo(fid, c), 0); }
 // (28-oct-2026, QA de la grafica) el interes estimado sin registrar se reparte TRAMO POR TRAMO segun lo que cada fondo
 // tenia en esa cuenta en ese tramo: un fondo nuevo no se lleva interes de dias en que no existia (antes se repartia
 // con lo de hoy y se lo quitaba a la universidad). La universidad es el resto, como en apartadoFondoEn
@@ -11417,7 +11521,7 @@ function generadoFondoEn(fid, c) {
   if (!(tot > 0)) return gen * apartadoFondo(fid, c) / A;
   return gen * Math.min(1, pendTramos(tramosDeFondo(fid, c)) / tot);
 }
-function generadoFondo(fid) { return CTAS_FONDO.reduce((t, c) => t + generadoFondoEn(fid, c), 0); }
+function generadoFondo(fid) { return ctasFondo().reduce((t, c) => t + generadoFondoEn(fid, c), 0); }
 // (28-oct-2026) lo que ha generado un fondo: los abonos que registraste (tipo rendimiento) + el interes estimado que
 // todavia no registras. Solo se muestra en la pestaña fondo: el resumen y 'cuanto gano tu dinero' no lo cuentan
 function rendRegistradoFondo(fid) { return ((state.fondo && state.fondo.movs) || []).reduce((t, m) => m && m.tipo === 'rendimiento' && fondoDeMov(m) === fid ? t + nFin(m.monto) : t, 0); }
@@ -11434,12 +11538,12 @@ function serieFondo(fid, modo) {
     .map(m => ({m, t: msFechaMov(m.fecha || m.creado)})).filter(x => x.t !== null).sort((a, b) => a.t - b.t);
   const pasos = [];
   for (const {m, t} of movs) {
-    const d = modo === 'generado' ? (m.tipo === 'rendimiento' ? nFin(m.monto) : 0) : CTAS_FONDO.reduce((s, c) => s + deltaFondo(m, c), 0);
+    const d = modo === 'generado' ? (m.tipo === 'rendimiento' ? nFin(m.monto) : 0) : ctasFondo().reduce((s, c) => s + deltaFondo(m, c), 0);
     if (d) pasos.push([t, d]);
   }
   const acum = x => pasos.reduce((s, [t, d]) => t <= x ? s + d : s, 0);
   // los tramos YA repartidos para este fondo (tramosDeFondo): lo mismo que suman las fichas con generadoFondoEn
-  const ctas = CTAS_FONDO.filter(c => apartadoFondo(fid, c) > 0), tr = Object.fromEntries(ctas.map(c => [c, tramosDeFondo(fid, c)]));
+  const ctas = ctasFondo().filter(c => apartadoFondo(fid, c) > 0), tr = Object.fromEntries(ctas.map(c => [c, tramosDeFondo(fid, c)]));
   // (code-reviewer) y nunca antes de su primer movimiento
   const d0 = movs.length ? diaLocal(movs[0].t) : Infinity;
   const pend = dia => ctas.reduce((t, c) => t + pendTramos(tr[c].map(x => ({...x, desde: Math.max(x.desde, d0)})), dia), 0);
@@ -11461,6 +11565,13 @@ function serieFondo(fid, modo) {
 function fondosDescuadrados() { return listaFondos(true).reduce((t, x) => t + totalFondo(x.id), 0) > fondoTotal() + 0.01; }
 const nombreFondo = fid => (listaFondos(true).find(x => x.id === fid) || {nombre:'fondo'}).nombre;
 let fondoActual = FONDO_U;
+// (30-nov-2026) el fondo de fabrica sin usar: sin nombre propio, sin movimientos y sin dinero
+function fondoUSinUso() {
+  const u = ((state.fondo && state.fondo.fondos) || []).find(x => x.id === FONDO_U);
+  if (u && u.nombre && u.nombre !== 'universidad') return false;
+  if (((state.fondo && state.fondo.movs) || []).some(m => fondoDeMov(m) === FONDO_U)) return false;
+  return !(totalFondo(FONDO_U) > 0.005);
+}
 // (28-oct-2026, Beto: "los rendimientos del fondo se quedan en el fondo") el interes que genero lo apartado y aun
 // no se registra (ESTIMADO, rendFondoSugerido) tambien es del fondo: inicio, total, donut, metas y coach no lo cuentan
 // como tuyo, y la pestaña fondo lo suma como generado. Al registrar el abono real queda exacto. Solo es lectura: las
@@ -11475,13 +11586,15 @@ let fondoActual = FONDO_U;
 // Lo que queda: dentro de un tramo no compone, asi que hasta registrar el abono el fondo se queda un poco abajo
 const diaLocal = t => Math.floor(t / 86400000 - new Date(t).getTimezoneOffset() / 1440);
 function tramosFondo(slot) {
-  if (!CAMPO_COMP[slot] || !(apartadoDe(slot) > 0)) return [];
+  // (30-nov-2026, decision de Beto) una cajita agregada tambien le genera interes al fondo, dia por dia como las fijas: su saldo de hoy y su modelo
+  if (!ctaFondoGana(slot) || !(apartadoDe(slot) > 0)) return [];
   const movs = ((state.fondo && state.fondo.movs) || []).map(m => ({m, t: msFechaMov(m && (m.fecha || m.creado)), d: deltaFondo(m, slot)}))
     .filter(x => x.t !== null && x.d !== 0).sort((p, q) => p.t - q.t);
   const rend = movs.filter(x => x.m.tipo === 'rendimiento' && x.m.cuenta === slot);
   const ancla = rend.length ? rend[rend.length - 1].t : (movs.length ? movs[0].t : null);
   if (ancla === null) return [];   // sin movimientos no hay desde cuando contar: no se inventa
-  const S = getSaldoCuenta(slot), hoy = hoyLocal(), m = modeloComp(state, CAMPO_COMP[slot]), manana = parseFechaLocal(hoy).getTime() + 86400000;
+  const xF = xDeCtaFondo(slot);
+  const S = getSaldoCuenta(slot), hoy = hoyLocal(), m = xF ? modeloX(xF) : modeloComp(state, CAMPO_COMP[slot]), manana = parseFechaLocal(hoy).getTime() + 86400000;
   const gana = x => x > 0 ? calcCompoundAt(x, hoy, manana, m) - x : 0;
   const gS = gana(S), diario = F => { const f = Math.min(Math.max(0, F), Math.max(0, S)); return f > 0 ? gS - gana(S - f) : 0; };
   const tramos = []; let F = apartadoDe(slot), fin = diaLocal(Date.now());
@@ -11500,14 +11613,16 @@ function pendienteFondo(c) { return c2(Math.max(0, pendienteFondoEntre(c))); }
 function fondoEnCuenta(c) { const A = apartadoDe(c); if (!(A > 0)) return 0; return Math.min(A + pendienteFondo(c), Math.max(A, getSaldoCuenta(c))); }
 // lo tuyo de una cuenta: su saldo sin lo del fondo (UNA sola regla para inicio, mis cuentas, colchon...)
 function saldoTuyo(c) { const s = getSaldoCuenta(c); return apartadoDe(c) > 0 ? Math.max(0, s - fondoEnCuenta(c)) : s; }
-function fondoGenerado() { return CTAS_FONDO.reduce((t, k) => t + (apartadoDe(k) > 0 ? fondoEnCuenta(k) - apartadoDe(k) : 0), 0); }
+function fondoGenerado() { return ctasFondo().reduce((t, k) => t + (apartadoDe(k) > 0 ? fondoEnCuenta(k) - apartadoDe(k) : 0), 0); }
 // interes del fondo sin registrar que cae en un periodo (estimado): la ganancia del mes y el resumen lo restan como lo registrado
 // (4-nov-2026, decision de Beto) con el mismo tope que la tarjeta: si lo estimado no cabe en el saldo (fondoEnCuenta lo recorta), cada periodo
 // se lleva su parte de lo que si cabe. Antes la tarjeta decia $0.00 y el resumen daba negativo; la suma de todos los periodos da lo de fondoEnCuenta
 function pendienteFondoEnRango(start, end) {
   const a = diaLocal(start.getTime()), b = diaLocal(end.getTime());
-  return CTAS_FONDO.reduce((t, k) => {
-    const r = Math.max(0, pendienteFondoEntre(k, a, b)); if (!(r > 0)) return t;
+  return ctasFondo().reduce((t, k) => {
+    // (30-nov) una cajita agregada (cx) solo cuenta interes desde su fecha base (interesCajitasX): lo de antes no se resta del periodo
+    const xF = xDeCtaFondo(k), fF = xF && xF.fecha ? parseFechaLocal(xF.fecha).getTime() : NaN;
+    const r = Math.max(0, pendienteFondoEntre(k, Number.isFinite(fF) ? Math.max(a, diaLocal(fF)) : a, b)); if (!(r > 0)) return t;
     const A = apartadoDe(k), tot = Math.max(0, pendienteFondoEntre(k)), cabe = Math.max(0, fondoEnCuenta(k) - A);
     return t + (A + pendienteFondo(k) <= getSaldoCuenta(k) || !(tot > 0) ? r : r * Math.min(1, cabe / tot));
   }, 0);
@@ -11596,7 +11711,11 @@ let totalesInicio = {fisico:0, tuyo:0, neto:0, tdc:0, listo:false, bolsaPend:fal
 function rendFondoEnRango(start, end) {
   const a = start.getTime(), b = end.getTime();
   return ((state.fondo && state.fondo.movs) || []).filter(m => m.tipo === 'rendimiento').reduce((t, m) => {
-    const ms = msFechaMov(m.fecha || m.creado); return (ms !== null && ms >= a && ms < b) ? t + m.monto : t; }, 0);
+    const ms = msFechaMov(m.fecha || m.creado);
+    // (30-nov) el interes de una cajita agregada solo se cuenta desde su fecha base (interesCajitasX): un abono anterior no se resta
+    const xF = xDeCtaFondo(m.cuenta);
+    if (ms !== null && xF && xF.fecha && ms < parseFechaLocal(xF.fecha).getTime()) return t;
+    return (ms !== null && ms >= a && ms < b) ? t + m.monto : t; }, 0);
 }
 function clampCero(v) { return Math.abs(v)<0.005?0:v; } // al vaciar una cajita no quedan residuos de centavos
 // NOTA: aqui vivian aplicarDelta/backupCuentas/restoreCuentas — el patron VIEJO de
@@ -11839,15 +11958,17 @@ async function asegurarTipoCambio(forzar) {
 // lo que valen en pesos todas las cuentas en otra moneda. pendiente = hay saldo sin tipo de cambio
 // (28-oct-2026) ahorro = lo que esta en cajitas agregadas (para el donut: va con el ahorro, no con lo disponible)
 function totalCuentasX() {
-  let mxn = 0, ahorro = 0, pendiente = false;
-  for (const x of Object.values(state.cuentasX || {})) {
+  let mxn = 0, ahorro = 0, pendiente = false, fondo = 0, fondoAhorro = 0;
+  for (const [id, x] of Object.entries(state.cuentasX || {})) {
     const sx = saldoX(x);
     if (cent(sx) === 0) continue;
     const tc = tcDe(x.moneda);
     if (!tc) { pendiente = true; continue; }
     mxn += sx * tc; if (x.tipo === 'cajita') ahorro += sx * tc;
+    // (30-nov-2026) lo de su fondo (apartado + interes estimado, topado al saldo): para el donut, que reparte TU dinero
+    if (x.moneda === 'MXN') { const f = Math.max(0, sx - saldoTuyoX(id)); fondo += f; if (x.tipo === 'cajita') fondoAhorro += f; }
   }
-  return {mxn:c2(mxn), ahorro:c2(ahorro), pendiente};
+  return {mxn:c2(mxn), ahorro:c2(ahorro), pendiente, fondo:c2(fondo), fondoAhorro:c2(fondoAhorro)};
 }
 // (4-nov-2026) orden estable: por fecha de alta y, si empatan, por id (el asistente crea varias cuentas en el mismo instante y cambiaban de orden al recargar)
 const porCreadaX = (a, b) => String(a[1].creada).localeCompare(String(b[1].creada)) || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
@@ -11948,7 +12069,8 @@ function ajustarTransferX() {
 function planAltaX(ref, mov, esGasto) {
   const id = esGasto ? mov.fuente : mov.destino;
   // el gasto YA OCURRIO: se avisa si deja la cuenta en rojo, no se bloquea (igual que en pesos)
-  return {crear:[{ref, data:mov}], permitirNegativo:esGasto, fx:{deltas:{[id]: esGasto ? -mov.montoOrig : mov.montoOrig}}};
+  // (30-nov-2026) y si la deja abajo de lo apartado de su fondo, igual que un gasto de una fija (permitirBajoFondo): se anota y se avisa
+  return {crear:[{ref, data:mov}], permitirNegativo:esGasto, ...(esGasto ? {permitirBajoFondo:true} : {}), fx:{deltas:{[id]: esGasto ? -mov.montoOrig : mov.montoOrig}}};
 }
 // extra (7-nov-2026): {suscripcion, idFijo}, igual que altaGasto: el pago de una suscripcion lleva id FIJO por mes y el vinculo a ella
 async function altaMovX(tipo, cat, montoOrig, nota, cuentaId, btn, fecha, extra) {
@@ -11992,7 +12114,7 @@ async function altaMovX(tipo, cat, montoOrig, nota, cuentaId, btn, fecha, extra)
     showToast((esGasto ? fmtX(-mo, x.moneda) : '+' + fmtX(mo, x.moneda)) + ' registrado'); return true;
   }
   if (res.error) { showToast(res.error); return false; }
-  aplicarRes(res);
+  aplicarRes(res, esGasto ? 'gasto' : undefined);
   insertarPorFecha(lista, {...mov, id:ref.id});
   refrescar(render, renderMovimientos);
   const queda = res.cx && res.cx[cuentaId] ? res.cx[cuentaId].saldo : null;
@@ -12193,6 +12315,8 @@ function renderCuentasXSinCuidar() {
     cont.hidden = !visibles.length;
     cont.innerHTML = visibles.map(([id, x]) => {
       const tc = tcDe(x.moneda), abierta = cxAbiertas.has(id), sx = saldoX(x), mxn = x.moneda === 'MXN', caj = x.tipo === 'cajita';
+      // (30-nov-2026) con dinero de un fondo: la tarjeta dice lo tuyo, como las fijas ("sin el fondo"); abierta, cuanto es del fondo
+      const apX = mxn ? apartadoDe(fkDeX(id)) : 0, tuyoX = apX > 0 ? saldoTuyoX(id) : sx;
       // (28-oct-2026) en pesos no hay conversion; una cajita dice su tasa y lo que gano desde su fecha base
       const icono = caj ? '%' : (mxn ? '$' : x.moneda);
       const sub = (caj ? descCajitaX(x) : (mxn ? TIPOS_CX[x.tipo] : MONEDAS_X[x.moneda].nom)) + (caj && !mxn ? ' · ' + MONEDAS_X[x.moneda].nom : '');
@@ -12200,6 +12324,7 @@ function renderCuentasXSinCuidar() {
                          + (!mxn && tc ? (caj ? ' · ' : '') + '≈ ' + fmt(c2(sx * tc)) : '') : (mxn ? '' : (tc ? '≈ ' + fmt(c2(sx * tc)) : 'sin tipo de cambio'));
       const movs = abierta ? movsDeCuentaX(id) : [];
       const det = abierta ? `<div class="card-detail" style="display:block" onclick="event.stopPropagation()">
+          ${apX > 0 ? `<div class="detail-row"><span class="detail-label">de tu fondo${fondoEnCuenta(fkDeX(id)) - apX > 0.005 ? ' (con su interés estimado)' : ''}</span><span class="detail-val">${fmt(fondoEnCuenta(fkDeX(id)))}</span></div><div class="detail-row"><span class="detail-label">en tu banco</span><span class="detail-val">${fmt(sx)}</span></div>` : ''}
           ${movs.length ? movs.map(m => `<div class="detail-row"><span class="detail-label">${m.t} · ${fmtFechaMov(m.f, {day:'numeric', month:'short'})}</span><span class="detail-val">${m.v}</span></div>`).join('') : '<div class="item-meta">sin movimientos todavía</div>'}
           <div class="field" style="margin-top:10px"><label for="cx-saldo-${id}">actualizar saldo · lo que muestra tu app hoy (${MONEDAS_X[x.moneda].sim})</label>
             <input type="number" id="cx-saldo-${id}" step="0.01" inputmode="decimal" placeholder="ej. ${sx || 500}"></div>
@@ -12210,8 +12335,8 @@ function renderCuentasXSinCuidar() {
       return `<div class="card"${CFG.multi ? ` id="cx-card-${id}"` : ''} onclick="toggleCuentaX('${id}')">
         <div class="card-header" role="button" tabindex="0" aria-expanded="${abierta}">
           <div class="card-left"><div class="card-icon icon-rev" aria-hidden="true" style="font-weight:700;font-size:12px">${icono}</div>
-            <div><div class="card-name">${escapeHtml(x.nombre)}</div><div class="card-sub">${escapeHtml(sub)}${x.on ? '' : ' · apagada'}</div></div></div>
-          <div class="card-right"><div class="card-amount">${fmtX(sx, x.moneda)}${CFG.multi ? '<svg class="cx-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>' : ''}</div>
+            <div><div class="card-name">${escapeHtml(x.nombre)}</div><div class="card-sub">${escapeHtml(sub)}${apX > 0 ? ' · sin el fondo' : ''}${x.on ? '' : ' · apagada'}</div></div></div>
+          <div class="card-right"><div class="card-amount">${fmtX(tuyoX, x.moneda)}${CFG.multi ? '<svg class="cx-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>' : ''}</div>
             <div class="card-change ${caj && cent(sx - x.saldo) > 0 ? 'pos' : 'neu'}">${escapeHtml(cambio)}</div></div>
         </div>${det}</div>`;
     }).join('');
@@ -13704,7 +13829,7 @@ function cambiosHist() {
 // (24-nov-2026, Marcela) "conté mi efectivo" solo en una cuenta de efectivo
 const opcionesRazon=(efectivo)=>{ const M=t=>CFG.multi?t.charAt(0).toUpperCase()+t.slice(1):t;
   return '<option value="">'+M('elige una razón')+'</option>'+Object.entries(RAZONES_AJUSTE).filter(([k])=>!RAZONES_SOLO_APP.includes(k)&&(efectivo||k!=='contado')).map(([k,t])=>`<option value="${k}">${escapeHtml(M(t))}</option>`).join(''); };
-const CLASE_TXT={cuenta:'una cuenta',bolsa:'una operación de bolsa',gasto:'un gasto',ingreso:'un ingreso',transferencia:'una transferencia',tarjeta:'un movimiento de tarjeta',meses:'una compra a meses',credito:'un préstamo',persona:'un movimiento con',movimiento:'un movimiento'};
+const CLASE_TXT={fondo:'un movimiento del fondo',cuenta:'una cuenta',bolsa:'una operación de bolsa',gasto:'un gasto',ingreso:'un ingreso',transferencia:'una transferencia',tarjeta:'un movimiento de tarjeta',meses:'una compra a meses',credito:'un préstamo',persona:'un movimiento con',movimiento:'un movimiento'};
 // "12 nov" (con año si no es este): para decir de que dia era lo borrado o editado
 function diaCorto(f) {
   if(f instanceof Date) f=f.getTime();
@@ -13735,6 +13860,7 @@ function tituloCambio(c) {
   if(c.t==='ajuste') return (c.razon==='inicial'?'saldo inicial de ':'ajustaste ')+(nombreCuenta(c.cuenta)||'una cuenta');
   if(c.clase==='cuenta'){ const al=altaDeCuenta(c); if(al) return (al.tarjeta?'creaste tu tarjeta ':'encendiste ')+(nombreCuenta(c.cuenta)||'una cuenta'); return 'cambiaste '+(nombreCuenta(c.cuenta)||'una cuenta'); }
   if(c.t==='borrado'&&c.clase==='tarjeta'){ const mv=c.mov&&typeof c.mov==='object'?c.mov:{}; return (mv.tipo==='pago'?'deshiciste un pago de ':'quitaste un cargo de ')+(CUENTAS[c.tarjeta]||'tu tarjeta'); }
+  if(c.t==='borrado'&&c.clase==='fondo') return 'deshiciste un movimiento del fondo';
   const qu=CLASE_TXT[c.clase]||CLASE_TXT.movimiento;
   const quien=c.clase==='persona'?' '+(c.persona||''):'';
   return (c.t==='borrado'?'borraste ':'editaste ')+qu+quien;
@@ -13761,6 +13887,7 @@ function metaCambio(c) {
   if(c.t==='ajuste') return [c.razon==='inicial'?'empezó en '+f(c.despues):'de '+f(c.antes)+' a '+f(c.despues),
     c.razon&&c.razon!=='inicial'?RAZONES_AJUSTE[c.razon]||'':'', c.nota||'', 'no es gasto ni ingreso'];
   const que=c.clase==='bolsa'?(mv.tipo==='venta'?'venta':'compra')+' de '+(mv.acciones||'')+' '+(mv.simbolo||'')+(mv.cuenta&&mv.cuenta!=='externo'?' · '+(nombreCuenta(mv.cuenta)||''):''):mv.cat?catFV(mv.cat)+(mv.sub?' · '+mv.sub:''):(mv.origen||mv.destino)&&c.clase==='transferencia'?(nombreCuenta(mv.origen)||'otra cuenta')+' → '+(nombreCuenta(mv.destino)||'otra cuenta'):(mv.tipo&&c.clase==='tarjeta'?(mv.tipo==='pago'?'pago':'cargo')+' de '+(CUENTAS[c.tarjeta]||'tarjeta'):'');
+  if(c.t==='borrado'&&c.clase==='fondo') return [(FONDO_TIPOS_TXT[mv.tipo]||mv.tipo||'movimiento')+' · '+nomCtaFondo(mv.cuenta||'')+(mv.tipo==='traspaso'&&mv.destino?' → '+nomCtaFondo(mv.destino):''), mv.fecha?'era del '+diaCorto(mv.fecha):'', mv.nota||'', 'lo apartado'+(['entrada','salida','traspaso'].includes(mv.tipo)?' y el saldo regresaron':' regresó')+' a como estaba'];
   if(c.t==='borrado'&&c.clase==='meses') return [(mv.nota||'compra')+' · '+fmt(nFin(mv.monto))+(mv.meses?' a '+mv.meses:'')+' · '+(CUENTAS[c.tarjeta]||'tarjeta'), 'se quitó lo que faltaba por cargar; lo ya cargado no cambió'];
   if(c.t==='borrado'&&c.clase==='credito') return [(mv.nota||'préstamo')+(mv.tipo?' · '+mv.tipo:'')+' · '+fmt(nFin(mv.monto)), 'no movió tus saldos'];
   if(c.t==='borrado'&&c.clase==='tarjeta') return [mv.fecha?'era del '+diaCorto(mv.fecha):'', mv.nota||'',
@@ -16271,7 +16398,7 @@ function filaScoreDeuda(sc) {
   const d=dz.debes;
   if(d.sinConfirmar) L.push('copia local, sin confirmar: lo que debes se cuenta cuando se confirme');
   else if(d.bolsaPend) L.push('falta el precio de tu bolsa: lo que debes no se compara con lo que tienes, no te resta');
-  else if(d.nada) L.push(d.tdc>0.005?'sin contar tus tarjetas (lo que compraste con ellas ya contó como gasto) no debes nada: no te resta':p&&p.pagos>0.005?'hoy no debes nada':'no debes nada: tu calificación no pierde puntos por deudas');
+  else if(d.nada) L.push(d.tdc>0.005?'sin contar el saldo de tus tarjetas no debes nada: no te resta':p&&p.pagos>0.005?'hoy no debes nada':'no debes nada: tu calificación no pierde puntos por deudas');
   else if(d.sinTienes) L.push('hoy debes '+fmt(d.total)+' (sin contar tus tarjetas), pero todavía no hay dinero tuyo contra qué compararlo: no te resta');
   else L.push('hoy debes '+fmt(d.total)+' (sin contar tus tarjetas), el equivalente al '+pc(d.pct)+' de tu dinero'+(d.resta?': te restó '+d.resta:': dentro de lo que no resta (hasta '+DEUDA_DEBES_LIBRE+'%)'));
   if(dz.resta>0) L.push('sin lo que debes serían '+sc.base+' puntos; el detalle está en Resumen › Tu salud financiera');
@@ -16681,9 +16808,9 @@ function renderMisCuentas() {
   const cxs = Object.entries(state.cuentasX || {}).filter(([, x]) => x.on || cent(saldoX(x)) !== 0)
     .sort(porCreadaX);
   let efX = [];
-  cxs.forEach(([, x]) => { const sx = saldoX(x), tc = tcDe(x.moneda), pesos = tc ? c2(sx * tc) : null;
+  cxs.forEach(([id, x]) => { const apX = x.moneda === 'MXN' ? apartadoDe(fkDeX(id)) : 0, sx = apX > 0 ? saldoTuyoX(id) : saldoX(x), tc = tcDe(x.moneda), pesos = tc ? c2(sx * tc) : null;
     const fila = {prod: x.tipo === 'cajita' ? 'cajita o savings' : (x.tipo === 'efectivo' ? 'efectivo' : 'cuenta') + (x.moneda === 'MXN' ? '' : ' en ' + MONEDAS_X[x.moneda].nom),
-      sub: (x.tipo === 'cajita' ? descCajitaX(x) : '') + (x.moneda !== 'MXN' ? (x.tipo === 'cajita' ? ' · ' : '') + (pesos !== null ? '≈ ' + fmt(pesos) : 'sin tipo de cambio: no suma todavía') : '') + (x.on ? '' : ' · apagada'),
+      sub: (x.tipo === 'cajita' ? descCajitaX(x) : '') + (x.moneda !== 'MXN' ? (x.tipo === 'cajita' ? ' · ' : '') + (pesos !== null ? '≈ ' + fmt(pesos) : 'sin tipo de cambio: no suma todavía') : '') + (apX > 0 ? (x.tipo === 'cajita' ? ' · ' : '') + 'sin el fondo' : '') + (x.on ? '' : ' · apagada'),
       monto: fmtX(sx, x.moneda), valor: pesos === null ? NaN : pesos};
     if (x.tipo === 'efectivo') efX.push({...fila, prod: x.nombre + (x.moneda === 'MXN' ? '' : ' · ' + x.moneda)});
     else meter(x.tipo === 'cajita' ? x.nombre.replace(/ cajita$/i, '') : x.nombre, fila); });
@@ -16708,7 +16835,7 @@ function renderMisCuentas() {
   const efTot = efectivo.reduce((t, x) => t + (Number.isFinite(x.valor) ? x.valor : 0), 0), efPend = efectivo.some(x => !Number.isFinite(x.valor));
   // (code-reviewer) una cuenta en otra moneda sin tipo de cambio no suma: el cuadrito lo dice en vez de mostrar un total "completo"
   const PEND = ' · el total no incluye una cuenta sin tipo de cambio';
-  const lf = listaFondos(), fondos = lf.filter(x => x.id !== FONDO_U || totalFondo(FONDO_U) > 0.005 || lf.length > 1).map(x => { const g = generadoFondo(x.id), v = totalFondo(x.id) + g;
+  const lf = listaFondos(), fondos = lf.filter(x => x.id !== FONDO_U || (CFG.multi ? !fondoUSinUso() : (totalFondo(FONDO_U) > 0.005 || lf.length > 1))).map(x => { const g = generadoFondo(x.id), v = totalFondo(x.id) + g;
     return {prod: x.nombre, sub: g > 0.005 ? 'incluye ≈' + fmt(g) + ' de interés estimado' : '', monto: fmt(v), valor: v}; });
   const posA = Object.entries(state.posiciones || {}).filter(([, p]) => p.acciones > 0);
   el.innerHTML = '<div class="mc-grid">' +
@@ -16767,6 +16894,12 @@ const AYUDA_BASE = [
   {id:'prestamo', g:'anotar', p:'¿Cómo anoto un préstamo o un crédito?', donde:'Deudas', ir:'deudas', boton:'ir a deudas', soloCreditos:true,
     r:['En Deudas, en préstamos y créditos: cuánto te prestaron, el pago, cada cuándo y la tasa (con tres datos la app saca el cuarto).', 'De cada pago, el interés es gasto y el resto baja lo que debes (en una compra a plazos de tienda, todo es gasto). Lo que debes hoy sale ahí y en el Resumen. Tu siguiente pago sale en tu préstamo y en el calendario, en su día.'],
     claves:'prestamo prestamos credito creditos hipoteca hipotecario financiamiento'},
+  {id:'prestamo-pago', g:'anotar', p:'¿Cómo anoto que ya pagué una mensualidad de mi préstamo?', donde:'Deudas', ir:'deudas', boton:'ir a deudas', soloCreditos:true,
+    r:['En Deudas, en préstamos y créditos, abre tu préstamo y toca anotar el pago: eliges de qué cuenta salió, el monto (ya viene el del plan) y la fecha.', 'De ese pago, el interés cuenta como gasto y el resto baja lo que debes. No lo anotes otra vez como gasto en Movimientos: se contaría dos veces.'],
+    claves:'mensualidad mensualidades abono abonar pague pagar pago prestamo credito hipoteca'},
+  {id:'pago-distinto', g:'anotar', p:'Pagué distinto a lo pactado en mi préstamo', donde:'Deudas', ir:'deudas', boton:'ir a deudas', soloCreditos:true,
+    r:['Anota lo que de verdad pagaste: la app lo acepta y te avisa que fue distinto a lo pactado. En tu préstamo salen los pagos que no fueron lo del plan.', 'Cuando termines los pagos, si quedó algo por pagar o pagaste de más, la app te lo dice y lo cierras anotando el pago que falta o diciendo que quedó ajustado.'],
+    claves:'pactado pacto acordado distinto diferente mas incompleto adelantado'},
   {id:'cal-ingresos', g:'ver', p:'Mi quincena no sale en el calendario', donde:'Calendario', ir:'calendario', boton:'ir al calendario',
     r:['En el calendario, lo que te entró sale en verde, con un +, en el día que lo anotaste. El total del mes sale arriba, en "Ingresos". Si tu quincena no sale, revisa en Movimientos que esté anotada como ingreso y con su fecha.'],
     claves:'quincena quincenas sueldo'},
@@ -16823,12 +16956,18 @@ const AYUDA_BASE = [
   {id:'poner-tarjeta', g:'cuentas', p:'¿Cómo pongo mi tarjeta de crédito?', donde:'Perfil › Mis cuentas › Agregar una cuenta', ir:'ponerTarjeta', boton:'ir a agregar mi tarjeta',
     r:['En "Agregar una cuenta" elige "Tarjeta de crédito". Escribe su nombre y tu día de corte, y si quieres lo que debes hoy, y toca "Agregar tarjeta". Caben dos tarjetas; después les cambias el nombre o el corte en "Tus cuentas fijas". Lo que debes sale en inicio, en rojo bajo tu total.'],
     claves:'poner pongo agregar agrego anadir alta nueva tarjeta tarjetas credito tdc donde encuentro'},
+  {id:'terminacion', g:'cuentas', p:'¿Para qué son los últimos 4 dígitos de mi tarjeta?', donde:'Perfil › Mis cuentas › Agregar una cuenta', ir:'ponerTarjeta', boton:'ir a agregar mi tarjeta',
+    r:['Son opcionales y solo sirven para que reconozcas tu tarjeta: la app la enseña con su nombre y esos 4 dígitos. Nunca te pedimos el número completo.', 'Los pones al agregar tu tarjeta, y los cambias o quitas en Tus cuentas fijas.'],
+    claves:'digitos numeros terminacion terminacion ultimos cuatro'},
   {id:'fijas', g:'cuentas', p:'¿Cómo enciendo, apago o le cambio el nombre a una cuenta?', donde:'Perfil › Mis cuentas › Tus cuentas fijas', ir:'fijas', boton:'ir a tus cuentas fijas',
     r:['Ahí enciendes tus tarjetas y tus cuentas fijas, les pones nombre o cambias el día de corte de tu tarjeta y tocas "Guardar cuentas". Las que no usas quedan guardadas abajo: toca "Ver más cuentas" para verlas. Una cuenta con dinero no se apaga: primero vacíala. Las que agregaste tú se nombran y se apagan en "Cuentas que tú agregas".'],
     claves:'encender enciendo apagar apago prender nombre renombrar cambiar quitar desactivar activar cuenta cuentas fija fijas corte tarjeta banco'},
   {id:'fondo', g:'cuentas', p:'¿Cómo aparto dinero para algo, como un viaje?', donde:'Perfil › Mis cuentas › + Crear un fondo', ir:'fondo', boton:'ir a crear un fondo',
-    r:['Un fondo es dinero apartado dentro de tus cuentas: no sale de tu banco, solo deja de contar para el día a día. Ya trae uno llamado "Mi fondo", que puedes dejar vacío. Ponle nombre al tuyo y toca "Crear fondo". Después, en "Registrar un movimiento del fondo", elige "Apartar dinero que ya está en la cuenta".'],
+    r:['Un fondo es dinero apartado dentro de tus cuentas: no sale de tu banco, solo deja de contar para el día a día. Ponle nombre y toca "Crear fondo". Después, en "Registrar un movimiento del fondo", elige "Apartar dinero que ya está en la cuenta" y la cuenta, también una cajita que agregaste. Tu fondo de retiro funciona igual.'],
     claves:'fondo fondos apartar aparto apartado guardar viaje viajes vacaciones ahorrar emergencias coche separar reservar universidad'},
+  {id:'bajo-fondo', g:'anotar', p:'¿Qué pasa si una cuenta queda abajo de lo que aparté?', donde:'Movimientos › Registrar › Gasto', ir:'gasto', boton:'ir a registrar un gasto',
+    r:['El gasto se anota igual: ya pasó. La app te avisa que esa cuenta quedó abajo de lo que apartaste para tu fondo.', 'Para que vuelva a cuadrar, regresa dinero a esa cuenta o, en la pestaña Fondo, libera esa parte del fondo. Una transferencia, en cambio, no puede sacar lo apartado: solo lo libre.'],
+    claves:'abajo debajo alcanza alcanzo quedo'},
   {id:'inversiones', g:'cuentas', p:'¿Dónde anoto mis inversiones?', donde:'Movimientos › Registrar › Inversión', ir:'inversion', boton:'ir a inversión',
     r:['Depende de qué sea. Si son acciones o fondos de la bolsa, en Registrar toca "Inversión": te lleva a "Bolsa · registrar operación", donde anotas lo que "Compré" o "Vendí" y ves cuánto ha subido. Si es una cajita, savings o algo que te paga intereses, agrégala como cuenta tipo "Cajita" con su tasa. Fundview solo lleva la cuenta: no compra ni vende nada.'],
     claves:'inversion inversiones invertido inverti pongo poner anoto registro donde cetes pagare fondo fondos savings cajita porcentaje porcentajes rendimiento rendimientos ganancia'},
@@ -16853,8 +16992,11 @@ const AYUDA_BASE = [
   {id:'salud', g:'ver', p:'¿Qué es mi salud financiera y por qué dice que puede estar viejo?', donde:'Resumen', ir:'salud', boton:'ir a mi salud financiera',
     r:['Está en el Resumen: hechos con lo que anotaste, cada uno contra una referencia (pagos a préstamos, colchón, ahorro y lo que debes). Se miden con un mes completo.', 'Dice que puede estar viejo si hace más de un mes que no pones al día tus saldos o más de dos semanas que no anotas nada. Se arregla en Inicio, en Actualizar saldos, o guardando el saldo de una cuenta que agregaste.'],
     claves:'salud financiera viejo desactualizado colchon referencia condusef'},
+  {id:'dos-pct', g:'ver', p:'¿Por qué salen dos porcentajes de lo que debo?', donde:'Resumen', ir:'salud', boton:'ir a mi salud financiera',
+    r:['En el Resumen, lo que debes suma todo: tarjetas, compras a meses, préstamos y personas. Tu salud financiera y tu manejo del dinero miden lo que debes sin el saldo de tus tarjetas, porque una tarjeta se usa y se paga cada mes; por eso sale otro porcentaje.', 'Los dos son ciertos: el de tu salud financiera dice cuál es cuál.'],
+    claves:'porcentaje porcentajes dos distinto diferente debo'},
   {id:'manejo', g:'ver', p:'¿Qué es tu manejo del dinero?', donde:'Perfil › Tu manejo del dinero', ir:'manejo', boton:'ir a tu manejo del dinero',
-    r:['Una calificación de 0 a 100 de tu último mes completo: cuánto apartaste, cuánto gastaste de lo que entró, cuántos meses seguidos vas bien y para cuántos meses te alcanza lo que tienes.', 'También cuenta lo que debes: tus pagos a préstamos contra el 30% de lo que entra (CONDUSEF) y lo que debes sin contar tus tarjetas (lo que compraste con ellas ya contó) contra lo que tienes: hasta el 30% no resta.'],
+    r:['Una calificación de 0 a 100 de tu último mes completo: cuánto apartaste, cuánto gastaste de lo que entró, cuántos meses seguidos vas bien y para cuántos meses te alcanza lo que tienes.', 'También cuenta lo que debes: tus pagos a préstamos contra el 30% de lo que entra (CONDUSEF) y lo que debes sin contar el saldo de tus tarjetas (la tarjeta se usa y se paga cada mes) contra lo que tienes: hasta el 30% no resta.'],
     claves:'manejo calificacion califica puntos puntaje score nota habitos perfil resta'},
   {id:'real', g:'ver', p:'¿Es real este número?', donde:'Inicio', ir:'inicio', boton:'ir a inicio',
     r:['Es lo que tú has anotado, sumado. Fundview no se conecta a tu banco ni lo lee, así que no puede saber si coincide con lo que tienes de verdad.', 'El interés de una cajita es un estimado con la tasa que escribiste. Para acercarlo a tu banco, pon tu saldo al día en "Actualizar saldos".'],
@@ -16972,7 +17114,16 @@ const AYUDA_ESCALAR = [
 // frases que por si solas ya dicen de que se habla, aunque sus palabras sean de las vacias
 const AYUDA_DIRECTAS = [[/\bagreg\w* (un |otro |mi )?banco\b/, 'agregar'],
   // (25-nov-2026) el fondo de retiro y la inflacion: 'retiro' y 'fondo' solos son de otras respuestas (sacar dinero, fondos)
-  [/\bfondo (de |para )?(mi |el )?(retiro|jubilacion)\b|\b(mido|medir) mi retiro\b/, 'fondo-retiro'], [/^(?!.*\b(vale|valen|valdra|valdran|valor)\b).*\binflacion\b/, 'inflacion'],
+  [/\bfondo (de |para )?(mi |el )?(retiro|jubilacion)\b|\b(mido|medir) mi retiro\b/, 'fondo-retiro'],
+  // (30-nov-2026, Marcela) el pago de un prestamo (no el cobro de Fundview), pagos distintos, apartar de una cajita, el gasto que baja del fondo,
+  // los 4 digitos y los dos porcentajes de lo que debes
+  [/^(?!.*\b(tarjeta\w*|cuando)\b)(?=.*\b(prestamo|credito|hipoteca)s?\b)(?=.*\b(menos|distint\w*|diferente|pactad\w*|acordad\w*)\b)(?=.*\b(pag\w*|abon\w*)\b)/, 'pago-distinto'],
+  [/^(?!.*\b(tarjeta\w*|cuando|cuanto)\b)(?=.*\b(pag\w*|abon\w*|mensualidad\w*)\b)(?=.*\b(prestamo|credito|hipoteca)s?\b)/, 'prestamo-pago'],
+  [/^(?=.*\b(abajo|debajo)\b)(?=.*\b(apartad\w*|fondo\w*)\b)/, 'bajo-fondo'],
+  // (revision) "aparte" suelto (una cuenta aparte) no es apartar: solo las formas del verbo (aparto, apartar, apartado...)
+  [/^(?!.*\b(agreg|alta|crea|nuev)\w*)(?=.*\b(aparto|apartar|apartas|apartamos|apartando|apartado|apartada|apartados|apartadas|apartaste)\b)(?=.*\b(retiro|cajita\w*|cuenta|banco)\b)/, 'fondo'],
+  [/\b(ultimos|4|cuatro) (digitos|numeros)\b|\bterminacion\b/, 'terminacion'],
+  [/^(?=.*\b(porcentaje\w*|por ciento|dice \d{2,3})\b)(?=.*\b(debo|deuda\w*|debes)\b)/, 'dos-pct'], [/^(?!.*\b(vale|valen|valdra|valdran|valor)\b).*\binflacion\b/, 'inflacion'],
   // (22-nov-2026, Marcela) volver fijo un gasto (no un pago fijo, que es una suscripcion) y el panel de salud
   // (revision) exige "gasto" o "categoria" en la frase: "cuenta fija", "sueldo fijo", "tasa fija" o "renta fija" son otra cosa
   [/^(?!.*\b(pago|pagos|suscrip\w*|cobr\w*|mensual\w*|cuenta|cuentas|ingreso\w*|sueldo\w*|nomina|tasa|renta fija|prestamo\w*|credito\w*)\b)(?=.*\b(gasto|gastos|categoria\w*)\b).*\bfij[oa]s?\b/, 'tipo-gasto'],
@@ -17014,10 +17165,10 @@ const AYUDA_DIRECTAS = [[/\bagreg\w* (un |otro |mi )?banco\b/, 'agregar'],
 // cuenta: quien solo queria dejar de pagar perderia todo lo que anoto. Lo que nombra un pago suyo (tarjeta, deuda, un pago fijo) sigue su camino de siempre.
 // Corre ANTES de AYUDA_ESCALAR ("factura" suena a impuestos y "ya pagué y no me sale" a un dato perdido: aqui son del cobro)
 const ayudaCobro = {on: false};
-const AYUDA_SUYO = /\b(tarjeta|tarjetas|tdc|deuda|deudas|prestamo|renta|pago fijo|pagos fijos|plataforma|gimnasio|gym|luz|agua|telefono|celular|internet)\b/;
+const AYUDA_SUYO = /\b(tarjeta|tarjetas|tdc|deuda|deudas|prestamo|prestamos|credito|creditos|hipoteca|renta|pago fijo|pagos fijos|plataforma|gimnasio|gym|luz|agua|telefono|celular|internet)\b/;
 const AYUDA_PAGO = [
   /^(como|donde|cuando|a quien|con que|cuanto) (pago|se paga|pagar|le pago|les pago|hay que pagar|tengo que pagar)$/,
-  /\b(pag\w*|transfer\w*|deposit\w*|cobr\w*)\b.*\b(fundview|la app|esta app|la aplicacion|mensualidad|mi suscripcion|la suscripcion)\b|\b(fundview|la app|esta app|la aplicacion)\b.*\b(pag\w*|cobr\w*|cuesta|cobro)\b/,
+  /\b(pag\w*|transfer\w*|deposit\w*|cobr\w*)\b.*\b(fundview|la app|esta app|la aplicacion|mensualidad|mi suscripcion|la suscripcion)\b|\b(fundview|la app|esta app|la aplicacion)\b.*\b(pag\w*|cobr\w*|cuesta|cobro)\b|\b(mensualidad|precio)\w* (de |del )?(fundview|la app|esta app|la aplicacion)\b/,
   /\bsi no pago\b|\bno (quiero|puedo|voy a) pagar\b|\bdejar de pagar\b|\bdej\w* de pagar\b/,
   /\bya (pague|transferi|deposite|hice (la|mi) transferencia)\b/,
   /^(?=.*\b(tarda|tardan|aparece|aparecer|confirman|confirmar)\b)(?=.*\bmi pago\b)(?=.*\b(transferencia|suscripcion|fundview|aviso|captura)\b)|\bcuanto tarda\w* en (aparecer|confirmar\w*) mi pago\b/,
@@ -17043,7 +17194,7 @@ const AYUDA_RAZON = {
 const AYUDA_SIN_CORREO = ['consejo', 'inversion'];
 // lo que mas se pregunta: se ofrece cuando la ayuda no entiende, para tocar en vez de volver a escribir
 const AYUDA_COMUNES = ['gasto', 'cuanto-debo', 'agregar', 'empezar'];
-const AYUDA_VACIAS = new Set(('a al algo alguna alguien alla aqui asi ayuda ayudame ayudar acerca con cual cuando cuanto cuanta cuantos como de del donde dos el ella en entonces es esa ese esta estas este esto favor fundview app aplicacion gracias hacer haga hago hay hola la las le les lo los me meto meter mi mis necesito no o oye para pero por porque puede puedo quiero que se sea si sin soy sobre su sus tambien te tengo ti tu tus un una uno unos unas va voy y ya yo eso esa quisiera saber podrias podria decir decirme dime disculpa buenas buenos tardes dias noches pregunta duda oiga mija mijo mijita porfa porfavor hice hizo hoy manana desde encuentro encuentra encontrar encontre').split(' '));
+const AYUDA_VACIAS = new Set(('a al algo alguna alguien alla aqui asi ayuda ayudame ayudar acerca con cual cuando cuanto cuanta cuantos como de del donde dos el ella en entonces es esa ese esta estas este esto favor fundview app aplicacion gracias hacer haga hago hay hola la las le les lo los me meto meter mi mis necesito no o oye para pero por porque puede puedo quiero que se sea si sin soy sobre su sus tambien te tengo ti tu tus un una uno unos unas va voy y ya yo eso esa quisiera saber podrias podria decir decirme dime disculpa buenas buenos tardes dias noches pregunta duda oiga mija mijo mijita porfa porfavor hice hizo hoy manana desde encuentro encuentra encontrar encontre aparte').split(' '));
 const AYUDA_SINONIMOS = {celular:'telefono', cel:'telefono', movil:'telefono', smartphone:'telefono', lana:'dinero', plata:'dinero', feria:'dinero', varo:'dinero', pesos:'dinero', tdc:'tarjeta',
   dolar:'moneda', dolares:'moneda', euro:'moneda', euros:'moneda', yuan:'moneda', yuanes:'moneda', usd:'moneda', aud:'moneda', nzd:'moneda', eur:'moneda', cny:'moneda', divisa:'moneda', divisas:'moneda', extranjera:'moneda', extranjero:'moneda',
   savings:'cajita', password:'contrasena', pass:'contrasena', email:'correo', mail:'correo', eliminar:'borrar', elimino:'borrar', suprimir:'borrar', acciones:'accion', pongo:'poner', pon:'poner', veo:'ver', uso:'usar', compu:'computadora', laptop:'computadora', ipad:'tablet'};
@@ -17943,8 +18094,8 @@ window.fondoTipoCambio = function() {
       // (code-reviewer) con varios fondos se sugiere la parte de ESTE fondo; el abono del banco se registra en cada fondo
       const parteF = apartadoDe(c) > 0 ? apartadoFondo(fondoActual, c) / apartadoDe(c) : 0, varios = listaFondos().length > 1;
       const sug = sug0 && {...sug0, monto: c2(sug0.monto * (varios ? parteF : 1))};
-      txt += sug ? (sug.sinAncla ? ' En ' + (CUENTAS[c] || c) + ' el fondo todavía no tiene movimientos: no hay desde cuándo estimar.'
-                   : ' En ' + (CUENTAS[c] || c) + ', desde tu último abono registrado (o desde que apartaste ahí), hace ' + sug.dias + ' días, el fondo generó ≈' + fmt(sug.monto) +
+      txt += sug ? (sug.sinAncla ? ' En ' + nomCtaFondo(c) + ' el fondo todavía no tiene movimientos: no hay desde cuándo estimar.'
+                   : ' En ' + nomCtaFondo(c) + ', desde tu último abono registrado (o desde que apartaste ahí), hace ' + sug.dias + ' días, el fondo generó ≈' + fmt(sug.monto) +
                    ' (estimado)' + (varios ? ', la parte de este fondo: registra el abono en cada fondo con la misma fecha.' : '. Revolut abona a diario: basta con registrarlo una vez al mes, con la fecha del abono.'))
                  : (c ? ' Esa cuenta no le genera interés al fondo.' : '');
     }
@@ -17954,22 +18105,25 @@ window.fondoTipoCambio = function() {
 // cuanto interes le toco al fondo en una cuenta desde su ultimo movimiento del fondo (ESTIMADO),
 // para no dejar a Roberto sacando la cuenta: el banco le abona uno solo mezclado con el suyo
 function rendFondoSugerido(slot) {
-  if (!CAMPO_COMP[slot] || !(apartadoDe(slot) > 0)) return null;
+  if (!ctaFondoGana(slot) || !(apartadoDe(slot) > 0)) return null;
   // (28-oct-2026, code-reviewer) dias y monto de la MISMA ancla: el ultimo abono registrado o, si nunca, el primer movimiento
   const tr = tramosFondo(slot);
   if (!tr.length) return {dias:0, monto:0, sinAncla:true};
   return {dias: diaLocal(Date.now()) - tr[tr.length - 1].desde, monto: pendienteFondo(slot)};
 }
 // lo que el fondo AGREGA de interes al mes (ESTIMADO): tu dinero ocupa primero la banda alta
-function rendEstimadoFondoMes() {
+// (30-nov-2026, Marcela: "Vacaciones, en BBVA, rinde ≈$16.35") con fid, solo la parte de ESE fondo en cada cuenta: antes se repartia el total
+// entre fondos por lo apartado, sin ver la cuenta, y un fondo en una cuenta sin interes "rendia"
+function rendEstimadoFondoMes(fid) {
   // (4-nov-2026) mes de 30 dias con lo que agrega en un dia, igual que tramosFondo (antes: un año compuesto entre 12)
   let alDia = 0;
   const hoy = hoyLocal(), manana = parseFechaLocal(hoy).getTime() + 86400000;
-  CTAS_FONDO.filter(k => CAMPO_COMP[k]).map(k => [k, getSaldoCuenta(k)]).forEach(([slot, S]) => {
+  ctasFondo().filter(ctaFondoGana).map(k => [k, getSaldoCuenta(k)]).forEach(([slot, S]) => {
     const F = Math.min(apartadoDe(slot), Math.max(0, S)); if (!(F > 0)) return;
-    const m = modeloComp(state, CAMPO_COMP[slot]);
+    const xF = xDeCtaFondo(slot), m = xF ? modeloX(xF) : modeloComp(state, CAMPO_COMP[slot]);
     const gana = x => x > 0 ? calcCompoundAt(x, hoy, manana, m) - x : 0;
-    alDia += gana(S) - gana(S - F);
+    const parte = fid === undefined ? 1 : (apartadoDe(slot) > 0 ? Math.min(1, apartadoFondo(fid, slot) / apartadoDe(slot)) : 0);
+    alDia += (gana(S) - gana(S - F)) * parte;
   });
   return alDia * 30;
 }
@@ -17978,24 +18132,36 @@ function renderFondo() {
   ['fondo-cuenta', 'fondo-destino'].forEach(id => {
     const sel = document.getElementById(id);
     // (17-nov-2026) sin cuenta de entrada, como en las demas formas
-    if (sel && !sel.options.length) sel.innerHTML = '<option value="">' + TXT_ELIGE_CUENTA + '</option>' + CTAS_FONDO.map(c => '<option value="' + c + '">' + escapeHtml(CUENTAS[c] || c) + '</option>').join('');
+    // (30-nov-2026) con las cuentas agregadas en pesos: la lista se rearma si cambio, y lo elegido se conserva si sigue
+    if (!sel) return;
+    // las agregadas van en su grupo, como en las demas formas: con botones salen en su propio renglon
+    const ops = ctasFondoOfrecer(), op = c => '<option value="' + c + '">' + escapeHtml(nomCtaFondo(c)) + '</option>';
+    const xs = ops.filter(esFkX), html = '<option value="">' + TXT_ELIGE_CUENTA + '</option>' + ops.filter(c => !esFkX(c)).map(op).join('') +
+      (xs.length ? '<optgroup label="cuentas que agregaste" data-cx="1">' + xs.map(op).join('') + '</optgroup>' : '');
+    if (sel.dataset.ops !== html) { const v = sel.value; sel.innerHTML = html; sel.dataset.ops = html; sel.value = ops.includes(v) ? v : ''; }
   });
   fondoTipoCambio();
   // (28-oct-2026) varios fondos: subpestañas y todo lo de abajo es del fondo abierto (fondoActual)
-  const fondos = listaFondos();
-  if (!fondos.some(x => x.id === fondoActual)) fondoActual = FONDO_U;
+  // (30-nov-2026, Marcela) en Fundview "Mi fondo" (el de fabrica) no se ofrece si la persona nunca lo uso: la pestaña abre en el primer fondo
+  // que si creo, o, sin ninguno, solo invita a crear el primero. Si lo renombro, le aparto algo o tiene historia, sale como siempre
+  const todos = listaFondos(), sinU = !!(CFG.multi && fondoUSinUso());   // booleano: classList.toggle con undefined ALTERNA (en la familia CFG.multi es undefined)
+  const fondos = sinU ? todos.filter(x => x.id !== FONDO_U) : todos;
+  if (!fondos.some(x => x.id === fondoActual)) fondoActual = fondos.length ? fondos[0].id : FONDO_U;
+  const vacio = sinU && !fondos.length, pg = document.getElementById('page-fondo');
+  if (pg) pg.classList.toggle('fondo-vacio', vacio);
+  const nv = document.getElementById('fondo-nuevo'); if (vacio && nv) nv.hidden = false;
   const st = document.getElementById('fondo-subtabs');
-  if (st) st.innerHTML = fondos.map(x => '<button type="button" class="stab' + (x.id === fondoActual ? ' active" aria-current="page' : '') + '" onclick="verFondo(\'' + x.id + '\')">' + escapeHtml(x.nombre) + '</button>').join('') +
+  if (st) st.innerHTML = vacio ? '<div class="item-meta" id="fondo-invita" style="line-height:1.5">Todavía no tienes fondos. Ponle nombre al primero (un viaje, emergencias, tu retiro) y después apártale dinero de cualquiera de tus cuentas.</div>' : fondos.map(x => '<button type="button" class="stab' + (x.id === fondoActual ? ' active" aria-current="page' : '') + '" onclick="verFondo(\'' + x.id + '\')">' + escapeHtml(x.nombre) + '</button>').join('') +
     (fondos.length < FONDOS_MAX + 1 ? '<button type="button" class="stab" onclick="verFondo(\'nuevo\')">+ fondo</button>' : '');
-  const tit = document.getElementById('fondo-titulo'); if (tit) tit.textContent = CFG.multi && fondoActual === FONDO_U && nombreFondo(FONDO_U) === FONDO_U_FV ? FONDO_U_FV : fondoActual === FONDO_U && nombreFondo(FONDO_U) === 'universidad' ? 'Fondo de la universidad' : 'Fondo: ' + nombreFondo(fondoActual);
+  const tit = document.getElementById('fondo-titulo'); if (tit) tit.textContent = vacio ? 'Tus fondos' : CFG.multi && fondoActual === FONDO_U && nombreFondo(FONDO_U) === FONDO_U_FV ? FONDO_U_FV : fondoActual === FONDO_U && nombreFondo(FONDO_U) === 'universidad' ? 'Fondo de la universidad' : 'Fondo: ' + nombreFondo(fondoActual);
   const adm = document.getElementById('fondo-admin');
-  if (adm) adm.innerHTML = fondoActual === FONDO_U && fondos.length === 1 ? '' :
+  if (adm) adm.innerHTML = vacio || (fondoActual === FONDO_U && fondos.length === 1) ? '' :
     '<span id="fondo-ren" hidden><input type="text" id="fondo-renombrar" maxlength="30" aria-label="nombre nuevo del fondo" style="width:160px"> <button type="button" class="volver-btn" onclick="renombrarFondo(true)">guardar</button> · </span>' +
     '<button type="button" class="volver-btn" onclick="renombrarFondo()">cambiar nombre</button>' +
     (fondoActual !== FONDO_U ? ' · <button type="button" class="volver-btn" onclick="cerrarFondo()">cerrar este fondo</button>' : '');
   if (adm && fondosDescuadrados()) adm.innerHTML += '<div style="color:var(--red);margin-top:6px">ojo: tus fondos suman más que lo apartado. Pasa cuando una versión vieja de la app movió el fondo: actualiza la app en todos tus aparatos.</div>';
   const FA = fondoActual, F = totalFondo(FA), G = generadoFondo(FA), T = totalesInicio, Ftot = fondoTotal(), Gtot = fondoGenerado();
-  const parte = Ftot > 0 ? F / Ftot : 0, estMes = rendEstimadoFondoMes() * parte;
+  const estMes = rendEstimadoFondoMes(FA);
   // (4-nov-2026, Fundview) acciones sin precio: esos tres totales quedan incompletos y se dice (antes salian como si nada)
   const faltaBolsa = T.listo && T.bolsaPend ? (T.bolsaParcial ? ' · falta el precio de parte de tu bolsa' : ' · sin tu bolsa (falta su precio)') : '';
   const movs = ((state.fondo && state.fondo.movs) || []).filter(m => fondoDeMov(m) === FA);
@@ -18031,13 +18197,13 @@ function renderFondo() {
   const cu = document.getElementById('fondo-cuentas');
   if (cu) {
     // (21-oct-2026, Roberto) una tarjetita por cuenta: lo del fondo, lo que hay en el banco y lo tuyo
-    const filas = CTAS_FONDO.filter(c => apartadoFondo(FA, c) > 0).map(c => {
+    const filas = ctasFondo().filter(c => apartadoFondo(FA, c) > 0).map(c => {
       const saldo = getSaldoCuenta(c), falta = apartadoDe(c) - saldo;
-      return '<div class="dkpi"><div class="l">' + escapeHtml(CUENTAS[c] || c) + '</div>' +
+      return '<div class="dkpi"><div class="l">' + escapeHtml(nomCtaFondo(c)) + '</div>' +
         '<div class="n">' + fmt(apartadoFondo(FA, c) + generadoFondoEn(FA, c)) + '</div><div class="s"' + (falta > 0.005 ? ' style="color:var(--red)"' : '') + '>' +
         (falta > 0.005 ? 'ojo: en el banco hay ' + fmt(saldo) + ', menos que lo apartado'
                        : 'del fondo · en el banco hay ' + fmt(saldo) + ' · tuyo ' + fmt(Math.max(0, saldo - fondoEnCuenta(c))) +
-                         (CAMPO_COMP[c] ? (generadoFondoEn(FA, c) > 0.005 ? ' · el fondo generó ≈+' + fmt(generadoFondoEn(FA, c)) + ' sin registrar (estimado)' : '') : ' · esta cuenta no genera interés')) +
+                         (ctaFondoGana(c) ? (generadoFondoEn(FA, c) > 0.005 ? ' · el fondo generó ≈+' + fmt(generadoFondoEn(FA, c)) + ' sin registrar (estimado)' : '') : ' · esta cuenta no genera interés')) +
         '</div></div>';
     }).join('');
     cu.innerHTML = (filas ? '<div class="dkpis">' + filas + '</div>' : '<div class="empty-state">sin dinero apartado todavía</div>') +
@@ -18051,12 +18217,14 @@ function renderFondo() {
     const neg = t => t === 'salida' || t === 'liberar';
     mv.innerHTML = movs.length
       ? movs.slice(0, 60).map(m =>
-          '<div class="item-row"><div><div class="item-cat">' + escapeHtml(FONDO_TIPOS_TXT[m.tipo] || m.tipo) + ' · ' + escapeHtml(CUENTAS[m.cuenta] || m.cuenta) +
-          (m.tipo === 'traspaso' && m.destino ? ' → ' + escapeHtml(CUENTAS[m.destino] || m.destino) : '') + '</div>' +
+          '<div class="item-row"><div><div class="item-cat">' + escapeHtml(FONDO_TIPOS_TXT[m.tipo] || m.tipo) + ' · ' + escapeHtml(nomCtaFondo(m.cuenta)) +
+          (m.tipo === 'traspaso' && m.destino ? ' → ' + escapeHtml(nomCtaFondo(m.destino)) : '') + '</div>' +
           '<div class="item-meta">' + escapeHtml(diaCorto(m.fecha)) + (m.nota ? ' · ' + escapeHtml(m.nota) : '') + '</div></div>' +
           '<span class="' + (neg(m.tipo) ? 'item-amt-neg' : m.tipo === 'traspaso' ? '' : 'item-amt-pos') + '">' +
-          (neg(m.tipo) ? '−' : m.tipo === 'traspaso' ? '' : '+') + fmt(m.monto) + '</span></div>').join('') +
-        '<div class="item-meta" style="margin-top:8px">los movimientos del fondo no se borran: si te equivocas, registra el contrario (por ejemplo "liberar" para deshacer un "apartar")</div>'
+          (neg(m.tipo) ? '−' : m.tipo === 'traspaso' ? '' : '+') + fmt(m.monto) + '</span>' +
+          (typeof m.id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(m.id) ? '<button type="button" class="del-btn del-x" aria-label="' + escapeHtml('deshacer: ' + (FONDO_TIPOS_TXT[m.tipo] || m.tipo) + ' · ' + nomCtaFondo(m.cuenta) + ' · ' + diaCorto(m.fecha)) + '" title="deshacer" onclick="deshacerMovFondo(\'' + m.id + '\')">' + ICONO_BORRAR + '</button>' : '') +
+          '</div>').join('') +
+        '<div class="item-meta" style="margin-top:8px">si te equivocaste, toca la ✕ para deshacer ese movimiento: lo apartado y el saldo regresan a como estaban, y después lo capturas bien</div>'
       : '<div class="empty-state">sin movimientos todavía</div>';
   }
 }
@@ -18213,7 +18381,7 @@ window.cerrarFondo = async function() {
   if (totalFondo(fid) > 0.005) { showToast('para cerrarlo, primero libera o traspasa lo que tiene (' + fmt(totalFondo(fid)) + ')'); return; }
   if (!(await confirmarDeslizando({titulo:'cerrar ' + nombreFondo(fid), texto:'Deja de aparecer; su historia se conserva.', verbo:'cerrar'}))) return;
   const ok = await cambiarListaFondos((lista, fd) => {
-    if (CTAS_FONDO.some(c => apartadoFondoEn(fd, fid, c) > 0.005)) return 'ese fondo todavía tiene dinero';
+    if ([...new Set([...ctasFondo(), ...Object.keys((fd && fd.saldosPorCuenta) || {})])].some(c => apartadoFondoEn(fd, fid, c) > 0.005)) return 'ese fondo todavía tiene dinero';
     const x = lista.find(y => y.id === fid); if (x) x.cerrado = true; else lista.push({id:fid, nombre:nombreFondo(fid), cerrado:true, creado:''});
   }, 'fondo cerrado');
   if (ok) { fondoActual = FONDO_U; refrescar(renderFondo); }
@@ -18226,23 +18394,25 @@ window.registrarFondo = async function() {
   const nota = document.getElementById('fondo-nota').value.trim().slice(0, 120);
   if (!cuenta) { faltaCuenta('fondo-cuenta', 'Elige la cuenta'); return; }
   if (tipo === 'traspaso' && !destino) { faltaCuenta('fondo-destino', 'Elige a qué cuenta va'); return; }
-  if (!TIPOS_FONDO.includes(tipo) || !CTAS_FONDO.includes(cuenta)) { showToast('elige qué pasó y la cuenta'); return; }
+  if (!TIPOS_FONDO.includes(tipo) || !esCtaFondo(cuenta)) { showToast('elige qué pasó y la cuenta'); return; }
   if (!Number.isFinite(monto) || monto <= 0) { showToast('ingresa un monto válido'); return; }
-  if (tipo === 'traspaso' && (!CTAS_FONDO.includes(destino) || destino === cuenta)) { showToast('elige una cuenta destino distinta'); return; }
+  if (tipo === 'traspaso' && (!esCtaFondo(destino) || destino === cuenta)) { showToast('elige una cuenta destino distinta'); return; }
   // avisos tempranos con lo que hay en pantalla; txDinero revalida TODO contra la nube
   // (28-oct-2026) sacar solo de lo que tiene ESTE fondo; apartar se mide contra todo lo apartado en la cuenta
   const ap = apartadoDe(cuenta), apF = apartadoFondo(fondoActual, cuenta), saldo = getSaldoCuenta(cuenta);
-  if (['salida', 'traspaso', 'liberar'].includes(tipo) && cent(monto) > cent(apF)) { showToast('en ' + CUENTAS[cuenta] + ' este fondo solo tiene ' + fmt(apF)); return; }
-  if (['salida', 'traspaso'].includes(tipo) && cent(monto) > cent(saldo)) { showToast('saldo insuficiente en ' + CUENTAS[cuenta]); return; }
-  if (['apartar', 'rendimiento'].includes(tipo) && cent(ap + monto) > cent(saldo)) { showToast('en ' + CUENTAS[cuenta] + ' solo hay ' + fmt(Math.max(0, saldo - ap)) + ' sin apartar'); return; }
+  if (['salida', 'traspaso', 'liberar'].includes(tipo) && cent(monto) > cent(apF)) { showToast('en ' + nomCtaFondo(cuenta) + ' este fondo solo tiene ' + fmt(apF)); return; }
+  if (['salida', 'traspaso'].includes(tipo) && cent(monto) > cent(saldo)) { showToast('saldo insuficiente en ' + nomCtaFondo(cuenta)); return; }
+  if (['apartar', 'rendimiento'].includes(tipo) && cent(ap + monto) > cent(saldo)) { showToast('en ' + nomCtaFondo(cuenta) + ' solo hay ' + fmt(Math.max(0, saldo - ap)) + ' sin apartar'); return; }
   if (dineroOcupado) { showToast('espera, hay otra operación en curso'); return; }
   const fecha = fechaMovOpcional('fondo-fecha'); if (fecha === null) return;
   const m = c2(monto), ahora = new Date().toISOString();
   const mov = {id: nuevoId(), tipo, cuenta, monto: m, nota, fecha, creado: ahora, ...(fondoActual !== FONDO_U ? {fondo: fondoActual} : {})};
   const plan = {fondo: {mov, delta: {}}};
-  if (tipo === 'entrada') { plan.deltas = {[cuenta]: m}; plan.fondo.delta[cuenta] = m; }
-  else if (tipo === 'salida') { plan.deltas = {[cuenta]: -m}; plan.fondo.delta[cuenta] = -m; }
-  else if (tipo === 'traspaso') { mov.destino = destino; plan.deltas = {[cuenta]: -m, [destino]: m}; plan.fondo.delta = {[cuenta]: -m, [destino]: m}; }
+  // (30-nov-2026) el saldo de una cuenta agregada va por plan.fx con su id x_ (en cartera/fondo se guarda como 'cx'); el de una fija, por plan.deltas
+  const mueve = (k, v) => { if (esFkX(k)) { plan.fx = plan.fx || {deltas: {}}; plan.fx.deltas[xDeFk(k)] = v; } else { plan.deltas = plan.deltas || {}; plan.deltas[k] = v; } };
+  if (tipo === 'entrada') { mueve(cuenta, m); plan.fondo.delta[cuenta] = m; }
+  else if (tipo === 'salida') { mueve(cuenta, -m); plan.fondo.delta[cuenta] = -m; }
+  else if (tipo === 'traspaso') { mov.destino = destino; mueve(cuenta, -m); mueve(destino, m); plan.fondo.delta = {[cuenta]: -m, [destino]: m}; }
   else if (tipo === 'liberar') plan.fondo.delta[cuenta] = -m;
   else plan.fondo.delta[cuenta] = m;   // apartar / rendimiento: no mueve el saldo fisico
   const btn = document.getElementById('fondo-btn');
@@ -18258,6 +18428,50 @@ window.registrarFondo = async function() {
   ['fondo-monto', 'fondo-nota', 'fondo-fecha', 'fondo-cuenta', 'fondo-destino'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; }); fondoTipoCambio();
   refrescar(render, renderFondo);
   showToast((FONDO_TIPOS_TXT[tipo] || tipo) + ': ' + fmt(m));
+};
+// (1-dic-2026, Beto: "la regué y no hay manera de revertir lo que hice") deshacer un movimiento del fondo: regresa lo apartado y,
+// si movió el saldo (entrada, salida, traspaso), también el saldo. txDinero lo revalida contra el servidor.
+window.deshacerMovFondo = async function(id) {
+  if (dineroOcupado) { showToast('espera, hay otra operación en curso'); return; }
+  const busca = () => ((state.fondo && state.fondo.movs) || []).find(x => x && x.id === id);
+  const mv = busca();
+  if (!mv) { showToast('ese movimiento ya no está — recarga la app'); return; }
+  const m = c2(nFin(mv.monto)), c = mv.cuenta, d = mv.destino, nc = nomCtaFondo(c), t = mv.tipo;
+  const texto = {
+    entrada: 'Se quitan ' + fmt(m) + ' de lo apartado y del saldo de ' + nc + '.',
+    apartar: 'Se quitan ' + fmt(m) + ' de lo apartado en ' + nc + '; el saldo no cambia.',
+    rendimiento: 'Se quitan ' + fmt(m) + ' de lo apartado en ' + nc + '; el saldo no cambia.',
+    liberar: fmt(m) + ' vuelven a quedar apartados en ' + nc + '; el saldo no cambia.',
+    salida: fmt(m) + ' regresan al saldo de ' + nc + ' y a lo apartado.',
+    traspaso: fmt(m) + ' regresan de ' + nomCtaFondo(d) + ' a ' + nc + ', con lo apartado.'
+  }[t];
+  if (!texto) return;
+  const ok = await confirmarDeslizando({titulo: '¿Deshacer este movimiento del fondo?', texto: texto + (CON_CAMBIOS ? ' Queda anotado en Movimientos.' : ''), verbo: 'deshacer'});
+  if (!ok) return;
+  if (dineroOcupado) { showToast('espera, hay otra operación en curso'); return; }
+  if (!busca()) { showToast('ese movimiento ya no está — recarga la app'); return; }
+  const plan = {fondo: {delId: id, esperado: {tipo: t, cuenta: c, destino: d || '', monto: m, fondo: fondoDeMov(mv)}, delta: {}}};
+  const mueve = (k, v) => { if (esFkX(k)) { plan.fx = plan.fx || {deltas: {}}; plan.fx.deltas[xDeFk(k)] = v; } else { plan.deltas = plan.deltas || {}; plan.deltas[k] = v; } };
+  if (t === 'entrada') { mueve(c, -m); plan.fondo.delta[c] = -m; }
+  else if (t === 'salida') { mueve(c, m); plan.fondo.delta[c] = m; }
+  else if (t === 'traspaso') { mueve(c, m); mueve(d, -m); plan.fondo.delta = {[c]: m, [d]: -m}; }
+  else if (t === 'liberar') plan.fondo.delta[c] = m;
+  else plan.fondo.delta[c] = -m;   // apartar / rendimiento
+  let res = null, err = null;
+  dineroOcupado = true;
+  try { res = await txDinero(plan); } catch (e) { err = e; }
+  finally { liberarDinero(); }
+  if (err) { console.error('deshacerMovFondo', err); showToast(msgFalloDinero()); return; }
+  if (res.error && res.codigo === 'ya-existe') {
+    try { await window.reintentarSync(); } catch (e) {}
+    refrescar(render, renderFondo, renderMovimientos);
+    showToast('ese movimiento ya estaba deshecho');   // despues del sync: si no, 'datos actualizados' lo tapa (qa-tester)
+    return;
+  }
+  if (res.error) { showToast(res.error); return; }
+  aplicarRes(res);
+  refrescar(render, renderFondo, renderMovimientos);
+  showToast('movimiento del fondo deshecho: ' + (FONDO_TIPOS_TXT[t] || t) + ' ' + fmt(m));
 };
 window.cambiarFoto = () => { const i=document.getElementById('perfil-foto-input'); if(i){ i.value=''; i.click(); } };
 // comprime a 300x300 recortando al centro; baja calidad hasta caber en el doc de Firestore
@@ -18372,7 +18586,8 @@ window.exportarMisDatosExcel = async function() {
     // (tarjetas, deposito de la TDC y bolsa no son saldos de cuenta: van en la app y en la copia JSON)
     hoja('Cuentas', [['banco', 'banco', 14], ['cuenta', 'cuenta', 24], ['saldo hoy', 'saldo', 16, 'mon'], ['del fondo', 'fondo', 16, 'mon'], ['tuyo', 'tuyo', 16, 'mon'], ['moneda', 'moneda', 10]],
       REG_CUENTAS.filter(c => !c.legada && c.grupo).map(c => ({banco: c.banco || '', cuenta: c.nombre, saldo: c2(getSaldoCuenta(c.id)), fondo: c2(fondoEnCuenta(c.id)), tuyo: c2(saldoTuyo(c.id)), moneda: 'MXN'}))
-        .concat(Object.values(state.cuentasX || {}).map(x => ({banco: x.nombre.replace(/ cajita$/i, ''), cuenta: x.nombre + ' (' + (TIPOS_CX[x.tipo] || x.tipo) + ')', saldo: c2(saldoX(x)), fondo: 0, tuyo: c2(saldoX(x)), moneda: x.moneda}))),
+        .concat(Object.entries(state.cuentasX || {}).map(([id, x]) => { const mx = x.moneda === 'MXN';   // (30-nov) en pesos, lo del fondo y lo tuyo
+          return {banco: x.nombre.replace(/ cajita$/i, ''), cuenta: x.nombre + ' (' + (TIPOS_CX[x.tipo] || x.tipo) + ')', saldo: c2(saldoX(x)), fondo: mx ? c2(fondoEnCuenta(fkDeX(id))) : 0, tuyo: mx ? c2(saldoTuyoX(id)) : c2(saldoX(x)), moneda: x.moneda}; })),
       {desc: 'el saldo de hoy de cada cuenta, lo del fondo y lo tuyo', color: VERDE});
     // (2-nov-2026) en Fundview un movimiento en otra moneda guarda el monto YA en pesos; el original, la moneda y el tipo de cambio
     // van en columnas aparte al final. Las hojas de la familia no cambian
@@ -18560,7 +18775,7 @@ const xFalta = c => esIdX(c) && !(state.cuentasX && state.cuentasX[c]);
 const nombreMeta = c => METAS_CUENTAS[c] || (esIdX(c) ? (xFalta(c) ? 'Cuenta pendiente' : (nombreCuenta(c) || c)) : c);
 function xSinTc(c) { const x = (state.cuentasX || {})[c]; return !!x && !tcDe(x.moneda) && cent(saldoX(x)) !== 0; }
 function valorMeta(cuenta, ctx) {
-  if(esIdX(cuenta)){ const x=(state.cuentasX||{})[cuenta], tc=x&&tcDe(x.moneda); return (x&&tc)?c2(saldoX(x)*tc):0; }
+  if(esIdX(cuenta)){ const x=(state.cuentasX||{})[cuenta], tc=x&&tcDe(x.moneda); return (x&&tc)?c2(saldoTuyoX(cuenta)*tc):0; }
   if(cuenta==='stocks') return ctx.stocks;
   if(cuenta==='patrimonio') return ctx.patrimonio;
   return saldoTuyo(cuenta); // lo apartado del fondo (y lo que genero) no cuenta para tus metas
@@ -19617,7 +19832,7 @@ function textoBajoFondo(k, que, dato){
   if(!(cent(s)<cent(F))) return '';
   const nom=listaFondos(true).filter(f=>apartadoFondo(f.id,k)>0.005).map(f=>'«'+f.nombre+'»');
   const fondos=nom.length>1?'tus fondos '+nom.slice(0,-1).join(', ')+' y '+nom[nom.length-1]:nom.length?'tu fondo '+nom[0]:'tu fondo';
-  return (que==='gasto'?'con este gasto, ':'con este movimiento, ')+(CUENTAS[k]||k)+' quedó abajo de lo que apartaste para '+fondos+' ('
+  return (que==='gasto'?'con este gasto, ':'con este movimiento, ')+nomCtaFondo(k)+' quedó abajo de lo que apartaste para '+fondos+' ('
     +fmt(F)+(P>0.005?' entre lo apartado y su interés estimado':' apartado')+', '+fmt(s)+' en la cuenta)';
 }
 function avisarBajoFondo(antes, que, bajo){
@@ -20701,7 +20916,7 @@ function calcScore(m) {
   if(gastoRef>0){
     // (20-oct-2026) + las cuentas en otra moneda (en pesos); una en rojo no resta
     const liquido=[...ctasGrupo('disponible'),...ctasGrupo('ahorro')].reduce((s,c)=>s+Math.max(0,saldoTuyo(c)),0)
-      +Object.values(state.cuentasX||{}).reduce((s,x)=>{ const tc=tcDe(x.moneda); return s+(tc?Math.max(0,saldoX(x)*tc):0); },0);
+      +Object.entries(state.cuentasX||{}).reduce((s,[id,x])=>{ const tc=tcDe(x.moneda); return s+(tc?Math.max(0,(x.moneda==='MXN'?saldoTuyoX(id):saldoX(x))*tc):0); },0);   // (30-nov) en pesos, sin lo de su fondo
     const meses=liquido/gastoRef;
     comps.push({nombre:'colchón de emergencia',max:10,puntos:Math.round(10*Math.min(1,meses/est.emergenciaMeses)),
       detalle:'tu efectivo, tus cuentas y tus cajitas cubren '+meses.toFixed(1)+(meses.toFixed(1)==='1.0'?' mes':' meses')+' de gasto · la referencia para ti es '+est.emergenciaMeses});   // (24-nov-2026, Marcela) no se llama "disponible": en Inicio, Disponible es sin las cajitas
@@ -21062,7 +21277,10 @@ function pagosDeudaMes(start,end) {
 // Cuenta personas, prestamos y creditos y compras a meses por cargar. tdc = lo que hay en tarjetas, solo para decirlo
 function debesContraTienes() {
   const T=totalesInicio||{}, d=datosDebes(), tdc=Math.max(0,d.tdc), debes=Math.max(0,c2(d.total-tdc)), comp=!!T.listo&&!T.bolsaPend;
-  return {d, debes, tdc, pct:comp&&(T.tuyo||0)>0.005?debes/T.tuyo*100:null, mas:comp&&debes>0.005&&(T.tuyo||0)<=0.005, seguro:d.seguro, bolsaPend:!!T.bolsaPend};
+  // (30-nov-2026, Marcela: "121% arriba y 115% abajo") pctTodo = lo mismo CON tarjetas: la cifra del panel "lo que debes", para nombrar las dos
+  const todo=Math.max(0,c2(d.total));
+  return {d, debes, tdc, pct:comp&&(T.tuyo||0)>0.005?debes/T.tuyo*100:null, pctTodo:comp&&(T.tuyo||0)>0.005?todo/T.tuyo*100:null,
+    mas:comp&&debes>0.005&&(T.tuyo||0)<=0.005, seguro:d.seguro, bolsaPend:!!T.bolsaPend};
 }
 function datosSalud() {
   const hoy=hoyLocal(), p=state.perfil||{}, est=estandarDe(p);
@@ -21083,12 +21301,12 @@ function datosSalud() {
   const aPct=cierre&&!cierre.vacio&&cierre.gPct!==null?Math.max(0,cierre.aPct):null;
   const gastoRef=promedioGastoMensual(true);   // (22-nov-2026) el colchon, contra todo lo que sale al mes
   const liquido=[...ctasGrupo('disponible'),...ctasGrupo('ahorro')].reduce((s,c)=>s+Math.max(0,saldoTuyo(c)),0)
-    +Object.values(state.cuentasX||{}).reduce((s,x)=>{ const tc=tcDe(x.moneda); return s+(tc?Math.max(0,saldoX(x)*tc):0); },0);
+    +Object.entries(state.cuentasX||{}).reduce((s,[id,x])=>{ const tc=tcDe(x.moneda); return s+(tc?Math.max(0,(x.moneda==='MXN'?saldoTuyoX(id):saldoX(x))*tc):0); },0);   // (30-nov) en pesos, sin lo de su fondo
   const colchon=gastoRef>0?liquido/gastoRef:null;
-  const dct=debesContraTienes(), debes=dct.debes, debesPct=dct.pct, debesMas=dct.mas;
+  const dct=debesContraTienes(), debes=dct.debes, debesPct=dct.pct, debesMas=dct.mas, debesPctTodo=dct.pctTodo, debesTdc=dct.tdc;
   // (22-nov-2026, Marcela) primer mes: todo lo anotado es de este mes, asi que no hay mes completo que medir
   const primerMes=!movs.length||movs[0]>=hoy.slice(0,7)+'-01';
-  return {pagoTdcMes, dAl, dMov, alDia:p.alDia||'', ultMov, confianza, mes:MESES[pi.getMonth()], mesActual:MESES[now.getMonth()], primerMes, deudaPct, aPct, est, colchon, debesPct, debesMas, debes};
+  return {pagoTdcMes, dAl, dMov, alDia:p.alDia||'', ultMov, confianza, mes:MESES[pi.getMonth()], mesActual:MESES[now.getMonth()], primerMes, deudaPct, aPct, est, colchon, debesPct, debesMas, debes, debesPctTodo, debesTdc};
 }
 function renderSalud() {
   const el=document.getElementById('res-salud'); if(!el) return;
@@ -21104,15 +21322,18 @@ function renderSalud() {
     +(s.confianza==='al dia'?'':'. Lo de abajo sale de lo que anotaste: si tu banco dice otra cosa, vale lo del banco')+'</div></div>';
   if(s.primerMes) h+=fila('pagos a deudas, colchón y ahorro','se miden con un mes completo de lo que anotas: '+(s.dMov===null?'empiezan cuando anotes tus gastos e ingresos':'se llenan al cerrar '+s.mesActual),'','');
   else h+=s.deudaPct===null?fila('pagos a deudas','sin ingresos anotados en '+s.mes+': no se puede comparar','—','')
-    :fila('pagos a deudas','en '+s.mes+' pagaste a préstamos y créditos el '+pc(s.deudaPct)+' de lo que entró · la referencia de la CONDUSEF es hasta '+DEUDA_PCT_IDEAL+'%'+(s.pagoTdcMes?' · pagar tu tarjeta no cuenta aquí: lo que compraste con ella ya contó como gasto':''),pc(s.deudaPct),s.deudaPct>DEUDA_PCT_IDEAL?'alto':'');
+    :fila('pagos a deudas','en '+s.mes+' pagaste a préstamos y créditos el '+pc(s.deudaPct)+' de lo que entró · la referencia de la CONDUSEF es hasta '+DEUDA_PCT_IDEAL+'%'+(s.pagoTdcMes?' · pagar tu tarjeta no cuenta aquí: aquí solo van tus préstamos y créditos':''),pc(s.deudaPct),s.deudaPct>DEUDA_PCT_IDEAL?'alto':'');
   if(!s.primerMes){
   h+=s.colchon===null?fila('colchón','aún no hay meses completos de gasto para medirlo','—','')
     :fila('colchón','tu efectivo, tus cuentas y tus cajitas cubren '+s.colchon.toFixed(1)+(s.colchon.toFixed(1)==='1.0'?' mes':' meses')+' de tu gasto de siempre · tu referencia es '+s.est.emergenciaMeses,s.colchon.toFixed(1)+' meses','');
   h+=s.aPct===null?fila('ahorro','sin ingresos anotados en '+s.mes+': no se puede medir','—','')
     :fila('ahorro','en '+s.mes+' apartaste el '+pc(s.aPct)+' de lo que entró · tu referencia es '+s.est.ahorroObj+'%',pc(s.aPct),'');
   }
-  if(s.debesMas) h+=fila('lo que debes contra lo que tienes','debes más de lo que tienes, sin contar el saldo de tus tarjetas','más','alto');
-  if(s.debesPct!==null&&s.debes>0.005) h+=fila('lo que debes contra lo que tienes','debes el equivalente al '+pc(s.debesPct)+' de tu dinero, sin contar el saldo de tus tarjetas: lo que compraste con ellas ya contó como gasto',pc(s.debesPct),s.debesPct>100?'alto':'');
+  // (30-nov-2026, Marcela) dos cifras con su nombre: sin tarjetas (la que usa tu manejo del dinero) y con tarjetas (la del panel de arriba)
+  const conTdc=s.debesTdc>0.005&&s.debesPctTodo!==null?' · con tus tarjetas es el '+pc(s.debesPctTodo)+', la cifra de "lo que debes", arriba':'';
+  const porQue=s.debesTdc>0.005?'. Aquí no entra el saldo de tus tarjetas: la tarjeta se usa y se paga cada mes; tus préstamos, compras a meses y personas sí':'';
+  if(s.debesMas) h+=fila('lo que debes sin tus tarjetas','debes más de lo que tienes, sin contar el saldo de tus tarjetas'+porQue,'más','alto');
+  if(s.debesPct!==null&&s.debes>0.005) h+=fila('lo que debes sin tus tarjetas','sin contar el saldo de tus tarjetas, debes el equivalente al '+pc(s.debesPct)+' de tu dinero'+conTdc+porQue,pc(s.debesPct),s.debesPct>100?'alto':'');
   el.innerHTML=h+'<div class="item-meta salud-nota">son hechos con lo que anotaste, cada uno contra una referencia; no es una calificación ni un consejo</div>';
 }
 function renderDebes() {
