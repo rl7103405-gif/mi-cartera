@@ -1389,6 +1389,56 @@ html[data-tema='grafito'] #cal-filtro .type-opt.active>span{color:#14171a}
   .cal-kpi-v{font-size:16px}
 }
 @media(prefers-reduced-motion:no-preference){.cal-d{transition:background .15s ease-out}}
+/* <casa> */
+/* (5-dic-2026) LA CASA: solo se ven con CFG.casa (las piezas se montan desde sus plantillas) */
+/* QUIEN REGISTRA (cartera compartida: 3 personas en el mismo fondo) */
+/* barra propia bajo el nav: meter el chip dentro de .nav-right satura el header en movil.
+   No es sticky, asi que al hacer scroll desaparece y .tabs se pega bajo el nav igual que siempre. */
+.quien-bar{display:flex;justify-content:flex-end;padding:6px 20px;background:var(--bg3);border-bottom:0.5px solid var(--border)}
+.quien-chip{display:inline-flex;align-items:center;gap:5px;background:var(--chip-r);border:0.5px solid var(--border2);border-radius:20px;padding:5px 12px;color:var(--muted);font-size:12px;cursor:pointer;line-height:1.2}
+.quien-chip b{color:var(--accent-dark);font-weight:600}
+.quien-chip:active{transform:scale(0.97)}
+/* z-index 997: por debajo del loading (998) y del login (999) para que esas pantallas
+   siempre ganen, y por debajo del toast (999) para que los avisos se sigan leyendo */
+.quien-overlay{position:fixed;inset:0;background:rgba(20,32,26,0.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:997;padding:20px}
+.quien-overlay.hidden{display:none}
+.quien-box{width:100%;max-width:320px;background:var(--bg2s);border:1px solid var(--sup-borde);border-radius:var(--r);padding:20px;box-shadow:var(--sombra)}
+.quien-title{font-size:17px;font-weight:700;letter-spacing:-0.3px;margin-bottom:4px}
+.quien-sub{font-size:12px;color:var(--muted);margin-bottom:16px;line-height:1.4}
+.quien-opts{display:flex;flex-direction:column;gap:8px}
+.quien-opt{width:100%;padding:13px;background:var(--bg3);border:0.5px solid var(--border2);border-radius:var(--rs);color:var(--text);font-size:15px;font-weight:600;cursor:pointer}
+.quien-opt:active{transform:scale(0.99)}
+.quien-opt[aria-pressed='true']{background:var(--accent);border-color:var(--accent);color:#fff}
+.quien-cancel{width:100%;margin-top:12px;background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;padding:6px}
+.quien-cancel[hidden]{display:none}
+
+/* pestaña papá (solo lectura): la cifra de lo que debe no lleva el verde de los saldos, porque no es dinero que ya se tiene */
+.papa-barra{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.papa-act{background:var(--bg3);border:0.5px solid var(--border2);border-radius:20px;min-height:36px;padding:6px 14px;color:var(--muted);font-size:13px;cursor:pointer;font-family:inherit;flex-shrink:0}
+.papa-act[disabled]{opacity:.55;cursor:default}
+.papa-hero .amount{color:var(--text);font-variant-numeric:tabular-nums}
+.papa-hero .sub{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5}
+.papa-hero .sus-est{margin:0 0 0 4px;text-transform:none;letter-spacing:0}
+.papa-mes{padding:12px 0;border-bottom:0.5px solid var(--border)}
+.papa-mes:first-child{padding-top:0}
+.papa-mes:last-child{border-bottom:none;padding-bottom:0}
+.papa-mes-cab{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.papa-mes-cab>div:first-child{min-width:0}
+.papa-est{font-size:13px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.papa-est.tenue{font-weight:500;color:var(--muted)}
+.papa-dep{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12px;color:var(--muted);margin-top:6px;padding-left:10px;border-left:2px solid var(--border)}
+.papa-dep>div:first-child{min-width:0;overflow-wrap:anywhere}
+.papa-dep-m{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--text)}
+.papa-liga{background:none;border:none;font:inherit;font-size:12px;color:var(--accent);cursor:pointer;padding:0;display:inline-flex;align-items:center;min-height:44px;margin:-8px 0}
+.papa-chica{font-size:12px;color:var(--muted);line-height:1.5;margin-top:10px}
+.papa-grid>.sec+.sec{margin-top:22px}
+@media(min-width:900px){
+  .papa-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;align-items:start}
+  .papa-grid>.sec{min-width:0}
+  .papa-grid>.sec+.sec{margin-top:0}
+}
+#metas-subtabs[hidden],#meta-invita-retiro[hidden]{display:none}
+/* </casa> */
 </style>
 </head>
 <body>
@@ -1798,6 +1848,36 @@ html[data-tema='grafito'] #cal-filtro .type-opt.active>span{color:#14171a}
   <button type="button" id="reintentar-login" class="btn" style="display:none;margin-top:14px;max-width:240px" onclick="reintentarLogin()">volver a iniciar sesión</button>
 </div>
 
+<!-- (5-dic-2026) LA CASA (Fundview Casa corre esta misma base con CFG.casa): quien captura y la cuenta de papa. Solo se montan
+     con CFG.casa (montarCasa); en la familia y en Fundview se quedan como plantillas inertes, sin un nodo en la pagina -->
+<!-- <casa> -->
+<template id="casa-quien-tpl">
+<div class="quien-overlay hidden" id="quien-overlay">
+  <div class="quien-box" role="dialog" aria-modal="true" aria-labelledby="quien-title">
+    <div class="quien-title" id="quien-title">&#191;quién está registrando?</div>
+    <div class="quien-sub">se guarda en este dispositivo y cada movimiento queda con tu nombre</div>
+    <div class="quien-opts" id="quien-opts"></div>
+    <button type="button" class="quien-cancel" id="quien-cancel" onclick="cerrarQuien()" hidden>cancelar</button>
+  </div>
+</div>
+</template>
+<template id="casa-quienbar-tpl"><div class="quien-bar"><button type="button" class="quien-chip" id="quien-chip" onclick="abrirQuien()">registrando como <b id="quien-nombre">—</b> · cambiar</button></div></template>
+<template id="casa-tab-tpl"><button type="button" class="tab" data-page="papa" onclick="showPage('papa')">papá</button></template>
+<template id="casa-page-tpl"><div class="page" id="page-papa"><div id="papa-libro"><div class="empty-state">calculando...</div></div></div></template>
+<template id="casa-inicio-tpl"><div class="sec" id="papa-sec"><div class="section-title">lo que aporta papá este mes</div><div class="panel" id="papa-panel"><div class="empty-state">calculando...</div></div></div></template>
+<template id="casa-deuda-tpl"><div id="papa-deuda"></div></template>
+<template id="casa-filtro-tpl"><div class="field"><label for="mov-f-quien">quién lo registró</label><select id="mov-f-quien" onchange="setMovFiltroCampo('quien',this.value)"></select></div></template>
+<template id="casa-aporte-tpl"><div class="sec" id="aporte-sec">
+    <div class="section-title" id="aporte-titulo">aportación de papá</div>
+    <div class="panel">
+      <div class="field"><label>cuánto le toca al mes</label><input type="number" id="aporte-monto" placeholder="ej. 10000" step="0.01" inputmode="decimal"></div>
+      <div class="field"><label>desde qué mes (AAAA-MM)</label><input type="text" id="aporte-desde" placeholder="ej. 2026-09" inputmode="numeric" maxlength="7" autocomplete="off"></div>
+      <div class="item-meta" style="line-height:1.5">El monto aplica al mes completo. Si el número estaba mal, guárdenlo con el mes desde el que estaba mal y todo se recalcula. Lo que papá dé de más o de menos en un mes se descuenta o se suma al siguiente; lo ven en la pestaña papá. Solo cuentan los ingresos con categoría «Mes papá».</div>
+      <button type="button" class="btn" id="aporte-btn" onclick="guardarAporte()">guardar</button>
+      <div id="aporte-historial"></div>
+    </div>
+</div></template>
+<!-- </casa> -->
 <div class="safe-top"></div>
 <nav>
   <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" class="fv-logo fv-logo-nav" role="img" aria-label="Fundview" viewBox="0 0 879.8 256.0"><g><path class="fv-anillo" fill-rule="evenodd" d="M219.994,123.978A92,92 0 0 1 165.952,208.807L153.581,174.816A56,56 0 0 0 183.959,127.131Z M152.797,213.595A92,92 0 1 1 167.804,42.057L149.718,73.383A56,56 0 1 0 140.425,179.604Z"/><path class="fv-noche" d="M179.929,49.057A92,92 0 0 1 218.774,110.032L182.739,113.184A56,56 0 0 0 161.843,80.383Z"/></g><path class="fv-noche" d="M306.6997680365297 164.82801611328125V91.62646177538171Q306.6997680365297 82.0608015014091 311.9778392694064 76.58440880734517Q317.2559105022831 71.10801611328125 328.4058922374429 71.10801611328125H342.193302283105V84.23381885300728H331.56810593607304Q327.47610593607305 84.23381885300728 325.5617844748858 86.34614031419449Q323.64746301369865 88.4584617753817 323.64746301369865 92.4843010447881V164.82801611328125ZM296.66905388127856 107.46710469775613V94.3413019580301H341.20346301369864V107.46710469775613Z M376.195935546875 166.41201611328125Q365.45111621093747 166.41201611328125 359.23391943359377 159.35001611328124Q353.01672265625 152.28801611328126 353.01672265625 139.7216064453125V94.33998388671874H369.9130771484375V135.57673876953126Q369.9130771484375 144.42065820312502 372.83023364257815 148.55221630859376Q375.74739013671876 152.6837744140625 381.845703125 152.6837744140625Q388.683212890625 152.6837744140625 392.48475488281247 148.12982275390624Q396.286296875 143.57587109375 396.286296875 134.89031298828124V94.33998388671874H413.1826513671875V164.82801611328125H397.6591484375L397.28952587890626 145.4766904296875L399.4807548828125 146.13667431640624Q397.7911806640625 156.08955810546874 391.8511806640625 161.25078710937498Q385.9111806640625 166.41201611328125 376.195935546875 166.41201611328125Z M428.91672265625004 164.82801611328125V94.33998388671874H444.2026352539063L444.86265136718754 114.113703125L442.80340625 113.29532568359375Q443.912193359375 105.92965478515625 447.1857917480469 101.42842578125Q450.45939013671875 96.92719677734375 455.25099658203123 94.84159033203125Q460.0426030273438 92.75598388671875 465.71861914062504 92.75598388671875Q473.5066030273438 92.75598388671875 478.8262094726563 96.16157421874999Q484.1458159179688 99.56716455078124 486.90462719726565 105.57316455078126Q489.66343847656253 111.57916455078126 489.66343847656253 119.49919677734374V164.82801611328125H472.767083984375V124.93773535156251Q472.767083984375 118.997767578125 471.61870654296877 114.8925869140625Q470.4703291015625 110.78740625 467.7775661621094 108.63581591796876Q465.08480322265626 106.48422558593751 460.54404833984376 106.48422558593751Q453.7593256835938 106.48422558593751 449.7862014160156 111.22300463867188Q445.8130771484375 115.96178369140625 445.8130771484375 124.93773535156251V164.82801611328125Z M530.4247387695312 166.41201611328125Q521.4223452148437 166.41201611328125 514.8619516601563 161.89761450195311Q508.30155810546876 157.383212890625 504.7639597167969 149.12000805664064Q501.226361328125 140.85680322265625 501.226361328125 129.584Q501.226361328125 118.31119677734375 504.790361328125 110.04799194335938Q508.35436132812504 101.784787109375 514.9411564941406 97.27038549804688Q521.5279516601563 92.75598388671875 530.4247387695312 92.75598388671875Q537.7903613281251 92.75598388671875 543.3871484375001 95.80518872070313Q548.983935546875 98.8543935546875 551.8351323242188 104.31919677734375V71.10801611328125H568.7314868164062V164.82801611328125H552.7327226562501L552.33672265625 154.37362255859375Q549.43272265625 160.04962255859374 543.6247307128906 163.2308193359375Q537.8167387695313 166.41201611328125 530.4247387695312 166.41201611328125ZM535.5201127929688 152.7366259765625Q540.7736547851563 152.7366259765625 544.4036145019531 150.04385498046875Q548.03357421875 147.351083984375 549.9343532714844 142.16352587890626Q551.8351323242188 136.9759677734375 551.8351323242188 129.584Q551.8351323242188 122.033638671875 549.9343532714844 116.88567895507812Q548.03357421875 111.73771923828124 544.4036145019531 109.08454663085936Q540.7736547851563 106.4313740234375 535.5201127929688 106.4313740234375Q527.81140625 106.4313740234375 523.2574626464843 112.62212890625Q518.7035190429688 118.8128837890625 518.7035190429688 129.584Q518.7035190429688 140.17031298828124 523.2838642578125 146.45346948242187Q527.8642094726563 152.7366259765625 535.5201127929688 152.7366259765625Z M603.6584096679687 164.82801611328125 577.9183935546876 94.33998388671874H595.7651416015625L613.7169965820312 147.77326806640625L631.6160483398437 94.33998388671874H649.4627963867188L623.6699770507812 164.82801611328125Z M658.59672265625 164.82801611328125V94.33998388671874H675.4930771484375V164.82801611328125ZM658.2799194335937 84.91527734374999V69.9727548828125H675.8098803710938V84.91527734374999Z M721.5873095703125 166.41201611328125Q711.0536708984375 166.41201611328125 703.3052370605469 161.871212890625Q695.5568032226563 157.33040966796875 691.3195822753906 149.0276064453125Q687.082361328125 140.72480322265625 687.082361328125 129.584Q687.082361328125 118.44319677734376 691.3195822753906 110.20639355468751Q695.5568032226563 101.96959033203125 703.2260402832031 97.362787109375Q710.89527734375 92.75598388671875 721.2705224609375 92.75598388671875Q731.32898046875 92.75598388671875 738.8794143066407 97.25719677734375Q746.4298481445312 101.75840966796875 750.5614626464844 110.20642578125Q754.6930771484375 118.65444189453125 754.6930771484375 130.50804833984375V134.28327734375H704.612322265625Q705.1139125976563 143.602361328125 709.6678642578125 148.24869848632812Q714.2218159179688 152.89503564453125 721.7985224609375 152.89503564453125Q727.4480483398438 152.89503564453125 731.1836064453125 150.37387915039062Q734.9191645507813 147.85272265625 736.4239516601563 143.206361328125L753.6898803710938 144.28877099609375Q750.8650771484375 154.50562255859376 742.3246271972657 160.4588193359375Q733.7841772460938 166.41201611328125 721.5873095703125 166.41201611328125ZM704.612322265625 122.93118066406251H737.1631484375Q736.6351645507813 114.35127734375 732.3188112792968 110.20651440429688Q728.0024580078125 106.06175146484375 721.2705224609375 106.06175146484375Q714.4857998046875 106.06175146484375 710.0638481445312 110.40451440429688Q705.641896484375 114.74727734375 704.612322265625 122.93118066406251Z M781.0399677734375 164.82801611328125 759.8143935546876 94.33998388671874H777.1331093750001L790.7553417968751 145.71395849609374L804.9583935546876 94.33998388671874H819.689767578125L833.9456225585939 145.71395849609374L847.6470517578126 94.33998388671874H864.9657675781251L843.7401933593751 164.82801611328125H826.2631806640626L812.3240805664063 117.5987802734375L798.4377836914064 164.82801611328125Z"/></svg></div>
@@ -3007,6 +3087,132 @@ const fvGlobal = CFG.multi ? window : {};
 const C_GASTOS=PFX+'gastos', C_INGRESOS=PFX+'ingresos', C_TRANSF=PFX+'transferencias', C_OPS=PFX+'stocksOps';
 // localStorage es del dominio y las copias viven todas en github.io: sus claves llevan el espacio
 const lsKey = k => NS === 'cartera' ? k : NS + ':' + k;
+
+// ── LA CASA (5-dic-2026) ───────────────────────────────────────────────────────────────────────────
+// Fundview Casa corre ESTA base con CFG.casa (copias\armar.mjs casa). Lo unico suyo: (1) la cuenta es una y la
+// usan varias personas, asi que cada movimiento guarda QUIEN lo capturo (registradoPor) y el registro de cambios
+// dice quien hizo cada cosa; (2) la cuenta de papa (pestaña papa, Inicio, Deudas y la aportacion en perfil), que
+// sale de los ingresos «Mes papá» y de <NS>/metas.aportes. Sin CFG.casa nada de esto existe: ni funciones globales,
+// ni nodos en la pagina, ni campos nuevos en lo que se escribe.
+const CASA = CFG.casa === true;
+// lista blanca: lo que venga de localStorage o de Firestore solo vale si esta aqui (nunca llega al DOM ni a la base otra cosa)
+const QUIENES = CASA && Array.isArray(CFG.quienes) ? CFG.quienes.filter(q => typeof q === 'string' && q && q.length <= 30) : [];
+let quienCasa = '';
+if (CASA) { try { const q = localStorage.getItem(lsKey('quien')); if (QUIENES.includes(q)) quienCasa = q; } catch(e) {} }
+function quienSoy() { return QUIENES.includes(quienCasa) ? quienCasa : ''; }
+// ' · lo registró X' (ya escapado) para pegar a un texto; quienEtq sin el separador, para listas que se unen con ' · '
+function quienTxt(v) { return CASA && QUIENES.includes(v) ? (' · lo registró ' + escapeHtml(v)) : ''; }
+function quienEtq(v) { return CASA && QUIENES.includes(v) ? ('lo registró ' + escapeHtml(v)) : ''; }
+// pone quien captura en un documento nuevo, si no lo trae ya (un comando de la bandeja trae al que lo capturo)
+function sellarQuien(d) { if (CASA && d && typeof d === 'object' && !QUIENES.includes(d.registradoPor)) { const q = quienSoy(); if (q) d.registradoPor = q; } return d; }
+// en la familia y Fundview siempre deja pasar
+function requiereQuien() {
+  if (!CASA || quienSoy()) return true;
+  window.abrirQuien();
+  showToast('elige quién está registrando');
+  return false;
+}
+// la categoria de papa: la unica que cuenta en su cuenta (ver esDePapa)
+const CAT_PAPA = 'Mes papá';
+const normCatTxt = x => String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const catPapa = c => normCatTxt(c)===normCatTxt(CAT_PAPA);
+// Ingresos que ESTA sesion confirmo en el servidor (id -> hora). Una lectura lanzada justo despues de soltar el candado
+// puede volver sin el deposito recien confirmado y pisaria la lista donde ya estaba: mientras el id sea reciente, la
+// lectura lo conserva (lo toma de la lista en memoria) y no cuenta como lectura buena. Pasada la ventana manda el servidor.
+let ingresosLeidosEn = 0;
+let VENTANA_INGRESO_RECIENTE = 120000;
+const ingresosRecientes = new Map();   // id -> {t}
+let ingresosPorRelear = false;
+function recordarIngresoConfirmado(id) { if (CASA && id) ingresosRecientes.set(id, {t:Date.now()}); }
+function olvidarIngresoConfirmado(id) { ingresosRecientes.delete(id); }
+// une una lectura del servidor (docs ya con id) con los recientes que no trajo; devuelve {lista, faltan}
+function ingresosConRecientes(docs, ord) {
+  const ahora = Date.now(), porId = new Set(docs.map(d => d.id));
+  const lista = docs.slice(); let faltan = 0;
+  for (const [id, r] of [...ingresosRecientes]) {
+    if (ahora - r.t > VENTANA_INGRESO_RECIENTE) { ingresosRecientes.delete(id); continue; }
+    if (porId.has(id)) continue;
+    const enMemoria = (state.ingresos || []).find(x => x.id === id);
+    if (enMemoria) { lista.push(enMemoria); faltan++; }
+  }
+  return {lista: lista.sort(ord), faltan};
+}
+// antes de una operacion de dinero (txDinero): quien captura y, en un ingreso, si cuenta para papa
+function casaAntesTx(plan) {
+  if (!CASA) return null;
+  const crear = plan.crear || [];
+  const conQuien = crear.length > 0 && crear.every(c => c && c.data && QUIENES.includes(c.data.registradoPor));
+  if (!quienSoy() && !conQuien) { window.abrirQuien(); return {error:'elige quién está registrando', codigo:'sin-quien'}; }
+  for (const c of crear) {
+    if (!c || !c.data) continue;
+    sellarQuien(c.data);
+    if (c.ref && c.ref.parent && c.ref.parent.id === C_INGRESOS && typeof c.data.dePapa !== 'boolean') c.data.dePapa = catPapa(c.data.cat);
+  }
+  if (plan.persona && plan.persona.movAdd) sellarQuien(plan.persona.movAdd);
+  if (plan.tarjetaMovAdd) sellarQuien(plan.tarjetaMovAdd);
+  if (plan.tdcRevMovAdd) sellarQuien(plan.tdcRevMovAdd);
+  if (plan.fondo && plan.fondo.mov) sellarQuien(plan.fondo.mov);
+  return null;
+}
+// despues de una operacion que llego: los ingresos recien confirmados se recuerdan; los borrados se olvidan
+function casaTrasTx(plan) {
+  if (!CASA) return;
+  for (const c of (plan.crear || [])) if (c && c.ref && c.ref.parent && c.ref.parent.id === C_INGRESOS) recordarIngresoConfirmado(c.ref.id);
+  for (const r of (plan.borrar || [])) if (r && r.id) olvidarIngresoConfirmado(r.id);
+  if (plan.movBorrar && plan.movBorrar.ref) olvidarIngresoConfirmado(plan.movBorrar.ref.id);
+}
+// monta las piezas de la casa desde sus plantillas (el modulo corre con la pagina ya leida)
+function montarCasa() {
+  const t = id => document.getElementById(id).content.cloneNode(true);
+  document.body.appendChild(t('casa-quien-tpl'));
+  document.querySelector('.tabs').before(t('casa-quienbar-tpl'));
+  document.querySelector('.tab[data-page="inicio"]').after(t('casa-tab-tpl'));
+  document.getElementById('page-inicio').after(t('casa-page-tpl'));
+  document.querySelector('#page-inicio .hero-grid').after(t('casa-inicio-tpl'));
+  document.querySelector('#page-deudas .grand-total-deuda').after(t('casa-deuda-tpl'));
+  document.getElementById('perfil-sub-perfil').prepend(t('casa-aporte-tpl'));
+  document.querySelector('#mov-mas .mov-f-fila').after(t('casa-filtro-tpl'));
+  // el retiro es de una persona (pide su edad): en la cartera del hogar no se ofrece. Las metas y los fondos se quedan
+  ['metas-subtabs','meta-invita-retiro'].forEach(id=>{ const e=document.getElementById(id); if(e) e.hidden=true; });
+}
+if (CASA) {
+  montarCasa();
+  function marcarQuien() {
+    const el=document.getElementById('quien-nombre'); if(!el) return;
+    const q=quienSoy();
+    el.textContent=q||'elegir';
+    const chip=document.getElementById('quien-chip');
+    if(chip) chip.setAttribute('aria-label',q?('registrando como '+q+', tocar para cambiar'):'elegir quién está registrando');
+  }
+  // dialogo bloqueante mientras no haya nadie elegido: sin nombre no se registra nada
+  window.abrirQuien = function() {
+    const cont=document.getElementById('quien-opts'); if(!cont) return;
+    const actual=quienSoy();
+    cont.innerHTML=QUIENES.map(n=>
+      `<button type="button" class="quien-opt" aria-pressed="${n===actual}" data-nombre="${escapeHtml(n)}">${escapeHtml(n)}</button>`
+    ).join('');
+    // un solo escucha: el nombre se lee del atributo, nunca va dentro de JS escrito en el HTML (elegirQuien valida contra QUIENES)
+    if(!cont.dataset.escucha){ cont.dataset.escucha='1'; cont.addEventListener('click',ev=>{ const b=ev.target.closest('.quien-opt'); if(b&&cont.contains(b)) window.elegirQuien(b.dataset.nombre); }); }
+    document.getElementById('quien-cancel').hidden=!actual; // sin eleccion previa no se puede cerrar
+    document.getElementById('quien-overlay').classList.remove('hidden');
+  };
+  window.cerrarQuien = function() {
+    if(!quienSoy()) return; // no se puede salir sin elegir
+    document.getElementById('quien-overlay').classList.add('hidden');
+  };
+  window.elegirQuien = function(nombre) {
+    if(!QUIENES.includes(nombre)) return;
+    quienCasa=nombre;
+    try{ localStorage.setItem(lsKey('quien'),nombre); }catch(e){}
+    document.getElementById('quien-overlay').classList.add('hidden');
+    marcarQuien();
+    // solo se repintan los historiales (la atribucion): los montos no cambian
+    if(datosCargados) refrescar(renderMovimientos, renderTransferencias, renderDeudas);
+    showToast('registrando como '+nombre);
+  };
+  // el chip nunca queda en blanco, aunque Firestore no conteste
+  marcarQuien();
+}
 // ── CUENTAS QUE CONFIGURA LA PERSONA (31-oct-2026: Eli y Toño) ──
 // Con CFG.configurable cada quien prende, apaga y nombra sus cuentas desde el perfil (doc <NS>/cuentas =
 // {slots:{id:{on,nombre,corte,modo}}}). Se aplica AL ARRANCAR, antes de armar el registro: la ultima
@@ -5771,6 +5977,8 @@ window.doLogout = async function() {
   clearTimeout(senalTimer); senalTimer = null;
   desuscribir(); // cortar los listeners ANTES de perder el token, si no tiran permission-denied
   datosCargados = false;
+  // (5-dic-2026) la casa: quien entre despues en este aparato no hereda los depositos recien confirmados ni la marca de releer
+  if (CASA) { ingresosRecientes.clear(); ingresosPorRelear = false; }
   if (!CFG.multi) { await signOut(auth); return; }
   recargandoUid = true;   // la pagina se limpia y se vuelve a abrir: el callback de auth no pinta nada mientras
   fvAvisarSalida('salgo');   // antes del signOut: las otras pestañas ignoran el cambio de sesion y sueltan la base
@@ -6347,6 +6555,8 @@ async function alCambiarSesion(user) {
     // (20-oct-2026) cuentas en otra moneda: botones en los formularios y el tipo de cambio una vez al dia
     refrescar(pintarFuentesX);
     if (!cargaDesdeCache) asegurarTipoCambio().then(()=>refrescar(render, pintarFuentesX)).catch(e=>console.error('tipo de cambio',e));
+    // (5-dic-2026) la casa: con los datos ya cargados, si este aparato no tiene a nadie elegido se pide antes de registrar nada
+    if (CASA && !quienSoy()) window.abrirQuien();
   } else {
     document.getElementById('login-screen').classList.remove('hidden');
     document.getElementById('loading-overlay').classList.add('hidden');
@@ -7585,7 +7795,7 @@ async function pintarDesdeCache() {
     state.cuentasX = saneaCX(xD.exists() ? xD.data() : null);
     const ord = (a,b) => (String(b.fecha||'')+'|'+String(b.creado||'')).localeCompare(String(a.fecha||'')+'|'+String(a.creado||''));
     state.gastos         = gastosFV(gS.docs.map(x => ({id:x.id, ...x.data()})).sort(ord));
-    state.ingresos       = iS.docs.map(x => ({id:x.id, ...x.data()})).sort(ord);
+    state.ingresos       = (typeof CASA !== 'undefined' && CASA) ? ingresosConRecientes(iS.docs.map(x => ({id:x.id, ...x.data()})), ord).lista : iS.docs.map(x => ({id:x.id, ...x.data()})).sort(ord);
     state.transferencias = trS.docs.map(x => ({id:x.id, ...x.data()})).sort(ord);
     state.rendimientos = rS.docs.map(x => ({id:x.id, ...x.data()}));
     state.stocksOps = opS.docs.map(x => ({id:x.id, ...x.data()}))
@@ -7861,6 +8071,7 @@ async function loadFromFirebase() {
     // conserva el default en vez de dejar la pestana en blanco
     {
       const m=mtDoc.exists()?(mtDoc.data()||{}):{};
+      if (CASA) aplicarAportes(m);   // (5-dic-2026) la cuenta de papa vive en el mismo documento
       const fecha=(typeof m.fecha==='string'&&fechaCalendarioValida(m.fecha))?m.fecha:META_FECHA_DEF;
       let items;
       if (Array.isArray(m.items)) {
@@ -7893,7 +8104,13 @@ async function loadFromFirebase() {
     // de insertarPorFecha (fecha|creado desc) para que el mas nuevo quede arriba.
     const ordFecha=(a,b)=>(String(b.fecha||'')+'|'+String(b.creado||'')).localeCompare(String(a.fecha||'')+'|'+String(a.creado||''));
     state.gastos = gastosFV(docsConId(gSnap, C_GASTOS).sort(ordFecha));
-    state.ingresos = docsConId(iSnap, C_INGRESOS).sort(ordFecha);
+    if (CASA) {
+      // (5-dic-2026) igual que releerIngresosPapa: si faltó un ingreso reciente de esta sesión, no es lectura buena (la siguiente visita a papá relee)
+      const unI = ingresosConRecientes(docsConId(iSnap, C_INGRESOS), ordFecha);
+      state.ingresos = unI.lista;
+      ingresosPorRelear = unI.faltan > 0;
+      ingresosLeidosEn = (iSnap.metadata.fromCache || unI.faltan > 0) ? 0 : Date.now();
+    } else state.ingresos = docsConId(iSnap, C_INGRESOS).sort(ordFecha);
     state.transferencias = docsConId(trSnap, C_TRANSF).sort(ordFecha);
     state.rendimientos = docsConId(rendSnap, C_REND);
     const opsCrudas = docsConId(opSnap, C_OPS);
@@ -7992,11 +8209,12 @@ async function procesarPendientesAtajo() {
           else if(cta==='tarjeta'){ tarjetaDeuda+=d.monto; cambioTarjeta=true; }
           else if(cta==='tarjetaRev'){ revTdcDeuda+=d.monto; cambioTarjetaRev=true; }
         }
-        estados.push({ref,id,tipo,aplicado:valido,...(valido?{}:{motivo:motivoR})});
+        // (5-dic-2026) casa: un ingreso del Atajo sin dePapa lo decide su categoria (sin esto contaba como de papa por no traer el campo); registradoPor no: no se sabe quien fue
+        estados.push({ref,id,tipo,aplicado:valido,...(valido?{}:{motivo:motivoR}),...(typeof CASA!=='undefined'&&CASA&&tipo==='ingreso'&&typeof d.dePapa!=='boolean'?{dePapa:catPapa(d.cat)}:{})});
       };
       leidosG.forEach(procesa);
       leidosI.forEach(procesa);
-      estados.forEach(e=>tx.update(e.ref,{pendiente:false,aplicadoSaldo:e.aplicado,...(e.motivo?{motivo:e.motivo}:{})}));
+      estados.forEach(e=>tx.update(e.ref,{pendiente:false,aplicadoSaldo:e.aplicado,...(e.motivo?{motivo:e.motivo}:{}),...(typeof e.dePapa==='boolean'?{dePapa:e.dePapa}:{})}));
       // update PARCIAL con valores canonicos: no pisa el resto del doc de saldos
       // (23-nov-2026, auditoria) set con merge: con update, una cartera sin documento de saldos o de tarjeta hacia fallar la
       // transaccion completa en cada carga y NINGUN pendiente del Atajo se aplicaba
@@ -8011,7 +8229,7 @@ async function procesarPendientesAtajo() {
     resultado.estados.forEach(e=>{
       const arr=e.tipo==='gasto'?state.gastos:state.ingresos;
       const it=arr.find(x=>x.id===e.id);
-      if(it){ it.pendiente=false; it.aplicadoSaldo=e.aplicado; if(e.motivo) it.motivo=e.motivo; }
+      if(it){ it.pendiente=false; it.aplicadoSaldo=e.aplicado; if(e.motivo) it.motivo=e.motivo; if(typeof e.dePapa==='boolean') it.dePapa=e.dePapa; }
       if(e.aplicado) resumen.aplicados++; else { resumen.rechazados++; console.error('movimiento del atajo rechazado',e.id); }
     });
     if(resultado.cambioCuentas){
@@ -8144,6 +8362,14 @@ function suscribirEnVivo() {
       const fm=document.getElementById('fondo-meta-form');
       state.metasFondos=n; refrescar(renderApartados, pintarRetiro, ...(fm&&!fm.hidden?[]:[renderFondo])); } catch(e) { console.error('snapshot metasFondos',e); }
   }, err=>{ console.error('onSnapshot metasFondos',err); }));
+  // (5-dic-2026) la casa: el monto de papá vive en <NS>/metas; si otro teléfono lo cambia, Inicio, la pestaña y Deudas se recalculan
+  // al momento (como en la casa de antes). Solo lee y repinta: nunca escribe
+  if (CASA) unsubs.push(onSnapshot(doc(db,NS,'metas'), snap=>{
+    if(!datosCargados) return;
+    if(!snap.exists()&&snap.metadata.fromCache) return;   // sin señal: no borrar lo que ya se sabe
+    try { aplicarAportes(snap.exists()?(snap.data()||{}):{}); refrescar(render, renderPestanaPapa, renderDeudas, ()=>renderAporte(false)); }
+    catch(e) { console.error('snapshot metas (papá)',e); }
+  }, err=>{ console.error('onSnapshot metas',err); }));
   // (2-nov-2026) Fundview: si la cuenta se borra desde otro aparato, este deja de escribir y se vuelve a abrir (ahi lo
   // retoma puedeEntrar). Es el aviso amable: lo que de verdad impide recrear datos son las reglas. Un error de este
   // listener no le dice nada a la persona: las reglas y la siguiente carga deciden
@@ -8452,6 +8678,7 @@ function saneaCambio(x) {
   if (!id || !en || isNaN(new Date(en).getTime())) return null;
   const o = {id, en, t: x.t};
   ['cuenta', 'razon', 'clase', 'moneda', 'tarjeta', 'persona'].forEach(k => { const v = txtCorto(x[k], 60); if (v) o[k] = v; });
+  if (typeof QUIENES !== 'undefined' && QUIENES.includes(x.quien)) o.quien = x.quien;   // (5-dic-2026) la casa: quien lo hizo
   const nota = txtCorto(x.nota, 120); if (nota) o.nota = nota;
   if (Number.isFinite(x.antes)) o.antes = x.antes;
   if (Number.isFinite(x.despues)) o.despues = x.despues;
@@ -8466,6 +8693,8 @@ function saneaCambios(d) {
 }
 // la lista que se escribe: lo nuevo primero, recortada por cantidad y por tamaño (se quitan los mas viejos)
 function recortaCambios(nuevos, d) {
+  // (5-dic-2026) casa: todo renglon NUEVO sin `quien` lo estampa aqui, el unico punto por donde pasan (los ya guardados vienen en `d`, no se tocan)
+  if (typeof CASA !== 'undefined' && CASA && quienSoy()) nuevos = nuevos.map(x => (x && typeof x === 'object' && !x.quien) ? {...x, quien: quienSoy()} : x);
   // un renglon cuyo id ya viene en `nuevos` no se repite: ningun escritor duplica una constancia si el SDK reintenta tras perder la respuesta
   const ids = new Set(nuevos.map(x => x && x.id));
   let l = [...nuevos, ...saneaCambios(d).filter(x => !ids.has(x.id))].slice(0, CAMBIOS_MAX);
@@ -8511,6 +8740,8 @@ const CAMPO_SALDO_SLOT = Object.fromEntries([
 // }
 async function txDinero(plan) {
   if (!datosCargados) throw new Error('datos no cargados');
+  // (5-dic-2026) la casa: sin quien captura no se mueve dinero; cada documento nuevo lleva su nombre
+  { const q = typeof casaAntesTx === 'function' ? casaAntesTx(plan) : null; if (q) return q; }
   // (15-oct-2026) sin senal (o con lo cargado saliendo de la cache) la transaccion tardaba ~24 s en
   // fallar y el candado seguia puesto: se avisa de inmediato. typeof porque test-dinero.mjs extrae
   // este tramo sin cargaDesdeCache. La bandeja solo sube con senal y datos del servidor.
@@ -8597,7 +8828,7 @@ async function txDinero(plan) {
       if (usaCambios) for (const r of (plan.borrar||[])) borSnaps.push({ref:r, snap: await tx.get(r)});
       const cambios = [];   // constancias de ESTA operacion: se arman abajo y se escriben en la fase 3 (un return las tira)
       const enCb = new Date(ahora).toISOString();
-      const anota = c => { if (!usaCambios) return; cambios.push({id:'cb' + ahora.toString(36) + sufCb + '_' + cambios.length, en:enCb, ...c}); };
+      const anota = c => { if (!usaCambios) return; cambios.push({id:'cb' + ahora.toString(36) + sufCb + '_' + cambios.length, en:enCb, ...c, ...(typeof quienSoy === 'function' && quienSoy() ? {quien:quienSoy()} : {})}); };
       // ── FASE 2: validar contra lo LEIDO. Cualquier return aborta sin escribir nada ──
       // (16-oct-2026, Codex) un movimiento con id propio que el documento YA trae: el commit anterior SI
       // llego y el SDK reintento tras perder la respuesta. Repetirlo sumaria otra vez el dinero (mismo bug
@@ -9138,6 +9369,7 @@ async function txDinero(plan) {
               movEditado: me ? {...meSnap.data(), ...me.datos} : undefined};
     }, {maxAttempts:8});
     setSyncDot('ok'); // la transaccion llego al servidor (aunque haya devuelto {error})
+    if (res && !res.error && typeof casaTrasTx === 'function') casaTrasTx(plan);
     return res;
   } catch(e) { setSyncDot('err'); throw e; }
 }
@@ -9341,7 +9573,7 @@ async function reclasificarCat(tipo, A, B) {
     const docs = snap.docs.slice(0, 200);
     if (!docs.length) break;
     const lote = writeBatch(db);
-    docs.forEach(d => lote.update(d.ref, {cat: B}));
+    docs.forEach(d => lote.update(d.ref, (CASA && tipo==='ingreso') ? {cat: B, dePapa: catPapa(B)} : {cat: B}));   // (5-dic-2026) casa: la categoria nueva decide si cuenta para papa
     try { await lote.commit(); movidos += docs.length; docs.forEach(d => movidosIds.push(d.id)); }
     catch(e) {
       // un lote es atomico: basta con que otro aparato haya borrado UN movimiento para
@@ -9350,7 +9582,7 @@ async function reclasificarCat(tipo, A, B) {
       console.error('reclasificarCat lote', e);
       let fallo = null;
       for (const d of docs) {
-        try { await updateDoc(d.ref, {cat: B}); movidos++; movidosIds.push(d.id); }
+        try { await updateDoc(d.ref, (CASA && tipo==='ingreso') ? {cat: B, dePapa: catPapa(B)} : {cat: B}); movidos++; movidosIds.push(d.id); }
         catch(e2) { if (e2 && e2.code === 'not-found') continue; fallo = e2; break; }
       }
       if (fallo) {
@@ -9388,7 +9620,7 @@ async function reclasificarCat(tipo, A, B) {
 function catAplicarEnMemoria(tipo, A, B, ids) {
   const movs = (tipo==='gasto' ? state.gastos : state.ingresos) || [];
   const confirmados = ids ? new Set(ids) : null;   // null = el servidor ya no tiene ninguno
-  movs.forEach(it => { if (it && it.cat === A && (!confirmados || confirmados.has(it.id))) it.cat = B; });
+  movs.forEach(it => { if (it && it.cat === A && (!confirmados || confirmados.has(it.id))) { it.cat = B; if (CASA && tipo==='ingreso') it.dePapa = catPapa(B); } });
 }
 // el panel se pinta desde memoria (para eso alcanza); lo que EJECUTA lee del servidor
 function catsResumen(tipo) {
@@ -10128,6 +10360,555 @@ window.susQuitar = async function(btn) {
 const scrollPorPagina = {};
 // paginas sin pestaña propia: se marca la pestaña desde donde se abren
 const PADRE_PAGINA = {noticias:'resumen'};
+// <casa-papa>   (armar.mjs lo quita en Fundview, junto con <casa> del CSS y las plantillas)
+// ── LA CASA: LA CUENTA DE PAPA (5-dic-2026, traida tal cual de la app vieja de la casa) ──
+// Todo es solo lectura salvo guardarAporte y cambiarInicioAporte (<NS>/metas, con merge). Solo corre con CFG.casa.
+// casaGlobal: las funciones que llaman los botones de las plantillas; es window solo en la casa, asi la familia no gana globales.
+const casaGlobal = CASA ? window : {};
+// ── LO QUE APORTA PAPA ────────────────────────────────────────
+// Es de donde entra el dinero de la casa. Solo cuentan los ingresos de papá (esDePapa: categoría
+// "Mes papá", o registrados antes del 30-sep); cada mes dice de cuántos depósitos sale.
+// 30-sep-2026: el monto tiene HISTORIAL (casa/metas.aportes = [{desde:'AAAA-MM', monto}]; el
+// de cada mes es la última entrada con desde <= mes) y lo que papá da de más o de menos en
+// un mes cerrado se ARRASTRA al siguiente. El arrastre se CALCULA con los ingresos, nunca se
+// escribe: si se edita o borra un ingreso se corrige solo, y tres teléfonos no pueden
+// duplicarlo. aporteInicio = primer mes que se cuenta (antes de él, saldo en cero).
+// aporteMensual queda como espejo del monto vigente para versiones viejas; si no coincide,
+// manda el historial y se avisa. Revisado con Codex (dos rondas).
+const RE_MES=/^\d{4}-(0[1-9]|1[0-2])$/;
+const mesKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+const nombreMes=k=>{ const [y,m]=k.split('-').map(Number); return MESES[m-1]+' '+y; };
+function saneaAportes(arr){
+  const porMes={};
+  (Array.isArray(arr)?arr:[]).forEach(a=>{
+    if(a&&typeof a.desde==='string'&&RE_MES.test(a.desde)&&a.desde>='2020-01'&&Number.isFinite(a.monto)&&a.monto>=0)
+      porMes[a.desde]=Math.round(a.monto*100)/100;
+  });
+  return Object.keys(porMes).sort().map(desde=>({desde,monto:porMes[desde]}));
+}
+function aplicarAportes(md){
+  if(Number.isFinite(md.aporteMensual)&&md.aporteMensual>=0) state.aporteMensual=md.aporteMensual;
+  state.aportes=saneaAportes(md.aportes);
+  state.aporteInicio=(typeof md.aporteInicio==='string'&&RE_MES.test(md.aporteInicio)&&md.aporteInicio>='2020-01')?md.aporteInicio:'';
+}
+function cuotaDe(k){ let c=null; for(const a of state.aportes){ if(a.desde<=k) c=a.monto; else break; } return c; }
+// el monto que se ENSEÑA: la cuota vigente del historial; sin historial, el espejo aporteMensual; sin nada, null
+function montoVigente(){
+  const c=cuotaDe(mesKey(new Date()));
+  if(c!==null) return c;
+  return Number.isFinite(state.aporteMensual)?state.aporteMensual:null;
+}
+// fecha de un ingreso en ms: una AAAA-MM-DD pelada se toma como día LOCAL (msFechaMov la leería como UTC)
+const msIngreso=f=>(typeof f==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(f))?parseFechaLocal(f).getTime():msFechaMov(f);
+// qué cuenta como dinero de papá (30-sep): la categoría "Mes papá"; o un ingreso de ANTES de este
+// cambio (sin el campo dePapa), que así se contaba y septiembre fue todo de papá. Un ingreso nuevo
+// guarda dePapa según su categoría, y cambiarle la categoría con el lápiz lo vuelve a decidir
+const esDePapa=i=>catPapa(i.cat)||i.dePapa===true||i.dePapa===undefined;
+function recibidoEnMes(y,m){
+  const ini=new Date(y,m,1).getTime(), fin=new Date(y,m+1,1).getTime();
+  let c=0,n=0;
+  state.ingresos.forEach(i=>{
+    if(!movValido(i)||movSinEfecto(i)||!esDePapa(i)) return;
+    const t=msIngreso(i.fecha);
+    if(t!==null&&t>=ini&&t<fin){ c+=Math.round(i.monto*100); n++; }
+  });
+  return {dado:c/100,n};
+}
+// función pura sobre state (todo en centavos): la usan Inicio y Deudas. null = sin historial
+function cuentaPapa(){
+  if(!state.aportes.length) return null;
+  const hoy=new Date(), actual=mesKey(hoy);
+  let inicio=state.aporteInicio||state.aportes[0].desde;
+  if(inicio<state.aportes[0].desde) inicio=state.aportes[0].desde; // sin cuota no se puede contar
+  if(inicio>actual) return null;                                    // no se guardan meses futuros
+  const meses=[]; let arrC=0;                                       // + = dio de más
+  let [y,m]=inicio.split('-').map(Number); m-=1;
+  while(mesKey(new Date(y,m,1))<actual){
+    const k=mesKey(new Date(y,m,1)), cuota=cuotaDe(k), r=recibidoEnMes(y,m);
+    const dif=Math.round(r.dado*100)-Math.round(cuota*100);
+    arrC+=dif; meses.push({k,cuota,dado:r.dado,n:r.n,dif:dif/100});
+    m++; if(m>11){ m=0; y++; }
+  }
+  const cuota=cuotaDe(actual), r=recibidoEnMes(hoy.getFullYear(),hoy.getMonth());
+  const tocaC=Math.round(cuota*100)-arrC, dadoC=Math.round(r.dado*100);
+  return {inicio,actual,meses,arrastre:arrC/100,cuota,dado:r.dado,n:r.n,leToca:tocaC/100,
+    pendiente:Math.max(0,tocaC-dadoC)/100, deMas:Math.max(0,dadoC-tocaC)/100}; // deMas = lo que pasa a favor al mes siguiente
+}
+// ── LIBRO DE PAPÁ (pestaña papá, solo lectura) ──
+// Cuenta la misma historia que cuentaPapa, repartida: el dinero que llega cubre primero el mes más
+// viejo que siga sin cubrirse, y cada depósito conserva su fecha real. El total es el mismo (lo
+// comprueba test-libro-papa.mjs contra cuentaPapa y estadoPapa); cuentaPapa no se toca. Nada se escribe.
+// Los depósitos de papá con fecha válida, del más viejo al más nuevo (mismos filtros que recibidoEnMes)
+function depositosPapa(){
+  const lista=[];
+  state.ingresos.forEach(i=>{
+    if(!movValido(i)||movSinEfecto(i)||!esDePapa(i)) return;
+    const ms=msIngreso(i.fecha);
+    if(ms===null||!Number.isFinite(ms)) return;
+    lista.push({id:i.id,ms,k:mesKey(new Date(ms)),c:Math.round(i.monto*100),quien:i.registradoPor,nota:i.nota,
+      monto:i.monto,montoOrig:i.montoOrig,moneda:i.moneda,creado:i.creado});
+  });
+  // mismo orden en los tres teléfonos aunque dos depósitos caigan el mismo día
+  const llave=d=>String(d.creado||'')+'|'+String(d.id||'');
+  return lista.sort((a,b)=>(a.ms-b.ms)||(llave(a)<llave(b)?-1:llave(a)>llave(b)?1:0));
+}
+// null = sin historial, igual que cuentaPapa. Todo se cuenta en centavos y sale en pesos.
+function libroPapa(){
+  if(!state.aportes.length) return null;
+  const hoy=new Date(), actual=mesKey(hoy);
+  let inicio=state.aporteInicio||state.aportes[0].desde;
+  if(inicio<state.aportes[0].desde) inicio=state.aportes[0].desde;
+  if(inicio>actual) return null;
+  const crudos=[], porK={};
+  let [y,m]=inicio.split('-').map(Number); m-=1;
+  const iniMs=new Date(y,m,1).getTime(), finMs=new Date(hoy.getFullYear(),hoy.getMonth()+1,1).getTime();
+  for(;;){
+    const k=mesKey(new Date(y,m,1));
+    const x={k,cC:Math.round(cuotaDe(k)*100),cubC:0,llegoC:0,n:0,aplic:[],ajustes:[]};
+    crudos.push(x); porK[k]=x;
+    if(k===actual) break;
+    m++; if(m>11){ m=0; y++; }
+  }
+  // lo de antes del mes de inicio o con fecha de un mes futuro no entra a la cuenta (como en cuentaPapa)
+  const todos=depositosPapa();
+  const dentro=todos.filter(d=>d.ms>=iniMs&&d.ms<finMs);
+  const previos=todos.filter(d=>d.ms<iniMs).length, futuros=todos.filter(d=>d.ms>=finMs).length;
+  dentro.forEach(d=>{ const x=porK[d.k]; x.llegoC+=d.c; x.n++; d.repartos=[]; d.sobraC=0; if(d.c<=0) x.ajustes.push(d); });
+  // el reparto: cada depósito llena los meses en orden, y lo que sobre del mes en curso queda a favor
+  const positivos=dentro.filter(d=>d.c>0);
+  let j=0, quitar=0;
+  dentro.forEach(d=>{ if(d.c<0) quitar-=d.c; });
+  positivos.forEach(d=>{
+    let resta=d.c;
+    while(resta>0&&j<crudos.length){
+      const x=crudos[j], hueco=x.cC-x.cubC;
+      if(hueco<=0){ j++; continue; }
+      const c=Math.min(hueco,resta), a={dep:d,k:x.k,c};
+      x.cubC+=c; resta-=c; x.aplic.push(a); d.repartos.push(a);
+    }
+    d.sobraC=resta;
+  });
+  // un monto negativo (no lo captura la app, pero cuentaPapa lo suma) le quita a lo más nuevo
+  for(let i=positivos.length-1;i>=0&&quitar>0;i--){ const d=positivos[i], c=Math.min(d.sobraC,quitar); d.sobraC-=c; quitar-=c; }
+  for(let i=crudos.length-1;i>=0&&quitar>0;i--){
+    const x=crudos[i];
+    while(x.aplic.length&&quitar>0){
+      const a=x.aplic[x.aplic.length-1], c=Math.min(a.c,quitar);
+      a.c-=c; x.cubC-=c; quitar-=c;
+      if(!a.c){ x.aplic.pop(); a.dep.repartos=a.dep.repartos.filter(r=>r!==a); }
+    }
+  }
+  const deficitC=quitar;
+  const cerrados=crudos.slice(0,-1);
+  // lo que sale es una copia sin referencias de ida y vuelta, y ya en pesos
+  const salida=new Map(dentro.map(d=>{ const {repartos,sobraC,...resto}=d;
+    return [d,{...resto,repartos:repartos.map(r=>({k:r.k,monto:r.c/100})),sobra:sobraC/100}]; }));
+  const meses=crudos.map(x=>{
+    const abierto=x.k===actual, faltaC=x.cC-x.cubC, ult=x.aplic[x.aplic.length-1];
+    const aplic=x.aplic.map(a=>({dep:salida.get(a.dep),monto:a.c/100,tipo:a.dep.k>x.k?'tarde':a.dep.k<x.k?'adelanto':''}));
+    const cubierto=x.cC>0&&faltaC===0;
+    return {k:x.k,abierto,cuota:x.cC/100,cubierto:x.cubC/100,falta:faltaC/100,llego:x.llegoC/100,n:x.n,aplic,ajustes:x.ajustes.map(d=>salida.get(d)),
+      estado:x.cC===0?'sin-cuota':abierto?'en-curso':cubierto?'completo':'debe',
+      cubiertoEl:cubierto&&ult?ult.dep.ms:null,
+      tarde:cubierto&&!!ult&&ult.dep.k>x.k,
+      conAdelanto:aplic.some(a=>a.tipo==='adelanto')};
+  });
+  const debeC=cerrados.reduce((s,x)=>s+x.cC-x.cubC,0)+deficitC;
+  const aFavorC=positivos.reduce((s,d)=>s+d.sobraC,0);
+  const arrC=cerrados.reduce((s,x)=>s+x.llegoC-x.cC,0);
+  const [yA,mA]=actual.split('-').map(Number);
+  return {inicio,actual,mesSig:mesKey(new Date(yA,mA,1)),meses,depositos:[...salida.values()],
+    mes:meses[meses.length-1],
+    mesesDebe:meses.filter(x=>x.estado==='debe').map(x=>x.k),
+    debe:debeC/100, aFavor:aFavorC/100,
+    adelantoPrevio:Math.max(0,arrC)/100, // lo que dio de más en meses cerrados: ya se descuenta del mes en curso
+    previos,futuros};
+}
+const txtDepositos=n=>n+(n===1?' depósito':' depósitos')+' de papá';
+function renderPapa() {
+  const el=document.getElementById('papa-panel'); if(!el) return;
+  renderPapaDeuda();
+  refrescar(renderPestanaPapa);
+  // la copia local no trae casa/metas: hasta que el servidor confirme no se sabe el monto real
+  if(!datosCargados){ el.innerHTML='<div class="empty-state">calculando...</div>'; return; }
+  const hoy=new Date(), mesTxt=MESES[hoy.getMonth()];
+  const fin=new Date(hoy.getFullYear(),hoy.getMonth()+1,1);
+  // dias que quedan del mes, contando hoy
+  const diasRest=Math.round((fin.getTime()-new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()).getTime())/86400000);
+  const btn='<button type="button" class="del-btn" style="font-size:12px;color:var(--accent);padding:2px 0 2px 10px" onclick="editarAporte()">cambiar monto</button>';
+  const c=cuentaPapa();
+  const aviso=(c&&Number.isFinite(state.aporteMensual)&&Math.abs(state.aporteMensual-state.aportes[state.aportes.length-1].monto)>0.004)
+    ? '<div class="item-meta" style="margin-top:6px;color:var(--red)">alguien cambió el monto a '+fmt(state.aporteMensual)+' desde una versión vieja de la app. Aquí manda lo guardado en perfil: si ese es el bueno, guárdenlo ahí, y recarguen la app en los tres teléfonos.</div>'
+    : '';
+  const liga='<div style="text-align:right"><button type="button" class="papa-liga" onclick="showPage(\'papa\')">ver la pestaña papá ›</button></div>';
+  // Inicio sale de libroPapa, la MISMA cuenta de la pestaña papá (5-dic-2026): un depósito cubre
+  // primero el mes más viejo sin cubrir. Antes salía de cuentaPapa por FECHA del depósito, y un pago
+  // de noviembre hecho en diciembre se veía como "lo que aportó papá en diciembre".
+  const L=c?libroPapa():null;
+  if(L){
+    const M=L.mes, notas=[];
+    const debeTxt=L.debe>0.004
+      ? '<div class="item-meta" id="papa-inicio-debe" style="margin-top:6px;color:var(--red)">además falta '+fmt(L.debe)+
+        (L.mesesDebe.length?(' de '+escapeHtml(listaMeses(L.mesesDebe))):' de meses pasados')+'</div>'
+      : '';
+    const delAdelanto=M.aplic.filter(a=>a.tipo==='adelanto').reduce((s,a)=>s+Math.round(a.monto*100),0)/100;
+    if(delAdelanto>0) notas.push('incluye '+fmt(delAdelanto)+' que dio de más antes');
+    L.depositos.filter(d=>d.k===L.actual&&d.repartos.some(r=>r.k!==L.actual)).forEach(d=>{
+      const fuera=d.repartos.filter(r=>r.k!==L.actual), parteC=fuera.reduce((s,r)=>s+Math.round(r.monto*100),0);
+      notas.push(fmt(parteC/100)+' del depósito del '+fechaPapa(d.ms)+' cubrió '+listaMeses(fuera.map(r=>r.k)));
+    });
+    const nAct=L.depositos.filter(d=>d.k===L.actual).length;
+    const detalle=nAct?(txtDepositos(nAct)+' en '+mesTxt):('sin depósitos de papá en '+mesTxt);
+    if(M.cuota<=0){
+      el.innerHTML='<div class="item-meta">'+escapeHtml(mesTxt)+': este mes no le toca nada'+(L.aFavor>0.004?(' · '+fmt(L.aFavor)+' a favor, se descuenta de '+escapeHtml(nombreMes(L.mesSig))):'')+'</div>'+
+        debeTxt+'<div style="text-align:right">'+btn+'</div>'+liga+aviso;
+      return;
+    }
+    const pct=M.cubierto/M.cuota*100, pctTxt=pct.toFixed(1).replace(/\.0$/,'')+'%';
+    const sub = M.falta>0.004
+      ? ('lleva '+pctTxt+' · faltan '+fmt(M.falta)+' · quedan '+diasRest+(diasRest===1?' día':' días')+' de '+mesTxt)
+      : ('completo · 100%'+(L.aFavor>0.004?(' · '+fmt(L.aFavor)+' de más, se descuenta de '+nombreMes(L.mesSig)):''));
+    el.innerHTML=
+      '<div class="resumen-bar"><div class="bar-header"><span class="bar-label">'+escapeHtml(mesTxt)+'</span>'+
+        '<span><span class="bar-amt" id="papa-inicio-cifra" style="color:var(--accent-dark)">'+fmt(M.cubierto)+' / '+fmt(M.cuota)+' · '+Math.round(pct)+'%</span>'+btn+'</span></div>'+
+      '<div class="bar-track" style="height:6px"><div class="bar-fill" style="width:'+Math.max(0,Math.min(100,pct)).toFixed(1)+'%"></div></div>'+
+      '<div class="item-meta" style="margin-top:4px">'+escapeHtml([sub,...notas,detalle].filter(Boolean).join(' · '))+'</div></div>'+debeTxt+liga+aviso;
+    return;
+  }
+  // sin historial de montos: lo de antes, por fecha (no hay meses que repartir)
+  const vig=montoVigente(), meta=vig!==null?vig:0;   // sin monto: cae al mensaje "no hay un monto acordado"
+  const r=recibidoEnMes(hoy.getFullYear(),hoy.getMonth()), dado=r.dado, n=r.n;
+  const detalle=n?(txtDepositos(n)+' en '+mesTxt):('sin depósitos de papá en '+mesTxt);
+  if(meta<=0){
+    el.innerHTML='<div class="empty-state">no hay un monto acordado — define cuánto toca al mes</div>'+
+      '<div style="text-align:right">'+btn+'</div>'+liga+aviso;
+    return;
+  }
+  const falta=Math.max(0,meta-dado), pct=dado/meta*100;
+  const pctTxt=pct.toFixed(1).replace(/\.0$/,'')+'%';
+  const sub = falta>0
+    ? ('lleva '+pctTxt+' · faltan '+fmt(falta)+' · quedan '+diasRest+(diasRest===1?' día':' días')+' de '+mesTxt)
+    : (dado>meta ? ('completo · '+pctTxt+' · '+fmt(dado-meta)+' de más') : 'completo · 100%');
+  el.innerHTML=
+    '<div class="resumen-bar"><div class="bar-header"><span class="bar-label">'+escapeHtml(mesTxt)+'</span>'+
+      '<span><span class="bar-amt" style="color:var(--accent-dark)">'+fmt(dado)+' / '+fmt(meta)+' · '+pct.toFixed(0)+'%</span>'+btn+'</span></div>'+
+    '<div class="bar-track" style="height:6px"><div class="bar-fill" style="width:'+Math.max(0,Math.min(100,pct)).toFixed(1)+'%"></div></div>'+
+    '<div class="item-meta" style="margin-top:4px">'+escapeHtml([sub,detalle].filter(Boolean).join(' · '))+'</div></div>'+liga+aviso;
+}
+// Deudas: tarjeta DERIVADA de solo lectura (no es una persona de casa/personas ni entra al
+// balance total: se arregla con los depósitos de papá del mes que sigue)
+// cómo están HOY (lo usan Deudas y Perfil): un faltante que papá ya cubrió este mes no se sigue
+// mostrando como deuda (lo depositado cubre primero lo atrasado)
+function estadoPapa(c){
+  const a=c.arrastre, mesAct=nombreMes(c.actual);
+  const [yA,mA]=c.actual.split('-').map(Number), mesSig=nombreMes(mesKey(new Date(yA,mA,1)));
+  const atrasado=a<-0.004?Math.max(0,Math.round((-a-c.dado)*100)/100):0;
+  if(c.deMas>0) return {sub:'va de más · se descuenta de '+mesSig, monto:c.deMas, cls:'neg'};
+  if(atrasado>0) return {sub:'falta de meses pasados · se suma a '+mesAct, monto:atrasado, cls:'pos'};
+  if(a>0.004) return {sub:'a favor · se descuenta de '+mesAct, monto:a, cls:'neg'};
+  return {sub:'al corriente', monto:0, cls:'neg'};
+}
+function renderPapaDeuda(){
+  const el=document.getElementById('papa-deuda'); if(!el) return;
+  if(!datosCargados){ el.innerHTML=''; return; }
+  const c=cuentaPapa();
+  if(!c){
+    // sin historial de montos la cuenta entre meses todavía no existe: se dice y se lleva al perfil
+    const txt=state.aportes.length
+      ? ('la cuenta empieza en '+nombreMes(state.aporteInicio||state.aportes[0].desde))
+      : 'todavía no se lleva lo que sobra o falta entre meses: guarden el monto en perfil';
+    el.innerHTML='<div class="deuda-person"><button type="button" class="deuda-header" style="width:100%;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer" onclick="editarAporte()"><div><div class="deuda-name">papá · aportación</div>'
+      +'<div class="deuda-sub">'+escapeHtml(txt)+'</div></div>'
+      +'<div class="deuda-total" style="font-size:13px;color:var(--accent)">ir a perfil ›</div></button></div>';
+    return;
+  }
+  const {sub,monto,cls}=estadoPapa(c);   // convención de deudas: pos = nos debe
+  el.innerHTML=`<div class="deuda-person"><button type="button" class="deuda-header" style="width:100%;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer" onclick="showPage('papa')"><div><div class="deuda-name">papá · aportación</div><div class="deuda-sub">${escapeHtml(sub)}</div><div class="deuda-sub" style="color:var(--accent)">no cuenta en el balance · ver el historial en la pestaña papá ›</div></div><div class="deuda-total ${cls}">${fmt(monto)}</div></button></div>`;
+}
+// ── PESTAÑA PAPÁ: pinta libroPapa. Solo lectura: aquí no hay setDoc, runTransaction ni txDinero.
+const fechaPapa=ms=>{ const d=new Date(ms), o={day:'numeric',month:'short'}; if(d.getFullYear()!==new Date().getFullYear()) o.year='numeric'; return d.toLocaleDateString('es-MX',o); };
+const listaMeses=ks=>{ const n=ks.map(nombreMes); return n.length<2?n.join(''):n.slice(0,-1).join(', ')+' y '+n[n.length-1]; };
+// cuántos depósitos de papá esperan señal en ESTE teléfono (la lista ya está en memoria)
+// espera = pendiente o enviando (suben solos); revisar = un comando que NO sube solo, hay que verlo en movimientos
+function depositosEnBandeja(){
+  const uid=uidActual(), ya=new Set(state.ingresos.map(x=>x.id));
+  const propios=bandejaLista.filter(c=>c.tipo==='ingreso'&&c.uid===uid&&c.estado!==B_EST.CONFIRMADO&&!ya.has(c.id)&&(c.dePapa===true||catPapa(c.cat)));
+  const revisar=propios.filter(c=>c.estado===B_EST.REVISAR).length;
+  return {espera:propios.length-revisar, revisar};
+}
+function filaDepositoPapa(a){
+  const d=a.dep, partes=[escapeHtml(fechaPapa(d.ms))+quienTxt(d.quien)];
+  // una nota puede traer cifras: en modo privado no se enseña
+  if(d.nota&&!modoPrivado) partes.push(escapeHtml(String(d.nota)));
+  if(a.tipo==='tarde') partes.push('llegó tarde');
+  if(a.tipo==='adelanto') partes.push('adelanto de '+escapeHtml(nombreMes(d.k)));
+  if(Math.abs(a.monto-d.monto)>0.004) partes.push('parte de un depósito de '+fmt(d.monto));
+  if(Number.isFinite(d.montoOrig)&&MONEDAS_X[d.moneda]) partes.push(fmtMov(d));
+  return '<div class="papa-dep"><div>'+partes.join(' · ')+'</div><div class="papa-dep-m">'+fmt(a.monto)+'</div></div>';
+}
+function filaMesPapa(m){
+  let meta='', est='', tenue=true;
+  const acordado='acordado '+fmt(m.cuota);
+  if(m.estado==='sin-cuota'){ meta=m.llego>0?('llegó '+fmt(m.llego)):''; est='no le tocaba'; }
+  else if(m.estado==='en-curso'){ meta=acordado+' · llegó '+fmt(m.llego)+' · cubierto '+fmt(m.cubierto); est='en curso'; }
+  else if(m.estado==='debe'){ meta=acordado+' · cubierto '+fmt(m.cubierto); est='debe '+fmt(m.falta); tenue=false; }
+  else {
+    const primerAdelanto=m.aplic.find(a=>a.tipo==='adelanto');
+    meta=acordado+' · '+(m.tarde?('cubierto el '+escapeHtml(fechaPapa(m.cubiertoEl))+', tarde')
+      :primerAdelanto&&m.aplic.every(a=>a.tipo==='adelanto')?('cubierto con el adelanto de '+escapeHtml(nombreMes(primerAdelanto.dep.k)))
+      :('completo el '+escapeHtml(fechaPapa(m.cubiertoEl))));
+    est='completo';
+  }
+  const ajustes=m.ajustes.filter(d=>d.monto<0).map(d=>'<div class="papa-dep"><div>'+escapeHtml(fechaPapa(d.ms))+quienTxt(d.quien)+' · ajuste</div><div class="papa-dep-m">−'+fmt(-d.monto)+'</div></div>').join('');
+  return '<div class="papa-mes"><div class="papa-mes-cab"><div><div class="item-cat">'+escapeHtml(nombreMes(m.k))+'</div>'+(meta?'<div class="item-meta">'+meta+'</div>':'')+'</div>'+
+    '<div class="papa-est'+(tenue?' tenue':'')+'">'+est+'</div></div>'+m.aplic.map(filaDepositoPapa).join('')+ajustes+'</div>';
+}
+function renderPestanaPapa(){
+  const el=document.getElementById('papa-libro');
+  if(!el||!document.getElementById('page-papa').classList.contains('active')) return;
+  // sin señal y con la copia incompleta no se sabe el monto acordado (casa/metas): se dice, no se promete que ya sale
+  if(!datosCargados){ el.innerHTML='<div class="empty-state" id="papa-espera">'+(navigator.onLine===false?'sin conexión: la cuenta de papá sale cuando vuelva la señal':'calculando...')+'</div>'; return; }
+  const enBandeja=depositosEnBandeja();
+  const bandejaTxt=(enBandeja.espera
+    ? 'En este teléfono '+(enBandeja.espera===1?'hay 1 depósito esperando':'hay '+enBandeja.espera+' depósitos esperando')+' señal: no cuentan hasta subir.'
+    : 'Un depósito capturado sin señal no cuenta hasta subir.')+
+    (enBandeja.revisar?' '+(enBandeja.revisar===1?'1 depósito necesita':enBandeja.revisar+' depósitos necesitan')+' revisión (en movimientos).':'');
+  // la app se puede quedar abierta días: si no se leyó hoy, también dice qué día
+  const dLeido=new Date(ingresosLeidosEn);
+  const leido=cargaDesdeCache||!ingresosLeidosEn ? 'copia de este teléfono, sin confirmar'
+    : 'actualizado '+(dLeido.toDateString()===new Date().toDateString()?'':dLeido.toLocaleDateString('es-MX',{day:'numeric',month:'short'})+', ')+dLeido.toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'});
+  const barra='<div class="papa-barra"><div class="item-meta" id="papa-leido" style="margin-top:0">'+escapeHtml(leido)+'</div>'+
+    '<button type="button" class="papa-act" id="papa-actualizar" onclick="actualizarPapa()"'+(papaLeyendo?' disabled':'')+'>'+(papaLeyendo?'actualizando...':'actualizar')+'</button></div>';
+  const registrar='<button type="button" class="btn btn-purple" id="papa-registrar" onclick="irDepositoPapa()">+ registrar un depósito de papá</button>';
+  const L=libroPapa();
+  if(!L){
+    // el mismo mensaje de siempre: sin historial de montos la cuenta todavía no existe
+    const txt=state.aportes.length
+      ? ('la cuenta empieza en '+nombreMes(state.aporteInicio||state.aportes[0].desde))
+      : 'todavía no se lleva lo que sobra o falta entre meses: guarden el monto en perfil';
+    el.innerHTML=barra+'<div class="panel"><div class="empty-state" id="papa-sin-cuenta">'+escapeHtml(txt)+'</div>'+
+      '<div style="text-align:center"><button type="button" class="papa-liga" onclick="editarAporte()">ir a perfil ›</button></div></div>'+registrar+
+      '<div class="papa-chica">'+escapeHtml(bandejaTxt)+'</div>';
+    return;
+  }
+  // ── lo de hoy ──
+  const sinConfirmar=cargaDesdeCache?'<span class="sus-est" id="papa-sin-confirmar">sin confirmar</span>':'';
+  let etiqueta='papá nos debe', chip='', cifra=fmt(L.debe), sub;
+  if(L.debe>0){
+    chip='<span class="sus-est">por llegar</span>';
+    sub=(L.mesesDebe.length?'De meses que ya cerraron ('+escapeHtml(listaMeses(L.mesesDebe))+'). ':'')+'Es lo que falta por llegar: no está en sus cuentas y no cuenta en el patrimonio.';
+  } else if(L.aFavor>0){
+    etiqueta='a favor de papá'; cifra=fmt(L.aFavor);
+    sub='Se descuenta de '+escapeHtml(nombreMes(L.mesSig))+'. Ese dinero ya está en sus cuentas: a favor solo quiere decir que reduce lo que le toca el mes que sigue.';
+  } else if(L.adelantoPrevio>0){
+    sub='Al corriente. Trae '+fmt(L.adelantoPrevio)+' a favor que ya se descuentan de '+escapeHtml(nombreMes(L.actual))+'.';
+  } else sub='Al corriente: de los meses que ya cerraron no falta nada.';
+  const hero='<div class="grand-total-deuda papa-hero" id="papa-hero"><div class="label">'+etiqueta+chip+sinConfirmar+'</div>'+
+    '<div class="amount" id="papa-cifra">'+cifra+'</div><div class="sub">'+sub+
+    (cargaDesdeCache?' Es la copia de este teléfono: falta confirmarla con el servidor.':'')+'</div></div>';
+  // ── el mes en curso ──
+  const M=L.mes, hoy=new Date();
+  const diasRest=Math.round((new Date(hoy.getFullYear(),hoy.getMonth()+1,1).getTime()-new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()).getTime())/86400000);
+  const nombreAct=MESES[hoy.getMonth()];
+  const pct=M.cuota>0?Math.max(0,Math.min(100,M.cubierto/M.cuota*100)):0;
+  const notas=[];
+  const delAdelanto=M.aplic.filter(a=>a.tipo==='adelanto').reduce((s,a)=>s+Math.round(a.monto*100),0)/100;
+  if(delAdelanto>0) notas.push('Incluye '+fmt(delAdelanto)+' que dio de más antes.');
+  L.depositos.filter(d=>d.k===L.actual&&d.repartos.some(r=>r.k!==L.actual)).forEach(d=>{
+    const fuera=d.repartos.filter(r=>r.k!==L.actual);
+    const a=fuera.map(r=>r.k), parteC=fuera.reduce((s,r)=>s+Math.round(r.monto*100),0);
+    // si solo una parte se fue a meses viejos, se dice cuánto; no "todo el depósito"
+    notas.push(parteC>=Math.round(d.monto*100)
+      ? 'El depósito del '+escapeHtml(fechaPapa(d.ms))+' ('+fmt(d.monto)+') se fue a '+escapeHtml(listaMeses(a))+', que era lo más viejo sin cubrir.'
+      : 'Del depósito del '+escapeHtml(fechaPapa(d.ms))+' ('+fmt(d.monto)+'), '+fmt(parteC/100)+' se fue a '+escapeHtml(listaMeses(a))+', que era lo más viejo sin cubrir.');
+  });
+  if(M.cuota>0&&M.falta>0) notas.push('Lo que falte de '+escapeHtml(nombreAct)+' no cuenta como deuda hasta que cierre el mes.');
+  const curso=M.cuota>0
+    ? '<div class="resumen-bar" style="margin-bottom:0"><div class="bar-header"><span class="bar-label">cubierto '+fmt(M.cubierto)+' de '+fmt(M.cuota)+'</span>'+
+        '<span class="bar-amt">'+(M.falta>0?'faltan '+fmt(M.falta):'completo')+'</span></div>'+
+      '<div class="bar-track" style="height:6px"><div class="bar-fill" style="width:'+pct.toFixed(1)+'%"></div></div></div>'
+    : '<div class="item-meta" style="margin-top:0">este mes no le toca nada.</div>';
+  const enCurso='<div class="section-title">'+escapeHtml(nombreAct)+', en curso · quedan '+diasRest+(diasRest===1?' día':' días')+'</div>'+
+    '<div class="panel" id="papa-curso">'+curso+notas.map(t=>'<div class="papa-chica">'+t+'</div>').join('')+'</div>';
+  // ── mes por mes, del más nuevo al más viejo ──
+  const [yI,mI]=L.inicio.split('-').map(Number);
+  const antes=mesKey(new Date(yI,mI-2,1));
+  const extras=[];
+  if(L.previos) extras.push(L.previos===1?'hay 1 depósito de antes que no cuenta':'hay '+L.previos+' depósitos de antes que no cuentan');
+  const pie='<div class="papa-mes papa-mes-cab" id="papa-antes"><div class="item-meta" style="margin-top:0">'+escapeHtml(nombreMes(antes))+' y antes: no se lleva la cuenta'+(extras.length?(' ('+extras.join(', ')+')'):'')+'</div>'+
+    '<button type="button" class="papa-liga" style="flex-shrink:0" onclick="editarAporte()">empezar antes ›</button></div>';
+  const futuros=L.futuros?'<div class="papa-chica">'+(L.futuros===1?'Hay 1 depósito con fecha de un mes que no llega: cuenta cuando llegue.':'Hay '+L.futuros+' depósitos con fecha de un mes que no llega: cuentan cuando llegue.')+'</div>':'';
+  const lista='<div class="section-title">mes por mes</div><div class="panel" id="papa-meses">'+L.meses.slice().reverse().map(filaMesPapa).join('')+pie+'</div>';
+  const chica='<div class="papa-chica" id="papa-letra">Se calcula con los ingresos «'+escapeHtml(CAT_PAPA)+'» que tiene este teléfono: si otro registró algo, toca actualizar. '+escapeHtml(bandejaTxt)+'</div>';
+  el.innerHTML=barra+'<div class="papa-grid"><div class="sec">'+hero+enCurso+registrar+'</div><div class="sec">'+lista+futuros+chica+'</div></div>';
+}
+// Lleva a la forma de ingresos de siempre: la pestaña no escribe y no tiene forma propia
+casaGlobal.irDepositoPapa = function() {
+  showPage('movimientos');
+  movSub('registrar');
+  setMovTipo('ingreso');
+  const sel=document.getElementById('ingreso-cat');
+  if(sel) sel.value=CAT_PAPA;
+  setTimeout(()=>{
+    document.getElementById('form-ingreso-wrap')?.scrollIntoView({block:'start',behavior:'smooth'});
+    document.getElementById('ingreso-monto')?.focus({preventScroll:true});
+  },60);
+};
+// Vuelve a leer los ingresos, con la misma consulta de la carga. Solo lee. No usa render(): ese puede
+// guardar la foto del día, y esta pestaña no escribe nada. Nunca pisa una operación de dinero: si hay una en
+// vuelo, o terminó mientras se leía, lo leído puede ser de antes de ella, así que se tira y se lee de nuevo.
+let papaLeyendo=false;
+let PLAZO_LECTURA_PAPA=15000;
+function repintarTrasIngresos(){
+  const activa=p=>document.getElementById('page-'+p).classList.contains('active');
+  refrescar(renderPapa, renderResumenCorto, renderScore, renderBandeja, render,
+    ()=>{ if(activa('movimientos')) renderMovimientos(); },
+    ()=>{ if(activa('resumen')) renderResumen(); });
+}
+async function releerIngresosPapa(manual){
+  if(papaLeyendo||!datosCargados) return;
+  if(navigator.onLine===false){ if(manual) showToast('sin conexión: sigue la copia de este teléfono'); return; }
+  // se encola en el mismo lugar que los snapshots: al soltar el candado se vuelve a leer
+  const alTerminar=()=>{ snapsPendientes.set('papa:ingresos',{datos:null,aplica:()=>{},pinta:()=>{ releerIngresosPapa(manual); }}); };
+  if(dineroOcupado){ alTerminar(); if(manual) showToast('hay una operación en curso: actualizo al terminar'); return; }
+  // con señal pero con la carga de la copia local (arrancó sin red): la carga completa es la que confirma todo, la misma del botón «reintentar» de la banda
+  if(cargaDesdeCache){
+    if(!manual) return;
+    papaLeyendo=true; refrescar(renderPestanaPapa);
+    try{ await window.reintentarSync(); }
+    catch(e){ console.error('releerIngresosPapa/reintentarSync',e); }
+    finally{ papaLeyendo=false; refrescar(renderPestanaPapa); }
+    return;
+  }
+  papaLeyendo=true; refrescar(renderPestanaPapa);
+  try{
+    for(let i=0;i<3;i++){
+      const g=genDinero;
+      // plazo: una lectura que nunca contesta no deja el botón colgado. Si llega tarde, ya nadie la espera: se tira
+      // (nunca se aplica fuera de las revisiones de abajo; el siguiente «actualizar» lee de nuevo)
+      let reloj;
+      const lectura=getDocs(query(collection(db,C_INGRESOS), orderBy('fecha','desc')));
+      const snap=await Promise.race([lectura,new Promise(res=>{ reloj=setTimeout(()=>res(null),PLAZO_LECTURA_PAPA); })]);
+      clearTimeout(reloj);
+      if(!snap){ lectura.catch(()=>{}); if(manual) showToast('tarda demasiado: revisa tu conexión y vuelve a intentar'); return; }
+      if(snap.metadata.fromCache){ if(manual) showToast('sin conexión: sigue la copia de este teléfono'); return; }
+      if(dineroOcupado){ alTerminar(); return; }
+      if(genDinero!==g) continue;
+      const ordFecha=(a,b)=>(String(b.fecha||'')+'|'+String(b.creado||'')).localeCompare(String(a.fecha||'')+'|'+String(a.creado||''));
+      // los depósitos que esta sesión confirmó hace poco se conservan aunque esta lectura no los traiga
+      const un=ingresosConRecientes(snap.docs.map(d=>({id:d.id,...d.data()})),ordFecha);
+      state.ingresos=un.lista;
+      // si faltó alguno reciente no es una lectura buena: no se marca como leída y la siguiente visita relee
+      ingresosPorRelear=un.faltan>0;
+      if(!un.faltan) ingresosLeidosEn=Date.now();
+      papaLeyendo=false;
+      repintarTrasIngresos();
+      if(manual) showToast(un.faltan?'un depósito reciente aún no aparece en el servidor: vuelve a actualizar en un momento':'depósitos al día');
+      return;
+    }
+    if(manual) showToast('hubo movimientos mientras leía: vuelve a intentar');
+  }catch(e){
+    console.error('releerIngresosPapa',e);
+    if(manual) showToast('no se pudo actualizar: revisa tu conexión');
+  }finally{ papaLeyendo=false; refrescar(renderPestanaPapa); }
+}
+casaGlobal.actualizarPapa = () => releerIngresosPapa(true);
+// Perfil: historial de montos; rellenar=true pone en los campos el monto vigente y el mes actual
+function renderAporte(rellenar){
+  const hist=document.getElementById('aporte-historial'); if(!hist) return;
+  // el ojo de privacidad puede activarse con el Perfil abierto: el campo tampoco enseña el monto
+  if(modoPrivado){ const i=document.getElementById('aporte-monto'); i.value=''; i.placeholder='oculto en modo privado'; }
+  if(!datosCargados){ hist.innerHTML=''; return; }
+  if(rellenar){
+    const k=mesKey(new Date()), cuota=cuotaDe(k);
+    const inp=document.getElementById('aporte-monto');
+    const vig=montoVigente();   // sin monto acordado el campo queda vacío: nada que se guarde sin querer
+    inp.value=modoPrivado||vig===null?'':String(vig);
+    inp.placeholder=modoPrivado?'oculto en modo privado':'ej. 10000';
+    document.getElementById('aporte-desde').value=k;
+  }
+  if(!state.aportes.length){
+    const vig=montoVigente();
+    hist.innerHTML='<div class="item-meta" style="margin-top:12px;line-height:1.5">'+(vig!==null
+      ? 'Hoy se usan '+fmt(vig)+' al mes y cada mes arranca de cero. Al guardar, la cuenta de lo que sobra o falta empieza a llevarse desde el mes que pongan.'
+      : 'Todavía no hay un monto acordado. Al guardar uno, la cuenta de lo que sobra o falta empieza a llevarse desde el mes que pongan.')+'</div>';
+    return;
+  }
+  const c=cuentaPapa();
+  const est=c?estadoPapa(c):null;
+  hist.innerHTML=(est?'<div class="item-row"><div><div class="item-cat">cómo van</div><div class="item-meta">'+escapeHtml(est.sub)+'</div></div><div style="font-weight:600;white-space:nowrap">'+fmt(est.monto)+'</div></div>':'')+
+    '<div class="item-meta" style="margin:12px 0 4px">la cuenta se lleva desde '+escapeHtml(nombreMes(c?c.inicio:(state.aporteInicio||state.aportes[0].desde)))+
+    ' · <button type="button" class="del-btn" style="font-size:12px;color:var(--accent);padding:2px 0" onclick="cambiarInicioAporte()">empezar en el mes escrito arriba</button></div>'+
+    state.aportes.slice().reverse().map(a=>`<div class="item-row"><div><div class="item-cat">desde ${escapeHtml(nombreMes(a.desde))}</div></div><div style="font-weight:600;white-space:nowrap">${fmt(a.monto)}</div></div>`).join('');
+}
+// el botón "cambiar monto" de Inicio ya no usa prompt(): lleva a la sección del perfil
+casaGlobal.editarAporte = function() {
+  showPage('perfil');
+  setTimeout(()=>{
+    document.getElementById('aporte-titulo')?.scrollIntoView({block:'start',behavior:'smooth'});
+    document.getElementById('aporte-monto')?.focus({preventScroll:true});
+  },60);
+};
+let aporteGuardando=false;
+casaGlobal.guardarAporte = async function() {
+  if(aporteGuardando) return;
+  if(!requiereQuien()) return;
+  if(!datosCargados){ showToast(msgFalloDinero()); return; }
+  const tMonto=document.getElementById('aporte-monto').value.trim();
+  const desde=document.getElementById('aporte-desde').value.trim();
+  if(!/^[0-9]+(\.[0-9]{1,2})?$/.test(tMonto)){ showToast('monto no válido'); return; }
+  const monto=Math.round(parseFloat(tMonto)*100)/100;
+  if(!Number.isFinite(monto)||monto<0){ showToast('monto no válido'); return; }
+  if(!RE_MES.test(desde)||desde<'2020-01'){ showToast('mes no válido: usa AAAA-MM, por ejemplo '+mesKey(new Date())); return; }
+  if(desde>mesKey(new Date())){ showToast('solo meses que ya empezaron'); return; }
+  const btn=document.getElementById('aporte-btn');
+  aporteGuardando=true; if(btn) btn.disabled=true;
+  try{
+    const ref=doc(db,NS,'metas');
+    // transacción: se relee el historial de la nube para no pisar lo que guardó otro teléfono
+    const res=await runTransaction(db, async tx=>{
+      const snap=await tx.get(ref);
+      const md=snap.exists()?(snap.data()||{}):{};
+      const lista=saneaAportes(md.aportes).filter(a=>a.desde!==desde);
+      lista.push({desde,monto}); lista.sort((x,y)=>x.desde<y.desde?-1:1);
+      // el primer guardado fija desde cuándo se lleva la cuenta; los siguientes no lo mueven
+      const inicio=(typeof md.aporteInicio==='string'&&RE_MES.test(md.aporteInicio))?md.aporteInicio:desde;
+      const vigente=lista[lista.length-1].monto;
+      tx.set(ref,{aportes:lista,aporteInicio:inicio,aporteMensual:vigente},{merge:true});
+      return {lista,inicio,vigente};
+    });
+    state.aportes=res.lista; state.aporteInicio=res.inicio; state.aporteMensual=res.vigente;
+    setSyncDot('ok'); refrescar(renderPapa, ()=>renderAporte(false));
+    showToast(desde<res.inicio
+      ? ('guardado, pero la cuenta se lleva desde '+nombreMes(res.inicio)+': para contar desde antes, usa «empezar en el mes escrito arriba»')
+      : ('aportación: '+fmt(monto)+' desde '+nombreMes(desde)));
+  }catch(e){
+    console.error('guardarAporte',e); setSyncDot('err');
+    showToast('no se pudo guardar — revisa tu conexión');
+  }finally{ aporteGuardando=false; if(btn) btn.disabled=false; }
+};
+
+casaGlobal.cambiarInicioAporte = async function() {
+  if(aporteGuardando) return;
+  if(!requiereQuien()) return;
+  if(!datosCargados){ showToast(msgFalloDinero()); return; }
+  const desde=document.getElementById('aporte-desde').value.trim();
+  if(!RE_MES.test(desde)||desde<'2020-01'){ showToast('escribe arriba el mes, AAAA-MM, por ejemplo '+mesKey(new Date())); return; }
+  if(desde>mesKey(new Date())){ showToast('solo meses que ya empezaron'); return; }
+  if(state.aportes.length&&desde<state.aportes[0].desde){ showToast('antes de '+nombreMes(state.aportes[0].desde)+' no hay monto guardado: guarda primero el monto de ese mes'); return; }
+  aporteGuardando=true;
+  try{
+    await setDoc(doc(db,NS,'metas'),{aporteInicio:desde},{merge:true});
+    state.aporteInicio=desde;
+    setSyncDot('ok'); refrescar(renderPapa, ()=>renderAporte(false));
+    showToast('la cuenta se lleva desde '+nombreMes(desde));
+  }catch(e){
+    console.error('cambiarInicioAporte',e); setSyncDot('err');
+    showToast('no se pudo guardar — revisa tu conexión');
+  }finally{ aporteGuardando=false; }
+};
+
+// </casa-papa>
 window.showPage = function(p, arriba) {
   const antes = document.querySelector('.page.active');
   if (antes) scrollPorPagina[antes.id.replace('page-','')] = window.scrollY;
@@ -10147,8 +10928,9 @@ window.showPage = function(p, arriba) {
   if(p==='calendario'){ calOffset=0; calDia=null; try{ renderCalendario(); }catch(e){ console.error('calendario',e); } } else calVaciar();
   if(p==='movimientos'){ renderMovimientos(); if(movSubActual==='cats') renderCategorias(); if(movSubActual==='sus') renderSuscripciones(); }
   if(p==='deudas') renderDeudas();
+  if(CASA&&p==='papa'){ renderPestanaPapa(); if(Date.now()-ingresosLeidosEn>60000||ingresosPorRelear) releerIngresosPapa(false); }
   if(p==='noticias') abrirNoticias(); // carga perezosa: cache primero, refresco si esta viejo
-  if(p==='perfil'){ renderPerfil(); renderScore(); renderDecisiones(); if(perfilSubActual!=='perfil') perfilSub(perfilSubActual); }
+  if(p==='perfil'){ renderPerfil(); renderScore(); renderDecisiones(); if(CASA) renderAporte(true); if(perfilSubActual!=='perfil') perfilSub(perfilSubActual); }
   // el calendario abre arriba: vuelve al mes en curso, y la altura de la vez anterior era de otro mes
   window.scrollTo(0, arriba || p==='calendario' ? 0 : (scrollPorPagina[p] || 0));
 };
@@ -10867,6 +11649,7 @@ window.pagarTotal=k=>{
   ctaEnfocar(c.fuente);   // (28-nov-2026) a los botones de cuenta (el select ya no se ve)
 };
 function render() {
+  if (CASA) { try { renderPapa(); } catch(e) { console.error('papa', e); } }
   try { fijarDeudasTj(); pintarMesesTarjeta(); } catch(e) { console.error('meses',e); }   // (19-nov-2026) una mensualidad que cae con la app abierta
   try { refrescarSinUso(); } catch(e) { console.error('sin uso',e); }
   try { refrescarBolsa(); } catch(e) { console.error('bolsa sin uso',e); }
@@ -12662,6 +13445,8 @@ async function guardarEnTelefono(tipo, id, mov, dudoso, uidCaptura) {
   // (18-nov-2026) la subcategoria viaja por la bandeja. Campo opcional: no sube B_VERSION; una version vieja de la app lo ignora
   // y sube el movimiento sin subcategoria. credito/interes NO viajan: el pago de un credito exige señal (ver pagarCredito)
   if (typeof mov.sub === 'string' && mov.sub) c.sub = mov.sub;
+  // (5-dic-2026) la casa: quien lo capturo sube tal cual, aunque despues se elija a otro en este telefono
+  if (CASA) { if (QUIENES.includes(mov.registradoPor)) c.registradoPor = mov.registradoPor; if (tipo === 'ingreso') c.dePapa = mov.dePapa === true; }
   try { await guardarComando(c); }
   catch(e) {
     if (e && e.name === 'ConstraintError') { showToast('ese movimiento ya estaba guardado en tu teléfono'); return true; }
@@ -12739,6 +13524,13 @@ async function subirComando(c) {
                       : {cat:c.cat, monto:c2(c.monto), nota:c.nota || '', destino:c.cuenta, fecha:c.fecha, creado:c.creado};
   if (fx) Object.assign(mov, {montoOrig:c2(fx.montoOrig), moneda:fx.moneda, tc:fx.tc, tcFecha:fx.tcFecha});
   const sub = txtCortoG(c.sub, 40); if (sub) mov.sub = sub;   // (18-nov-2026) opcional: solo si es texto no vacio
+  if (CASA) {
+    // (5-dic-2026) sin quien valido en el comando, se sella con quien tiene elegido este aparato; solo sin nadie elegido va a revisar
+    const quienCmd = QUIENES.includes(c.registradoPor) ? c.registradoPor : quienSoy();
+    if (!quienCmd) return {negocio:'no se sabe quién lo registró: elige quién está registrando (el nombre arriba) y vuelve a intentar'};
+    mov.registradoPor = quienCmd;
+    if (!esGasto) mov.dePapa = typeof c.dePapa === 'boolean' ? c.dePapa : catPapa(c.cat);
+  }
   const plan = fx ? planAltaX(ref, mov, esGasto) : esGasto ? planAltaGasto(ref, mov) : planAltaIngreso(ref, mov);
   plan.requerirAusentes = [ref];
   let res;
@@ -12958,6 +13750,7 @@ document.addEventListener('visibilitychange', () => {
 // Valida, muta, guarda con batch atomico y revierte si falla. Cada formulario
 // limpia sus propios inputs SOLO si esta funcion regresa true.
 async function altaGasto(cat,monto,nota,fuente,btn,fecha,extra) {
+  if(!requiereQuien()) return false;
   if(!Number.isFinite(monto)||monto<=0){showToast('ingresa un monto válido');return false;}
   if(!FUENTES_GASTO.includes(fuente)){showToast('fuente no válida');return false;}
   if(dineroOcupado){showToast('espera, hay otra operación en curso');return false;}
@@ -12971,6 +13764,7 @@ async function altaGasto(cat,monto,nota,fuente,btn,fecha,extra) {
   // se afecta hoy en ambos casos (ver fechaMovOpcional)
   const creado=new Date().toISOString();
   const gasto={cat,monto:m,nota,fuente,fecha:fecha||creado,creado};
+  sellarQuien(gasto);
   // vinculo con la suscripcion que lo origino: asi 'ya se pago este mes' no se adivina.
   // Solo se acepta ESE campo: 'extra' nunca puede pisar monto, cuenta ni categoria.
   if(extra&&typeof extra.suscripcion==='string') gasto.suscripcion=extra.suscripcion.slice(0,24);
@@ -13705,7 +14499,7 @@ window.setMovPeriodo = p => {
 };
 window.cambiarPeriodoMov = d => { movOffset+=d; renderMovimientos(); };
 // (17-nov-2026) mas filtros: cuenta (la de "pagado con" o "entra a"), categoria y buscar en la nota o por monto
-const movFiltros={cuenta:'', cat:'', q:''};
+const movFiltros={cuenta:'', cat:'', q:'', quien:''};   // quien: solo en la casa (el select solo existe con CFG.casa)
 const ICONO_EDITAR='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>';
 const ICONO_BORRAR='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const movNorm=t=>String(t==null?'':t).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/\s+/g,' ').trim();
@@ -13739,6 +14533,8 @@ function movCoincide(m) {
   }
   }
   if(f.cat&&catFV(it.cat)!==f.cat) return false;
+  // (5-dic-2026) la casa: quien lo registro ('x' = sin nombre: lo de antes de elegir quien)
+  if(f.quien){ const r=m.tipo==='cambio'?it.quien:it.registradoPor; if(f.quien==='x'?QUIENES.includes(r):r!==f.quien) return false; }
   if(f.q){
     // en privado no se busca por monto: teclear cifras y ver que renglon sale descubriria el importe
     const q=movNorm(f.q), b=modoPrivado?null:movMontoBuscado(f.q);
@@ -13748,7 +14544,7 @@ function movCoincide(m) {
   }
   return true;
 }
-const movFiltrosActivos=()=>(movFiltros.cuenta?1:0)+(movFiltros.cat?1:0)+(movFiltros.q.trim()?1:0);
+const movFiltrosActivos=()=>(movFiltros.cuenta?1:0)+(movFiltros.cat?1:0)+(movFiltros.q.trim()?1:0)+(movFiltros.quien?1:0);
 window.toggleMovMas = () => {
   const b=document.getElementById('mov-mas-btn'), c=document.getElementById('mov-mas'); if(!b||!c) return;
   // la clase open va junto con hidden: un escucha global de clics recalcula aria-expanded con ella (ver aria-controls)
@@ -13759,7 +14555,7 @@ window.setMovFiltroCampo = (k, v) => { if(!(k in movFiltros)) return; movFiltros
 let movBuscaT=0;
 window.buscarMov = v => { clearTimeout(movBuscaT); movBuscaT=setTimeout(()=>{ movFiltros.q=String(v||'').slice(0,60); renderMovimientos(); },150); };
 window.quitarFiltrosMov = () => {
-  clearTimeout(movBuscaT); movFiltros.cuenta=''; movFiltros.cat=''; movFiltros.q='';
+  clearTimeout(movBuscaT); movFiltros.cuenta=''; movFiltros.cat=''; movFiltros.q=''; movFiltros.quien='';
   const q=document.getElementById('mov-f-buscar'); if(q) q.value='';
   renderMovimientos();
   const b=document.getElementById('mov-mas-btn'); if(b) b.focus();
@@ -13795,6 +14591,8 @@ function pintarFiltrosMov() {
   if(i){ (state.catsIngreso||[]).forEach(ponK); state.ingresos.forEach(x=>ponK(x.cat)); }
   ponK(movFiltros.cat);
   opciones(selK, cats.map(c=>[c,c]), TXT_TODAS_CATS, movFiltros.cat);
+  const selQ=document.getElementById('mov-f-quien');
+  if(selQ) opciones(selQ, [...QUIENES.map(q=>[q,q]), ['x','sin nombre (antes de elegir quién)']], 'todos', movFiltros.quien);
   const nAct=movFiltrosActivos(), badge=document.getElementById('mov-mas-n');
   if(badge){ badge.textContent=nAct?String(nAct):''; badge.hidden=!nAct; }
   const bt=document.getElementById('mov-mas-btn');
@@ -13953,7 +14751,7 @@ function tituloNeutro(m) {
 function renglonNeutro(m) {
   if(m.tipo==='pago') return renglonPagoTarjeta(m);
   if(m.tipo==='cambio'){
-    const c=m.it, meta=metaCambio(c).filter(Boolean).map(x=>escapeHtml(String(x))).join(' · ');
+    const c=m.it, meta=[...metaCambio(c), CASA&&QUIENES.includes(c.quien)?'lo hizo '+c.quien:''].filter(Boolean).map(x=>escapeHtml(String(x))).join(' · ');
     return `<div class="item-row mov-row mov-neutro mov-cambio" data-cambio="${escapeHtml(c.t)}"><div><div class="item-cat">${escapeHtml(tituloCambio(c))}</div><div class="item-meta">${meta}</div></div><div class="mov-amt item-amt-pago">${montoCambio(c)}</div><div class="mov-acc mov-acc-vacia" aria-hidden="true"></div></div>`;
   }
   const it=m.it, ef=m.tipo==='persona'?DEUDA_TIPOS[it.tipo]:null;
@@ -13962,7 +14760,7 @@ function renglonNeutro(m) {
   const tjP=ef&&DEUDA_TARJETAS.includes(it.cuenta);
   const sgP=ef&&!tjP&&it.cuenta&&it.cuenta!=='externo'?(ef.cuenta<0?'−':'+'):'';
   const cta=ef?(it.cuenta==='externo'?'sin mover tus cuentas':tjP?'con '+(CUENTAS[it.cuenta]||'tu tarjeta')+', subió lo que le debes':(ef.cuenta<0?'salió de ':'entró a ')+(nombreCuenta(it.cuenta)||'otra cuenta')):'';
-  const meta=[m.tipo==='persona'&&it.subcat?it.subcat:'',it.nota||'',cta,m.tipo==='transf'?'entre tus cuentas, no cuenta como gasto':'no cuenta como gasto ni ingreso'].filter(Boolean).map(escapeHtml).join(' · ');
+  const meta=[m.tipo==='persona'&&it.subcat?it.subcat:'',it.nota||'',cta,CASA&&QUIENES.includes(it.registradoPor)?'lo registró '+it.registradoPor:'',m.tipo==='transf'?'entre tus cuentas, no cuenta como gasto':'no cuenta como gasto ni ingreso'].filter(Boolean).map(escapeHtml).join(' · ');
   const monto=m.tipo==='transf'?textoMontoTransfer(it):sgP+fmt(it.monto);
   // (23-nov-2026) la transferencia de una compra o venta de acciones lleva "deshacer" (deshacerOpStock decide si se puede)
   const delOp=m.tipo==='transf'&&typeof it.opId==='string'&&/^[A-Za-z0-9_-]{1,64}$/.test(it.opId)?`<button type="button" class="del-btn del-x" aria-label="deshacer esta operación de bolsa" title="deshacer" onclick="deshacerOpStock('${it.opId}')">${ICONO_BORRAR}</button>`:'';
@@ -13975,7 +14773,7 @@ function renglonPagoTarjeta(m) {
   // la nota automática de las transferencias ya dice de dónde salió: no repetirlo
   const esCargo=it.tipo==='cargo';
   const desde=!esCargo&&cta&&!it.nota.includes(cta)?'desde '+cta:'';
-  const meta=[it.nota||'',desde,esCargo?'subió lo que debes, no cuenta como gasto':'no cuenta como gasto'].filter(Boolean).map(escapeHtml).join(' · ');
+  const meta=[it.nota||'',desde,CASA&&QUIENES.includes(it.registradoPor)?'lo registró '+it.registradoPor:'',esCargo?'subió lo que debes, no cuenta como gasto':'no cuenta como gasto'].filter(Boolean).map(escapeHtml).join(' · ');
   // (23-nov-2026) un cargo o un pago de tarjeta ya se puede deshacer (antes no habia forma de corregir un monto o una cuenta equivocados)
   const del=it.id&&/^[A-Za-z0-9_-]{1,64}$/.test(it.id)?`<button type="button" class="del-btn del-x" aria-label="deshacer ${esCargo?'este cargo':'este pago'}" title="deshacer" onclick="deshacerMovTarjeta('${m.tarjeta}','${it.id}')">${ICONO_BORRAR}</button>`:'';
   return `<div class="item-row mov-row mov-neutro"><div><div class="item-cat">${esCargo?'cargo a':'pago de'} ${escapeHtml(nomCta(m.tarjeta)||'tarjeta')}</div><div class="item-meta">${meta}</div></div><div class="mov-amt item-amt-pago">${esCargo?'+':''}${fmt(it.monto)}</div>${del?`<div class="mov-acc">${del}</div>`:'<div class="mov-acc mov-acc-vacia" aria-hidden="true"></div>'}</div>`;
@@ -14061,7 +14859,7 @@ function renglonMov(m) {
   const crMov=tituloCreditoMov(m);
   const catTxt=crMov?escapeHtml(catFV(it.cat))+(it.sub?' · '+escapeHtml(String(it.sub)):'')
     :escapeHtml(catFV(it.cat))+(it.sub?'<span class="mov-sub"> · '+escapeHtml(String(it.sub))+'</span>':'');
-  const meta=[it.nota?escapeHtml(it.nota):'',crMov?catTxt:'',cuenta].filter(Boolean).join(' · ')+marcaMs+marcaCr+marca;
+  const meta=[it.nota?escapeHtml(it.nota):'',crMov?catTxt:'',cuenta,quienEtq(it.registradoPor)].filter(Boolean).join(' · ')+marcaMs+marcaCr+marca;
   return`<div class="item-row mov-row"><div><div class="item-cat">${crMov?escapeHtml(crMov):catTxt}</div><div class="item-meta">${meta}</div></div><div class="mov-amt ${esGasto?'item-amt-neg':'item-amt-pos'}">${esGasto?'−':'+'}${fmtMov(it)}</div><div class="mov-acc">${edit}${del}</div></div>`;
 }
 function renderMovimientos() {
@@ -14429,7 +15227,7 @@ window.editarMovimiento = function(tipo, id) {
   const campo = campoCuentaDe(tipo);
   // visto = lo que ESTA pantalla leyo al abrir (valores crudos, sin normalizar): al guardar solo se
   // mandan los campos que el usuario cambio respecto a esto, y el servidor verifica que no cambiaron
-  editMov={tipo,id,cuenta:it[campo],opener:document.activeElement,visto:{monto:it.monto,[campo]:it[campo],cat:it.cat,nota:it.nota,fecha:it.fecha,sub:it.sub}};
+  editMov={tipo,id,cuenta:it[campo],opener:document.activeElement,visto:{monto:it.monto,[campo]:it[campo],cat:it.cat,nota:it.nota,fecha:it.fecha,sub:it.sub,...(CASA&&tipo==='ingreso'?{dePapa:it.dePapa}:{})}};
   const cats = (tipo==='gasto'?state.catsGasto:state.catsIngreso)||[];
   // si su categoria ya no esta en la lista (renombrada o borrada) se antepone, para
   // no perderla en silencio al abrir el select
@@ -14632,6 +15430,8 @@ window.guardarEdicionMov = async function() {
     // Si otro aparato cambio ESE campo o borro el documento, aborta sin escribir ni resucitarlo.
     const campos={}, previos={};
     if(cambiaCat){ campos.cat=cat; previos.cat=visto.cat; }
+    // (5-dic-2026) casa: cambiarle la categoria a un ingreso vuelve a decidir si cuenta para papa (como la app vieja)
+    if(cambiaCat&&CASA&&tipo==='ingreso'){ campos.dePapa=catPapa(cat); previos.dePapa=visto.dePapa; }
     if(cambiaNota){ campos.nota=nota; previos.nota=visto.nota; }
     if(cambiaFecha){ campos.fecha=fecha; previos.fecha=visto.fecha; }
     if(cambiaSub){ campos.sub=sub; previos.sub=visto.sub; }
@@ -14703,6 +15503,7 @@ window.guardarEdicionMov = async function() {
   // banderas del Atajo (undefined===undefined pasa) y cada campo de metadatos que se va a cambiar
   const iguales={monto:m1, [campo]:ctaVieja, pendiente:antesConfirmar.pendiente, aplicadoSaldo:antesConfirmar.aplicadoSaldo};
   if(cambiaCat){ datos.cat=cat; iguales.cat=visto.cat; }
+  if(cambiaCat&&CASA&&tipo==='ingreso'){ datos.dePapa=catPapa(cat); iguales.dePapa=visto.dePapa; }   // (5-dic-2026) ver la edicion ligera
   if(cambiaNota){ datos.nota=nota; iguales.nota=visto.nota; }
   if(cambiaFecha){ datos.fecha=fecha; iguales.fecha=visto.fecha; }
   if(cambiaSub){ datos.sub=sub; iguales.sub=visto.sub; }
@@ -14751,6 +15552,7 @@ window.guardarEdicionMov = async function() {
 // ── INGRESOS ──────────────────────────────────────────────────
 // nucleo compartido (mismo esquema que altaGasto): formulario normal + registro rapido
 async function altaIngreso(cat,monto,nota,destino,btn,fecha,extra) {
+  if(!requiereQuien()) return false;
   if(!Number.isFinite(monto)||monto<=0){showToast('ingresa un monto válido');return false;}
   if(!DESTINOS_INGRESO.includes(destino)){showToast('destino no válido');return false;}
   if(dineroOcupado){showToast('espera, hay otra operación en curso');return false;}
@@ -14758,6 +15560,7 @@ async function altaIngreso(cat,monto,nota,destino,btn,fecha,extra) {
   const ref=doc(collection(db,C_INGRESOS));
   const creado=new Date().toISOString();
   const ingreso={cat,monto:m,nota,destino,fecha:fecha||creado,creado};
+  if(CASA){ sellarQuien(ingreso); ingreso.dePapa=catPapa(cat); }
   aplicarExtraG(ingreso,extra&&{sub:extra.sub});
   const uidCaptura=uidActual(); // ver altaGasto
   // (15-oct-2026) sin senal, a la bandeja del telefono (ver altaGasto)
@@ -15001,6 +15804,7 @@ window.registrarDeuda = async function() {
 };
 
 function renderDeudas() {
+  if (CASA) { try { renderPapaDeuda(); } catch(e) { console.error('papa deuda', e); } }
   pintarSubcatsDeuda();
   try { renderCreditos(); } catch(e) { console.error('creditos',e); }
   const personas=personasVivas();   // (23-nov-2026) las quitadas van aparte, al final
@@ -16528,7 +17332,7 @@ function renderPerfil() {
 const AMIGO_ID=NS;
 // (1-nov-2026) Fundview no tiene amigos: la coleccion es compartida entre las carteras de la familia, y alli nadie
 // conoce a nadie. Sin la subpestaña ni la ficha, nada en Fundview lee ni escribe amigos/.
-const CON_AMIGOS=!CFG.multi;
+const CON_AMIGOS=!CFG.multi&&!CFG.casa;
 if(!CON_AMIGOS) ['ptab-amigos','perfil-sub-amigos'].forEach(id=>{ const e=document.getElementById(id); if(e) e.remove(); });
 const AMIGO_NOMBRES={cartera:'Roberto',eli:'Eli',zoe:'Zoe',tono:'Toño'};
 // participar viene ENCENDIDO: solo se apaga si el usuario lo apago expresamente (perfil.amigos === false)
@@ -19070,7 +19874,7 @@ async function metasEnServidor(op) {
       if(quedan.length===items.length) return {fecha,items};   // otro aparato ya la quito
       items.length=0; items.push(...quedan);
     }
-    tx.set(ref,{fecha,items});
+    if (CASA) tx.set(ref,{fecha,items},{merge:true}); else tx.set(ref,{fecha,items});   // (5-dic-2026) casa: aportes de papa en el mismo doc
     return {fecha,items};
   }), new Promise((_, no) => setTimeout(() => no(new Error('tiempo agotado')), 15000))]);
 }
