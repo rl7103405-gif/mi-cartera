@@ -2734,6 +2734,11 @@ html[data-tema='grafito'] #cal-filtro .type-opt.active>span{color:#14171a}
       <div class="field"><label>monto</label><input type="number" id="deuda-monto" placeholder="ej. 500" step="0.01" inputmode="decimal"></div>
       <div class="field"><label>nota (opcional)</label><input type="text" id="deuda-nota" maxlength="200" placeholder="ej. licencia, medicina..."></div>
       <div class="field"><label>fecha (si no la eliges, es hoy)</label><input type="date" id="deuda-fecha" data-hasta-hoy></div>
+      <!-- (7-dic-2026, Beto: "por un peso nadie se va a pelear") quedar a mano con un pago: solo en me pagaron / le pagué y si el pago no deja la cuenta en cero exacto -->
+      <div class="field" id="deuda-amano-field" hidden>
+        <label class="meses-check"><input type="checkbox" id="deuda-amano" aria-describedby="deuda-amano-txt"><span>con este pago quedamos a mano</span></label>
+        <div class="item-meta" id="deuda-amano-txt"></div>
+      </div>
       <button class="btn btn-purple" id="deuda-btn" onclick="registrarDeuda()">registrar</button>
     </div>
     </div>
@@ -3149,6 +3154,7 @@ function casaAntesTx(plan) {
     if (c.ref && c.ref.parent && c.ref.parent.id === C_INGRESOS && typeof c.data.dePapa !== 'boolean') c.data.dePapa = catPapa(c.data.cat);
   }
   if (plan.persona && plan.persona.movAdd) sellarQuien(plan.persona.movAdd);
+  if (plan.persona && plan.persona.ajusteAdd) sellarQuien(plan.persona.ajusteAdd);
   if (plan.tarjetaMovAdd) sellarQuien(plan.tarjetaMovAdd);
   if (plan.tdcRevMovAdd) sellarQuien(plan.tdcRevMovAdd);
   if (plan.fondo && plan.fondo.mov) sellarQuien(plan.fondo.mov);
@@ -8720,7 +8726,10 @@ const CAMPO_SALDO_SLOT = Object.fromEntries([
 //   tarjetaDelta, tarjetaMovAdd, tarjetaMovDelId      -> cartera/tarjeta
 //   tdcRevDelta,  tdcRevMovAdd,  tdcRevMovDelId       -> cartera/tarjetaRev
 //   tarjetaMovDelEsperado / tdcRevMovDelEsperado {monto,tipo}: (23-nov-2026) si el movimiento del servidor no es ese, no se revierte nada
-//   persona:{key,nombre,crear,deltaSaldo,movAdd,movDelId,movDelEsperado}
+//   persona:{key,nombre,crear,deltaSaldo,movAdd,movDelId,movDelEsperado,ajusteAdd,ajusteDelId,ajusteDelEsperado,saldar}
+//     (7-dic-2026) ajusteAdd: el movimiento "quedaron a mano" (externo, saldar:true), con o sin pago; saldar: la persona tiene
+//     que quedar en cero con lo que diga el SERVIDOR (con su interes), si no, no se escribe nada. ajusteDelId: el ajuste ligado
+//     a un pago que se borra, en la misma operacion
 //                                movDelEsperado {monto,cuenta,tipo}: (18-nov-2026) si el movimiento del servidor no es ese, no se revierte nada
 //   crear:[{ref,data}] borrar:[ref] requerirDocs:[ref]
 //   fondo:{delta:{slot:monto}, mov:{...}}  mueve el APARTADO del fondo a la par del saldo
@@ -8844,7 +8853,8 @@ async function txDinero(plan) {
       if ((msA && msA.item && traeMeses(msA.k === 'tarjeta' ? tSnap : rSnap, msA.item.id)) ||
           (plan.tarjetaMovAdd && traeId(tSnap, plan.tarjetaMovAdd.id)) ||
           (plan.tdcRevMovAdd && traeId(rSnap, plan.tdcRevMovAdd.id)) ||
-          (plan.persona && plan.persona.movAdd && traeId(pSnap, plan.persona.movAdd.id, plan.persona.key)))
+          (plan.persona && plan.persona.movAdd && traeId(pSnap, plan.persona.movAdd.id, plan.persona.key)) ||
+          (plan.persona && plan.persona.ajusteAdd && traeId(pSnap, plan.persona.ajusteAdd.id, plan.persona.key)))
         return {error:'ese movimiento ya estaba registrado', codigo:'ya-existe'};
       // (21-oct-2026) lo mismo para el fondo: un traspaso repetido movia el saldo y lo apartado otra vez
       if (plan.fondo && plan.fondo.mov && plan.fondo.mov.id && fSnap && fSnap.exists()) {
@@ -9332,9 +9342,26 @@ async function txDinero(plan) {
             anota({t:'borrado', clase:'persona', persona:txtCorto(typeof p.nombre === 'string' && p.nombre ? p.nombre : plan.persona.key, 60), mov:copiaMov(srv)});
             movs = movs.filter(m => !(m && m.id === plan.persona.movDelId));
           }
+          if (plan.persona.ajusteDelId) {
+            const srv = movs.find(m => m && m.id === plan.persona.ajusteDelId);
+            if (!srv) return {error:'ese ajuste ya lo eliminó alguien más — recarga la app'};
+            const esp = plan.persona.ajusteDelEsperado;
+            if (!esp || cent(nFin(srv.monto)) !== cent(nFin(esp.monto)) || srv.cuenta !== esp.cuenta || srv.tipo !== esp.tipo)
+              return {error:'ese movimiento cambió en otro aparato — recarga la app'};
+            anota({t:'borrado', clase:'persona', persona:txtCorto(typeof p.nombre === 'string' && p.nombre ? p.nombre : plan.persona.key, 60), mov:copiaMov(srv)});
+            movs = movs.filter(m => !(m && m.id === plan.persona.ajusteDelId));
+          }
           if (plan.persona.movAdd) movs = [plan.persona.movAdd, ...movs];
+          if (plan.persona.ajusteAdd) movs = [plan.persona.ajusteAdd, ...movs];
           persona = {nombre:(typeof p.nombre==='string'&&p.nombre)?p.nombre:plan.persona.key,
                      saldo:c2(nFin(p.saldo) + nFin(plan.persona.deltaSaldo)), movimientos:movs};
+          // (7-dic-2026, Beto: "por un peso nadie se va a pelear") quedar a mano: con lo del servidor la persona queda en cero
+          // (con tasa, capital + interes de hoy). Si otro aparato anoto algo mientras tanto, no se perdona nada sin verlo
+          if (plan.persona.saldar) {
+            const q = {...p, ...persona};
+            const vivo = typeof interesDe === 'function' ? ((interesDe(q) || {total: q.saldo}).total) : q.saldo;
+            if (Math.abs(nFin(vivo)) > 0.005) return {error:'lo que se debía con ' + persona.nombre + ' cambió en otro aparato: revísalo y vuelve a intentar', codigo:'a-mano-cambio'};
+          }
         }
       }
       // (23-nov-2026) lo que plan.borrar quita (una transferencia, por ejemplo): su copia, del servidor
@@ -11279,7 +11306,7 @@ window.setMovTipo = t => {
 // con cuentas configurables usan para esconder lo que no es una de sus cuentas fijas): se marca la elegida en las dos
 window.setFuente = f => { state.fuenteGasto=f; if(f) quitarFaltaCuenta('gasto-fuente-toggle'); marcarRadios(document.getElementById('gasto-fuente-grupo'), f); pintarAyudaMontoX('gasto'); window.pintarMesesGasto(); };
 window.setDestinoIngreso = f => { state.destinoIngreso=f; if(f) quitarFaltaCuenta('ingreso-destino-toggle'); marcarRadios(document.getElementById('ingreso-destino-grupo'), f); pintarAyudaMontoX('ingreso'); };
-window.setTipoDeuda = t => { state.tipoDeuda=t; ['cargo','pago','debo','pague'].forEach(id=>document.getElementById('tipo-'+id).classList.toggle('active',id===t)); ajustarCuentasDeuda(); };
+window.setTipoDeuda = t => { state.tipoDeuda=t; ['cargo','pago','debo','pague'].forEach(id=>document.getElementById('tipo-'+id).classList.toggle('active',id===t)); ajustarCuentasDeuda(); if(typeof pintarAMano==='function') pintarAMano(); };
 // (16-oct-2026) una tarjeta de credito solo sirve cuando el dinero SALE (le presto, le pago): en
 // "me pagaron" / "yo debo" el dinero entra y una tarjeta no recibe dinero. Se apagan esas opciones
 // y, si estaba elegida una, queda sin cuenta y se pide elegir otra (17-nov: antes se cambiaba a efectivo)
@@ -14745,6 +14772,7 @@ function tituloNeutro(m) {
   if(m.tipo==='cambio') return tituloCambio(m.it);
   if(m.tipo==='pago') return (m.it.tipo==='cargo'?'cargo a ':'pago de ')+(CUENTAS[m.tarjeta]||'tarjeta');
   if(m.tipo==='transf') return (nombreCuenta(m.it.origen)||'otra cuenta')+' → '+(nombreCuenta(m.it.destino)||'otra cuenta');
+  if(m.tipo==='persona'&&esAMano(m.it)) return 'quedaste a mano con '+m.nombre;
   const v=DEUDA_HIST[m.it.tipo]||'';
   return (m.it.tipo==='pago'||m.it.tipo==='debo'?m.nombre+' '+v:v+' '+m.nombre).trim();
 }
@@ -15744,6 +15772,67 @@ const DEUDA_TIPOS={cargo:{deuda:1,cuenta:-1},pago:{deuda:-1,cuenta:1},debo:{deud
 const DEUDA_CUENTAS_ALTA=['externo',...ctasEn('deudaAlta')];
 const DEUDA_CUENTAS=['externo',...ctasEn('deuda')];
 const DEUDA_TARJETAS=ctasEn('tarjetaDeuda');
+// ── quedar a mano con una persona (7-dic-2026, Beto con su abuela: le debía $2,202.02, le pagó $2,203 y "te lo regalo") ──
+// El ajuste es un movimiento de los tipos de siempre con cuenta externo (no mueve ninguna cuenta) y saldar:true: una version
+// vieja lo ve como un pago externo con la nota "quedaron a mano" y la cifra de la persona le sale bien (un tipo nuevo descuadraba
+// el interes). Se anota con fecha de hoy y por lo que se debe HOY (capital + interes): la persona queda en cero exacto.
+const NOTA_AMANO = CFG.multi ? 'Quedaron a mano' : 'quedaron a mano';
+const SUB_AMANO = CFG.multi ? 'A mano' : 'a mano';
+function esAMano(m) { return !!(m && m.saldar === true); }   // declarada (no const): renderDeudas y Movimientos la usan
+// lo que se deberia con la persona despues de un movimiento (con su interes de hoy); no escribe nada
+function vivoTras(p, mov) {
+  const ef = p && mov && DEUDA_TIPOS[mov.tipo]; if (!ef) return null;
+  return saldoVivoP({...p, saldo: c2(nFin(p.saldo) + ef.deuda * nFin(mov.monto)), movimientos: [mov, ...(Array.isArray(p.movimientos) ? p.movimientos : [])]});
+}
+// v > 0: te debe -> se anota como 'pago' (baja lo que te debe); v < 0: le debes -> 'pague'
+function movAMano(v, de) {
+  const ahora = new Date().toISOString();
+  return {id: nuevoId(), subcat: SUB_AMANO, monto: c2(Math.abs(v)), tipo: v > 0 ? 'pago' : 'pague', nota: NOTA_AMANO, cuenta: 'externo', v: 2,
+    fecha: ahora, creado: ahora, saldar: true, ...(de ? {de} : {})};
+}
+function pintarAMano() {
+  const f = document.getElementById('deuda-amano-field'), txt = document.getElementById('deuda-amano-txt'), chk = document.getElementById('deuda-amano');
+  if (!f || !txt || !chk) return;
+  const key = (document.getElementById('deuda-persona') || {}).value, p = (state.personas || {})[key];
+  const tipo = state.tipoDeuda, monto = parseFloat((document.getElementById('deuda-monto') || {}).value);
+  const fecha = ((document.getElementById('deuda-fecha') || {}).value || '').trim() || new Date().toISOString();
+  let v = null;
+  if ((tipo === 'pago' || tipo === 'pague') && p && !personaQuitada(p) && Number.isFinite(monto) && c2(monto) >= 0.01)
+    v = vivoTras(p, {tipo, monto: c2(monto), fecha});
+  const ver = v !== null && Math.abs(v) >= 0.005;
+  f.hidden = !ver;
+  if (!ver) { chk.checked = false; delete chk.dataset.visto; delete chk.dataset.ahora; txt.textContent = ''; return; }
+  chk.dataset.ahora = String(cent(v)); if (chk.checked && chk.dataset.visto !== chk.dataset.ahora) { chk.checked = false; delete chk.dataset.visto; }   // (7-dic-2026) la cifra cambió: lo que se marcó ya no es lo que se ve
+  const n = p.nombre || 'esa persona';
+  txt.textContent = (v > 0 ? n + ' te quedaría debiendo ' + fmt(v) : (CFG.multi ? 'Le' : 'le') + ' quedarías debiendo ' + fmt(-v) + ' a ' + n) + ': si la marcas, eso ya no cuenta';
+}
+['deuda-monto', 'deuda-fecha', 'deuda-persona'].forEach(id => { const el = document.getElementById(id); if (el) { el.addEventListener('input', pintarAMano); el.addEventListener('change', pintarAMano); } });
+{ const chkAM0 = document.getElementById('deuda-amano'); if (chkAM0) chkAM0.addEventListener('change', () => { if (chkAM0.checked) chkAM0.dataset.visto = chkAM0.dataset.ahora || ''; else delete chkAM0.dataset.visto; }); }   // guarda la cifra que se vio al marcar
+// "Dejar en cero" desde la tarjeta de la persona: sin pago, todo lo pendiente deja de contar
+window.dejarEnCero = async function(key) {
+  if (dineroOcupado) { showToast('espera, hay otra operación en curso'); return; }
+  const p = state.personas[key]; if (!p || personaQuitada(p)) return;
+  const v = saldoVivoP(p); if (Math.abs(v) < 0.005) { showToast('ya están a mano'); return; }
+  const n = p.nombre || 'esa persona';
+  if (!(await confirmarDeslizando({titulo: '¿Dejar en cero?', texto: (v > 0 ? n + ' te debe ' + fmt(v) : (CFG.multi ? 'Le' : 'le') + ' debes ' + fmt(-v) + ' a ' + n)
+      + '. Queda en ' + fmt(0) + ' y esa diferencia ya no cuenta. Sus movimientos se quedan y no se mueve ninguna de tus cuentas.', verbo: 'dejar en cero'}))) return;
+  // el deslizar no bloquea: lo que se ve tiene que seguir igual
+  const p2 = state.personas[key];
+  if (!p2 || personaQuitada(p2) || cent(saldoVivoP(p2)) !== cent(v)) { showToast('lo que se debía con ' + n + ' cambió: revísalo y vuelve a intentar'); return; }
+  if (dineroOcupado) { showToast('espera, hay otra operación en curso'); return; }
+  const aj = movAMano(v, null);
+  const plan = {persona: {key, deltaSaldo: c2(DEUDA_TIPOS[aj.tipo].deuda * aj.monto), ajusteAdd: aj, saldar: true}};
+  let res = null, err = null;
+  dineroOcupado = true;
+  try { res = await txDinero(plan); } catch (e) { err = e; } finally { liberarDinero(); }
+  if (err) { console.error('dejarEnCero', err); showToast(msgFalloDinero()); return; }
+  if (res.error && res.codigo === 'ya-existe') { yaAplicado(); return; }
+  if (res.error) { showToast(res.error); return; }
+  aplicarRes(res);
+  state.personas[key] = personaSegura({...state.personas[key], ...res.persona}, key);
+  refrescar(renderDeudas, render);
+  showToast('listo: quedaron a mano con ' + n);
+};
 window.registrarDeuda = async function() {
   const btn=document.getElementById('deuda-btn');
   const persona=document.getElementById('deuda-persona').value;
@@ -15775,6 +15864,18 @@ window.registrarDeuda = async function() {
   // el id se genera ANTES de la transaccion: un reintento no debe crear dos movimientos
   const mov={id:nuevoId(),subcat,monto:m,tipo,nota,cuenta,v:2,fecha:fechaMov,creado:new Date().toISOString()};
   const plan={persona:{key:persona, deltaSaldo:ef.deuda*m, movAdd:mov}};
+  // (7-dic-2026) con la casilla, el ajuste que deja a la persona en cero va en la MISMA operacion (y txDinero revisa contra el servidor)
+  const chkAM=document.getElementById('deuda-amano'), fAM=document.getElementById('deuda-amano-field');
+  let ajusteAM=null;
+  if(chkAM&&chkAM.checked&&fAM&&!fAM.hidden&&(tipo==='pago'||tipo==='pague')){
+    const v=vivoTras(state.personas[persona],mov);
+    if(v===null||String(cent(v))!==chkAM.dataset.visto){ chkAM.checked=false; delete chkAM.dataset.visto; pintarAMano(); showToast('la diferencia cambió: revísala y marca la casilla otra vez'); return; }   // la cifra ya no es la que se marcó: no se perdona nada
+    if(v!==null&&Math.abs(v)>=0.005){
+      ajusteAM=movAMano(v,mov.id);
+      plan.persona.ajusteAdd=ajusteAM; plan.persona.saldar=true;
+      plan.persona.deltaSaldo=c2(ef.deuda*m+DEUDA_TIPOS[ajusteAM.tipo].deuda*ajusteAM.monto);
+    }
+  }
   // la cuenta agregada se mueve en la MISMA transaccion (plan.fx; sin permitirNegativo: una salida sin fondos se rechaza)
   if(esX) plan.fx={deltas:{[cuenta]:ef.cuenta*m}};
   else if(cuenta!=='externo'&&(CAMPO_SIMPLE[cuenta]||CAMPO_COMP[cuenta])) plan.deltas={[cuenta]:ef.cuenta*m};
@@ -15789,23 +15890,25 @@ window.registrarDeuda = async function() {
   if(err){ console.error('registrarDeuda',err); showToast(msgFalloDinero()); return; }
   // (16-oct-2026) ya-existe = el commit anterior SI llego (el SDK reintento): exito. Se limpia la forma para
   // que no se mande otra vez, y se recarga porque no hay valores canonicos en res
-  if(res.error&&res.codigo==='ya-existe'){ ['deuda-monto','deuda-nota','deuda-fecha','deuda-cuenta'].forEach(id=>document.getElementById(id).value=''); yaAplicado(); return; }
+  if(res.error&&res.codigo==='ya-existe'){ ['deuda-monto','deuda-nota','deuda-fecha','deuda-cuenta'].forEach(id=>document.getElementById(id).value=''); if(chkAM) chkAM.checked=false; pintarAMano(); yaAplicado(); return; }
   if(res.error){ showToast(res.error); return; }
   // -- post-commit --
   aplicarRes(res);
   state.personas[persona]=personaSegura({...state.personas[persona],...res.persona},persona); // saldo y movimientos canonicos de esa persona
   ['deuda-monto','deuda-nota','deuda-fecha','deuda-cuenta'].forEach(id=>document.getElementById(id).value='');
+  if(chkAM) chkAM.checked=false;
   // el saldo de la persona afecta el patrimonio neto aunque la cuenta sea externo
   refrescar(renderDeudas,render);
   // (24-nov-2026, Marcela: el prestamo a Ana decia "Movimiento registrado", sin monto) se dice que y cuanto. fmt tapa el monto en modo privado.
   // Empieza con texto de la app: en Fundview el aviso lleva mayuscula por CSS y el nombre de la persona no debe cambiar
   const quien=(state.personas[persona]&&state.personas[persona].nombre)||'esa persona';
-  showToast('anotado: '+({cargo:'le prestaste '+fmt(m)+' a '+quien, pago:quien+' te pagó '+fmt(m), debo:quien+' te prestó '+fmt(m), pague:'le pagaste '+fmt(m)+' a '+quien}[tipo]||fmt(m)));
+  showToast('anotado: '+({cargo:'le prestaste '+fmt(m)+' a '+quien, pago:quien+' te pagó '+fmt(m), debo:quien+' te prestó '+fmt(m), pague:'le pagaste '+fmt(m)+' a '+quien}[tipo]||fmt(m))+(ajusteAM?' y quedaron a mano':''));
 };
 
 function renderDeudas() {
   if (CASA) { try { renderPapaDeuda(); } catch(e) { console.error('papa deuda', e); } }
   pintarSubcatsDeuda();
+  try { pintarAMano(); } catch(e) { console.error('a mano',e); }   // (7-dic-2026) lo que se debe pudo cambiar en otro aparato
   try { renderCreditos(); } catch(e) { console.error('creditos',e); }
   const personas=personasVivas();   // (23-nov-2026) las quitadas van aparte, al final
   const quitadas=Object.entries(state.personas||{}).filter(([,p])=>personaQuitada(p));
@@ -15843,7 +15946,8 @@ function renderDeudas() {
       const isNeg=(DEUDA_TIPOS[m.tipo]||{deuda:-1}).deuda<0;
       // movimientos nuevos traen cuenta; los viejos no la tienen (dato legado, se distingue de 'externo')
       let cuentaTxt='';
-      if(m.cuenta==='externo') cuentaTxt='externo';
+      if(esAMano(m)) cuentaTxt='no movió tus cuentas';
+      else if(m.cuenta==='externo') cuentaTxt='externo';
       else if(DEUDA_TARJETAS.includes(m.cuenta)) cuentaTxt='pagado con '+escapeHtml(CUENTAS[m.cuenta]||m.cuenta);
       else if(m.cuenta) cuentaTxt=((DEUDA_TIPOS[m.tipo]||{}).cuenta<0?'salió de ':'entró a ')+escapeHtml(nombreCuenta(m.cuenta)||m.cuenta);
       const meta=[escapeHtml(m.nota||''),fecha,cuentaTxt].filter(Boolean).join(' · ');
@@ -15864,7 +15968,7 @@ function renderDeudas() {
     const aj=ajustesPersonaAbierto===key?ajustesPersonaHTML(key,p):'';
     // (28-nov-2026, Marcela: "Luis te debe $0.00" ocupaba una tarjeta entera) en cero: renglon compacto, "están a mano", monto en gris
     const cero=Math.abs(s)<0.005;
-    return`<div class="deuda-person${cero?' deuda-cero':''}"><div class="deuda-header" role="button" tabindex="0" onclick="toggleDeuda('d-${key}')"><div><div class="deuda-name">${escapeHtml(p.nombre)}</div><div class="deuda-sub">${cero?'están a mano':isPos?'te debe':'le debes'}${t?' · con interés':''}</div></div><div class="deuda-total ${cero?'cero':isPos?'pos':'neg'}">${fmt(Math.abs(s))}</div></div><div class="deuda-detail" id="d-${key}">${intTxt}<button type="button" class="ticket-gal g-ajustes-btn" aria-expanded="${ajustesPersonaAbierto===key}" onclick="abrirAjustesPersona('${key}',event)">${CON_CREDITOS?'grupo e interés':'grupo'}</button>${aj}${excelPanelHTML(key)}${movs||'<div class="empty-state" style="padding:12px 0">sin movimientos</div>'}<button type="button" class="ticket-gal g-cr-quitar g-quitar-p" onclick="quitarPersona('${key}',this)">quitar a esta persona de tus deudas</button></div></div>`;
+    return`<div class="deuda-person${cero?' deuda-cero':''}"><div class="deuda-header" role="button" tabindex="0" onclick="toggleDeuda('d-${key}')"><div><div class="deuda-name">${escapeHtml(p.nombre)}</div><div class="deuda-sub">${cero?'están a mano':isPos?'te debe':'le debes'}${t?' · con interés':''}</div></div><div class="deuda-total ${cero?'cero':isPos?'pos':'neg'}">${fmt(Math.abs(s))}</div></div><div class="deuda-detail" id="d-${key}">${intTxt}<button type="button" class="ticket-gal g-ajustes-btn" aria-expanded="${ajustesPersonaAbierto===key}" onclick="abrirAjustesPersona('${key}',event)">${CON_CREDITOS?'grupo e interés':'grupo'}</button>${aj}${excelPanelHTML(key)}${movs||'<div class="empty-state" style="padding:12px 0">sin movimientos</div>'}${cero?'':`<button type="button" class="ticket-gal g-cr-quitar g-cero-p" onclick="dejarEnCero('${key}')">dejar en cero</button>`}<button type="button" class="ticket-gal g-cr-quitar g-quitar-p" onclick="quitarPersona('${key}',this)">quitar a esta persona de tus deudas</button></div></div>`;
   };
   // (18-nov-2026) por grupo, en el orden de la lista; un solo grupo en uso no lleva encabezado
   const porGrupo=new Map(); state.clasif.gruposPersona.forEach(g=>porGrupo.set(g,[]));
@@ -16104,7 +16208,9 @@ window.eliminarDeuda = async function(personaKey, movId) {
   const tocaCajitaDeuda=cuenta==='cajita1'||cuenta==='cajita2'||cuenta==='revSavings'||cuenta==='mifel'||(esX&&cx.tipo==='cajita');
   const esTjDeuda=DEUDA_TARJETAS.includes(cuenta);
   const visto={monto:m.monto,cuenta:m.cuenta,tipo:m.tipo};
-  if(!(await confirmarDeslizando({titulo:'¿Eliminar el movimiento?', texto:'¿Eliminar movimiento de '+fmt(m.monto)+' ('+m.subcat+')? Se revierte el saldo de '+p.nombre+(cuenta!=='externo'?(esTjDeuda?' y baja '+fmt(m.monto)+' la deuda de '+CUENTAS[cuenta]:' y el dinero en '+nombreCuenta(cuenta)):'')+(tocaCajitaDeuda?' (el rendimiento que ese dinero ya generó no se revierte)':''), verbo:'eliminar'})))return;
+  // (7-dic-2026) un pago que dejo a la persona "a mano" se borra junto con su ajuste: sin el pago, el ajuste ya no tiene sentido
+  const ligado=esAMano(m)?null:(p.movimientos.find(x=>x&&esAMano(x)&&x.de===movId&&x.v===2&&x.cuenta==='externo'&&DEUDA_TIPOS[x.tipo]&&Number.isFinite(x.monto)&&x.monto>0)||null);
+  if(!(await confirmarDeslizando({titulo:'¿Eliminar el movimiento?', texto:'¿Eliminar movimiento de '+fmt(m.monto)+' ('+m.subcat+')? Se revierte el saldo de '+p.nombre+(cuenta!=='externo'?(esTjDeuda?' y baja '+fmt(m.monto)+' la deuda de '+CUENTAS[cuenta]:' y el dinero en '+nombreCuenta(cuenta)):'')+(tocaCajitaDeuda?' (el rendimiento que ese dinero ya generó no se revierte)':'')+(ligado?'. También se quita el ajuste de '+fmt(ligado.monto)+' que los dejó a mano':''), verbo:'eliminar'})))return;
   if(!sigueIgual(visto,((state.personas[personaKey]||{}).movimientos||[]).find(x=>x.id===movId),['monto','cuenta','tipo']))return;
   if(dineroOcupado){showToast('espera, hay otra operación en curso');return;} // el confirm bloquea: revalidar al volver
   const monto=c2(nFin(m.monto));
@@ -16112,6 +16218,9 @@ window.eliminarDeuda = async function(personaKey, movId) {
   // de revertir el saldo por segunda vez
   // movDelEsperado: lo que se vio en pantalla; si el movimiento del servidor no es ese, no se revierte nada
   const plan={persona:{key:personaKey, deltaSaldo:-ef.deuda*monto, movDelId:movId, movDelEsperado:{monto,cuenta,tipo:m.tipo}}};
+  if(ligado){ const mA=c2(nFin(ligado.monto));
+    plan.persona.ajusteDelId=ligado.id; plan.persona.ajusteDelEsperado={monto:mA,cuenta:'externo',tipo:ligado.tipo};
+    plan.persona.deltaSaldo=c2(-ef.deuda*monto-DEUDA_TIPOS[ligado.tipo].deuda*mA); }
   if(esX) plan.fx={deltas:{[cuenta]:-ef.cuenta*monto}};
   else if(cuenta!=='externo'&&(CAMPO_SIMPLE[cuenta]||CAMPO_COMP[cuenta])) plan.deltas={[cuenta]:-ef.cuenta*monto};
   // deshacer un cargo a tarjeta baja su deuda; puede quedar con saldo a favor (se avisa, no se recorta)
@@ -16130,7 +16239,7 @@ window.eliminarDeuda = async function(personaKey, movId) {
   refrescar(renderDeudas,render);
   // como en eliminarGasto: si la tarjeta ya se habia pagado, puede quedar con saldo a favor; se dice
   const aFavorDeuda=(res.tarjeta&&state.tarjetaDeuda<0)||(res.tdcRev&&state.revTdcDeuda<0);   // (19-nov-2026) la deuda real
-  showToast(aFavorDeuda?'movimiento eliminado · ojo: la tarjeta quedó con saldo a favor':'movimiento eliminado');
+  showToast((ligado?'movimiento y su ajuste eliminados':'movimiento eliminado')+(aFavorDeuda?' · ojo: la tarjeta quedó con saldo a favor':''));
 };
 
 // ── COMPRA/VENTA DE ACCIONES (ledger stocksOps) ───────────────
@@ -17781,6 +17890,9 @@ const AYUDA_BASE = [
   {id:'quitar-persona', g:'anotar', p:'¿Cómo quito a una persona de la lista?', donde:'Deudas', ir:'quitarPersona', boton:'ir a quitar a una persona',
     r:['En Deudas, toca a la persona para abrir su tarjeta y, al final, toca "Quitar a esta persona de tus deudas". Deja de contar en lo que debes y en lo que te deben; sus movimientos se quedan, porque sí movieron tus cuentas.', 'Si te equivocaste, la regresas desde "Personas que quitaste", al final de Deudas.'],
     claves:'quitar quito quitarla quitarlo borrar borro eliminar persona personas regresar quitada quitaste'},
+  {id:'a-mano', g:'anotar', p:'Me pagaron un poco más o un poco menos, ¿cómo quedamos a mano?', donde:'Deudas', ir:'aMano', boton:'ir a deudas',
+    r:['Al anotar el pago en "Me pagaron" o "Le pagué", si el monto no deja la cuenta en cero exacto sale la casilla "Con este pago quedamos a mano". Márcala y lo que sobra o falta deja de contar. Tus cuentas se mueven solo con lo que de verdad se pagó.', 'Si no hubo pago, abre la tarjeta de la persona y toca "Dejar en cero". Sus movimientos se quedan; si borras ese pago, el ajuste se va con él.'],
+    claves:'mano cero saldar saldamos centavos redondear quedamos'},
   {id:'tarjeta', g:'anotar', p:'¿Cómo anoto lo de mi tarjeta de crédito?', donde:'Movimientos › Registrar › Tarjeta', ir:'tarjeta', boton:'ir a mi tarjeta',
     r:['Primero agrégala: en "Mis cuentas", en "Agregar una cuenta", elige el tipo "Tarjeta de crédito". Mientras no la tengas no sale la opción "Tarjeta". Una compra con tarjeta se registra como gasto: en "Pagado con" elige tu tarjeta. Para anotar que la pagaste, en la opción "Tarjeta" toca "− Pagué" y elige de dónde salió el dinero. "+ Cargo" sube lo que debes, pero no cuenta como gasto.'],
     claves:'tarjeta tarjetas credito tdc cargo pague pagar corte deuda compra pago meses'},
@@ -17965,7 +18077,7 @@ const AYUDA_ESCALAR = [
   {razon:'inversion', siUso:false, re:/\binvert\w*|\binvier\w*|\binversion\w*|\bcetes\b|\bcripto\w*|\bbitcoin\b|\betf\b|\bafore\b|\bpagare\w*|\bplazo fijo\b|\bcompr\w+ acciones?\b|\bvend\w+ acciones?\b|\bacciones? (compr|vend)\w*|\bbolsa de valores\b/},
 ];
 // frases que por si solas ya dicen de que se habla, aunque sus palabras sean de las vacias
-const AYUDA_DIRECTAS = [[/\bagreg\w* (un |otro |mi )?banco\b/, 'agregar'],
+const AYUDA_DIRECTAS = [[/^(?!.*\b(tarjeta\w*|credito\w*|banco\w*|cajita\w*|fondo\w*|meta\w*)\b).*(\b(quedamos|quedar|quede|quedo|quedaron|quedemos|estamos) a mano\b|\bme regal\w* (el cambio|los centavos|la diferencia|lo que sobr\w*)\b|\bdej\w* en cero (a |la deuda|lo que (me|le) deb\w*|con )|\bsald\w* (la )?cuenta con\b)/, 'a-mano'], [/\bagreg\w* (un |otro |mi )?banco\b/, 'agregar'],
   // (25-nov-2026) el fondo de retiro y la inflacion: 'retiro' y 'fondo' solos son de otras respuestas (sacar dinero, fondos)
   [/\bfondo (de |para )?(mi |el )?(retiro|jubilacion)\b|\b(mido|medir) mi retiro\b/, 'fondo-retiro'],
   // (30-nov-2026, Marcela) el pago de un prestamo (no el cobro de Fundview), pagos distintos, apartar de una cajita, el gasto que baja del fondo,
@@ -18165,6 +18277,7 @@ const AYUDA_IR = {
   manejo: () => { ayPerfil(); return ayEl('score-panel'); },
   razon: () => { showPage('inicio', true); const d = ayAbrir(ayEl('manuales-btn')); return ayEl('saldos-razon') || d; },
   // (24-nov-2026) abre la tarjeta de la primera persona (como tocarla) y señala su boton; no lo aprieta. Sin personas, el panel de Deudas
+  aMano: () => { showPage('deudas', true); return ayEl('deuda-persona').closest('.panel'); },
   quitarPersona: () => { showPage('deudas', true); const b = document.querySelector('#page-deudas .g-quitar-p'); if (!b) return ayEl('deuda-persona').closest('.panel'); const d = b.closest('.deuda-detail'); if (d) d.classList.add('open'); return b; },
   ganancia: () => { showPage('resumen', true); return ayAbrir(ayEl('res-utilidades')); },
   limite: () => { ayPerfil(); return ayAbrir(ayEl('limite-input')); },
