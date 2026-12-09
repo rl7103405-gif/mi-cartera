@@ -74,7 +74,7 @@ window.CFG = Object.freeze({ns:'cartera', pfx:'', correo:'rl7103405@gmail.com',
 // <fv-errores>
 var FV_ERR_TIPOS=['Error','TypeError','ReferenceError','RangeError','SyntaxError','URIError','EvalError','AggregateError','FirebaseError','DOMException',
   'AbortError','NetworkError','NotAllowedError','NotFoundError','NotSupportedError','InvalidStateError','QuotaExceededError','SecurityError','TimeoutError','DataError','UnknownError',
-  'ScriptNoCargo','Rechazo','Otro','SmsRechazo','Menor'];
+  'ScriptNoCargo','Rechazo','Otro','SmsRechazo','Menor','Ticket'];
 var FV_ERR_PASOS=['entrar','crear','correo','telefono','totp','codigo','factor','invitacion','terminos','olvide','borrando','borrando-otra','borrado','clave','liga'];
 var FV_ERR_PAGINAS=['inicio','movimientos','calendario','perfil','metas','noticias','deudas','dashboard','fondo','resumen'];
 // lo que un error tecnico dice en ingles. Lista cerrada a proposito: lo que no este aqui no sale, sea lo que sea
@@ -197,6 +197,8 @@ window.addEventListener('unhandledrejection',function(e){ try{ reportar({error:e
 window.__fvErrSms=function(err){ try{ reportar({tipo:'SmsRechazo',error:err}); }catch(x){} };
 // (20-nov-2026) alguien escribio en su perfil un año de nacimiento de menor de 18: solo el tipo, sin el año ni nada de la persona
 window.__fvErrMenor=function(){ try{ reportar({tipo:'Menor',error:new Error('menor')}); }catch(x){} };
+// (9-dic-2026) el lector de tickets atrapa sus fallas y enseña un texto: para saber cuándo falla, solo el código (ticket/plazo, ticket/sin-total...), nunca monto, texto ni imagen
+window.__fvErrTicket=function(k){ try{ if(!/^ticket\/[a-z-]{2,20}$/.test(String(k))) return; var x=new Error('ticket'); x.code=k; reportar({tipo:'Ticket',error:x}); }catch(y){} };
 })();
 </script>
 <script>
@@ -746,6 +748,9 @@ html[data-tema='grafito'] .cat-tipo-op.on>span{color:#14171a}
 .ticket-fila button:disabled{opacity:0.6;cursor:progress}
 .ticket-estado{margin:-2px 0 10px;line-height:1.45}
 .field input.ticket-lleno{border-color:var(--accent);box-shadow:0 0 0 2px var(--chip-r)}
+.ticket-resumen{margin:2px 0 10px;padding:10px 12px;border:1px solid var(--accent);border-radius:12px;background:var(--bg3);font-size:14px;line-height:1.45;color:var(--text)}
+.ticket-resumen span{display:block}
+.ticket-resumen .tr-duda{margin-top:4px;color:var(--muted);font-size:13px}
 .type-toggle{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
 .type-opt{flex:1;min-width:calc(33% - 4px);min-height:44px;padding:8px 4px;background:var(--bg3);border:0.5px solid var(--border);border-radius:var(--rs);color:var(--muted);font-size:12px;cursor:pointer;text-align:center;font-family:inherit}
 .type-opt.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;box-shadow:var(--sombra-acc-s)}
@@ -2180,6 +2185,8 @@ html[data-tema='grafito'] #cal-filtro .type-opt.active>span{color:#14171a}
           <div class="item-meta" id="gasto-meses-res" aria-live="polite"></div>
         </div>
       </div>
+      <!-- (9-dic-2026) lo que leyo el ticket, junto al boton: a 390 px el aviso de arriba queda fuera de la vista -->
+      <div class="ticket-resumen" id="ticket-resumen" hidden></div>
       <button class="btn btn-purple" id="gasto-btn" onclick="registrarGasto()">registrar gasto</button>
     </div>
     </div>
@@ -11484,6 +11491,7 @@ window.togglePrivado = function() {
   modoPrivado=!modoPrivado;
   try{ localStorage.setItem(lsKey('modoPrivado'),modoPrivado?'1':'0'); }catch(e){}
   actualizarOjo();
+  ticketResumen(null); // (9-dic, revision) el resumen del ticket lleva el monto escrito: con el ojo no se queda a la vista
   if(datosCargados) rerenderTodo();
 };
 // ── NOTICIAS (RSS publico via los mismos proxies CORS de las cotizaciones) ──
@@ -11838,6 +11846,8 @@ function fechaIncompleta(el) {
 }
 // (17-nov-2026) los campos de fecha no dejan elegir un dia futuro: max = hoy, puesto al enfocar (la app puede quedar abierta de un dia a otro)
 document.addEventListener('focusin',e=>{ const el=e.target; if(el&&el.matches&&el.matches('input[type=date][data-hasta-hoy]')) el.max=hoyLocal(); });
+// (9-dic-2026) un movimiento con otra fecha no sale arriba de los de hoy: el aviso de registrado lo dice
+function fechaNoHoyTxt(f) { if (!f) return ''; const d = diaLocalMov(f); return d && d !== hoyLocal() ? ' · con fecha del ' + diaCorto(d) : ''; }
 function fechaMovOpcional(inputId) {
   const el=document.getElementById(inputId);
   const raw=el?el.value.trim():'';
@@ -13439,14 +13449,14 @@ async function altaMovX(tipo, cat, montoOrig, nota, cuentaId, btn, fecha, extra)
   if (res.error && res.codigo === 'ya-existe' && !idFijo) {
     await traerYaEstaba(ref, lista);
     if (!lista.some(z => z.id === ref.id)) { insertarPorFecha(lista, {...mov, id:ref.id}); refrescar(render, renderMovimientos); }
-    showToast((esGasto ? fmtX(-mo, x.moneda) : '+' + fmtX(mo, x.moneda)) + ' registrado'); return true;
+    showToast((esGasto ? fmtX(-mo, x.moneda) : '+' + fmtX(mo, x.moneda)) + ' registrado' + fechaNoHoyTxt(fecha)); return true;
   }
   if (res.error) { showToast(res.error); return false; }
   aplicarRes(res, esGasto ? 'gasto' : undefined);
   insertarPorFecha(lista, {...mov, id:ref.id});
   refrescar(render, renderMovimientos);
   const queda = res.cx && res.cx[cuentaId] ? res.cx[cuentaId].saldo : null;
-  showToast((esGasto ? fmtX(-mo, x.moneda) : '+' + fmtX(mo, x.moneda)) + (x.moneda === 'MXN' ? '' : ' (≈ ' + fmt(m) + ')') + ' registrado' + (queda !== null && queda < 0 ? ' · ojo: ' + x.nombre + ' quedó en rojo' : ''));
+  showToast((esGasto ? fmtX(-mo, x.moneda) : '+' + fmtX(mo, x.moneda)) + (x.moneda === 'MXN' ? '' : ' (≈ ' + fmt(m) + ')') + ' registrado' + (queda !== null && queda < 0 ? ' · ojo: ' + x.nombre + ' quedó en rojo' : '') + fechaNoHoyTxt(fecha));
   if (esGasto) { avisoCategoria(cat, mov.fecha); avisoLimite(montoConsumo(mov), mov.fecha, cat); }   // (22-nov-2026, qa) el limite cuenta solo el consumo: con el monto completo de un pago de prestamo avisaba un cruce falso
   return true;
 }
@@ -13972,7 +13982,7 @@ async function guardarEnTelefono(tipo, id, mov, dudoso, uidCaptura) {
     showToast('NO se guardó: ' + ((e && e.message) || 'el teléfono no dejó guardarlo'));
     return false;
   }
-  showToast((tipo === 'gasto' ? '−' : '+') + fmtMov(mov) + ' guardado en tu teléfono · se sube cuando haya señal');
+  showToast((tipo === 'gasto' ? '−' : '+') + fmtMov(mov) + ' guardado en tu teléfono · se sube cuando haya señal' + fechaNoHoyTxt(mov.fecha));
   return true;
 }
 // (15-oct-2026) el guardado en el telefono toma el MISMO candado que el camino en linea: sin el,
@@ -14326,7 +14336,7 @@ async function altaGasto(cat,monto,nota,fuente,btn,fecha,extra) {
   if(res.error&&res.codigo==='ya-existe'&&!idFijo){
     gasto.id=ref.id; await traerYaEstaba(ref,state.gastos);
     if(!state.gastos.some(x=>x.id===ref.id)){ insertarPorFecha(state.gastos,gasto); refrescar(render,renderMovimientos); } // getDoc fallo: se sabe que llego
-    showToast('−'+fmt(gasto.monto)+' registrado'); return true;
+    showToast('−'+fmt(gasto.monto)+' registrado'+fechaNoHoyTxt(fecha)); return true;
   }
   if(res.error){ showToast(res.error); return false; }
   // -- post-commit: se refleja lo que quedo en el SERVIDOR, no lo que creia la pantalla --
@@ -14334,7 +14344,7 @@ async function altaGasto(cat,monto,nota,fuente,btn,fecha,extra) {
   gasto.id=ref.id; insertarPorFecha(state.gastos,gasto);
   const quedoNegativo=!!plan.deltas && res.saldos[fuente]<0;
   refrescar(render,renderMovimientos);
-  showToast(msItem?('compra a '+msItem.n+' meses registrada · '+fmt(msItem.mensualidad)+' al mes'):quedoNegativo?('−'+fmt(m)+' registrado · ojo: SALDO quedó negativo'):('−'+fmt(m)+' registrado'));
+  showToast(msItem?('compra a '+msItem.n+' meses registrada · '+fmt(msItem.mensualidad)+' al mes'+fechaNoHoyTxt(fecha)):quedoNegativo?('−'+fmt(m)+' registrado · ojo: SALDO quedó negativo'+fechaNoHoyTxt(fecha)):('−'+fmt(m)+' registrado'+fechaNoHoyTxt(fecha)));
   avisoCategoria(cat,gasto.fecha); // aviso diferido si ese mes ya va muy arriba del promedio
   avisoLimite(montoConsumo(gasto),gasto.fecha,cat);  // (22-nov-2026, qa) solo el consumo, como gastoDelMes; y el del limite del mes y de su categoria (gana si salen los dos)
   return true;
@@ -14890,9 +14900,28 @@ async function ticketTexto(file, avisar, basta) {
 const TICKET_CAMPOS = ['gasto-monto', 'gasto-fecha', 'gasto-nota'];
 function ticketQuitarMarcas() {
   for (const id of TICKET_CAMPOS) { const el = document.getElementById(id); if (el) { el.classList.remove('ticket-lleno'); el.removeAttribute('aria-describedby'); } }
-  ticketEstado('');
+  ticketEstado(''); ticketResumen(null);
 }
-document.addEventListener('input', e => { const el = e.target; if (el && el.classList && el.classList.contains('ticket-lleno')) { el.classList.remove('ticket-lleno'); el.removeAttribute('aria-describedby'); } });
+// (9-dic-2026) el resumen junto a "registrar gasto": que leyo, con la fecha si no es hoy y la duda junto al monto
+function ticketResumen(r, llenos) {
+  const el = document.getElementById('ticket-resumen'); if (!el) return;
+  if (!r) { el.textContent = ''; el.hidden = true; return; }
+  const partes = [];
+  if (llenos.includes('el monto')) partes.push(fmt(r.monto));
+  if (llenos.includes('la fecha') && r.fecha) partes.push(r.fecha === hoyLocal() ? 'hoy' : diaCorto(r.fecha));
+  if (llenos.includes('la nota') && r.comercio) partes.push(r.comercio);
+  el.textContent = '';
+  const p = document.createElement('span');
+  p.textContent = 'leí ' + (partes.join(' · ') || 'el ticket') + '. Revísalo y toca «registrar gasto»: hasta entonces no se guarda nada.';
+  el.appendChild(p);
+  const notas = [];
+  if (r.confianza !== 'alta' && llenos.includes('el monto')) notas.push('no estoy seguro del monto: compáralo con el total del ticket');
+  if (llenos.includes('la fecha') && r.fecha && r.fecha !== hoyLocal()) notas.push('la fecha no es hoy: el gasto va a quedar en el ' + diaCorto(r.fecha) + ', no arriba de tus movimientos de hoy');
+  for (const t of notas) { const d = document.createElement('span'); d.className = 'tr-duda'; d.textContent = t + '.'; el.appendChild(d); }
+  el.hidden = false;
+}
+document.addEventListener('input', e => { const el = e.target; if (el && el.classList && el.classList.contains('ticket-lleno')) { el.classList.remove('ticket-lleno'); el.removeAttribute('aria-describedby'); }
+  if (el && TICKET_CAMPOS.includes(el.id)) ticketResumen(null); });   // (9-dic, revision) si la persona corrige un campo, el resumen ya no diria la verdad
 window.leerTicket = function(origen) {
   if (ticketOcupado) return;
   const inp = document.getElementById(origen === 'galeria' ? 'ticket-galeria' : 'ticket-camara');
@@ -14912,7 +14941,9 @@ async function ticketElegido(inp) {
   try { leido = await ticketTexto(file, t => ticketEstado(t), txs => ticketCompleto(txs, hoyLocal())); }
   catch (e) { fallo = e && e.code || 'ticket/lector'; if (!/^ticket\//.test(String(fallo))) console.error('leerTicket', e && e.name); }
   finally { inp.value = ''; botones.forEach(b => { b.disabled = false; }); ticketOcupado = false; }
+  const avisarFalla = k => { try { if (typeof window.__fvErrTicket === 'function') window.__fvErrTicket(k); } catch (e) {} };
   if (fallo) {
+    avisarFalla(String(fallo));
     ticketEstado(fallo === 'ticket/sin-senal' ? 'para leer tickets la primera vez necesitas señal: se baja el lector (unos 3 MB) y después funciona sin señal. La forma quedó como estaba.'
       : fallo === 'ticket/no-imagen' ? 'esa imagen no se pudo abrir. Prueba con otra foto; la forma quedó como estaba.'
       : fallo === 'ticket/muy-grande' ? 'esa imagen es demasiado grande. Prueba con una foto normal; la forma quedó como estaba.'
@@ -14927,6 +14958,7 @@ async function ticketElegido(inp) {
   let r = null;
   try { r = ticketElegir(leido.textos, hoyLocal()); } catch (e) { r = null; }
   if (!r || r.monto === null) {
+    avisarFalla(r && r.motivo === 'pasadas-distintas' ? 'ticket/distintos' : 'ticket/sin-total');
     ticketEstado(r && r.motivo === 'pasadas-distintas' ? 'leí dos totales distintos y no sé cuál es. Escríbelo tú; la forma quedó como estaba.'
       : 'no encontré el total en la foto. Prueba con una foto más cerca, derecha y con buena luz, o escríbelo tú; la forma quedó como estaba.');
     return;
@@ -14948,7 +14980,9 @@ async function ticketElegido(inp) {
     + (esIdX(state.fuenteGasto) ? ' Ojo: el ticket está en pesos y la cuenta elegida es en otra moneda.' : ''));
   // en modo privado fmt() tapa el monto: el aviso no lo enseña
   showToast(modoPrivado ? 'leí el ticket: revisa lo marcado' : 'leí ' + fmt(r.monto) + ': revísalo antes de registrar');
-  const m = document.getElementById('gasto-monto'); if (m) m.focus();
+  ticketResumen(r, llenos);
+  const res = document.getElementById('ticket-resumen');
+  if (res && !res.hidden) res.scrollIntoView({block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
 }
 ['ticket-camara', 'ticket-galeria'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('change', () => ticketElegido(el)); });
 
@@ -16096,14 +16130,14 @@ async function altaIngreso(cat,monto,nota,destino,btn,fecha,extra) {
   if(res.error&&res.codigo==='ya-existe'){ // nuestro commit ya llego (ver altaGasto)
     ingreso.id=ref.id; await traerYaEstaba(ref,state.ingresos);
     if(!state.ingresos.some(x=>x.id===ref.id)){ insertarPorFecha(state.ingresos,ingreso); refrescar(render,renderMovimientos); }
-    showToast('+'+fmt(m)+' ingresado'); return true;
+    showToast('+'+fmt(m)+' ingresado'+fechaNoHoyTxt(fecha)); return true;
   }
   if(res.error){ showToast(res.error); return false; }
   // -- post-commit --
   aplicarRes(res);
   ingreso.id=ref.id; insertarPorFecha(state.ingresos,ingreso);
   refrescar(render,renderMovimientos);
-  showToast('+'+fmt(m)+' ingresado');
+  showToast('+'+fmt(m)+' ingresado'+fechaNoHoyTxt(fecha));
   return true;
 }
 window.registrarIngreso = async function() {
