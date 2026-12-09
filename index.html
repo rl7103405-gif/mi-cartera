@@ -55,6 +55,16 @@ window.CFG = Object.freeze({ns:'cartera', pfx:'', correo:'rl7103405@gmail.com',
 })();
 </script>
 <script>
+// (8-dic-2026) CANDADO AL ABRIR. Si este aparato tiene el candado puesto (clave 'candado', la misma de lsKey) y una sesion guardada ('abre'), desde el
+// primer cuadro todo se esconde y se ve la pantalla del codigo (html.bloqueada). Este script no decide nada: el modulo (candadoEsperar) pide el codigo
+// ANTES de pintar cualquier dato. Abrir de cero SIEMPRE lo pide: una gracia al abrir se medira con el reloj del telefono, y ese se puede atrasar (pentester, 8-dic).
+(function(){var c=window.CFG||{},h=document.documentElement,p=(c.ns&&c.ns!=='cartera'?c.ns+':':'');
+  if(window.__fvAccion) return;
+  try{if(localStorage.getItem(p+'abre')!=='1'||!localStorage.getItem(p+'candado')) return;}catch(e){return;}
+  h.classList.add('bloqueada');
+})();
+</script>
+<script>
 // (4-nov-2026, Fundview) SABER SI ALGO TRUENA, SIN VER DATOS. Solo con CFG.multi y con la URL que pone armar.mjs: en la familia sale en la primera linea, sin dejar nada en window.
 // Lo unico que sale del aparato: tipo de error, codigo de Firebase, archivo:linea:columna, version, pantalla, familia del navegador y un mensaje al que solo le quedan palabras
 // de una lista fija de errores tecnicos. Una nota, un nombre, un monto o un correo no estan en esa lista: salen como _ . Sin uid y sin correo. Va primero para alcanzar tambien
@@ -462,6 +472,26 @@ input,textarea{caret-color:var(--accent)}
 .arranque{display:none}
 html.abriendo .arranque{display:block;position:fixed;inset:0;z-index:1000;background:var(--bg);overflow:hidden;padding-top:max(env(safe-area-inset-top),20px)}
 html.abriendo #login-screen,html.abriendo #loading-overlay{display:none}
+/* (8-dic-2026) candado al abrir. bloqueada: solo se ve la pantalla del codigo (y el deslizar de "olvide mi codigo", que va debajo de ella salvo que la
+   pida el propio candado). tapada: la app se fue a segundo plano y el selector de apps del telefono no debe enseñar montos. visibility y no display: lo de
+   atras sigue armado (formas a medias, diálogos) y regresa igual al desbloquear */
+html.bloqueada body>*:not(#candado):not(#desliza-dlg),html.tapada body>*{visibility:hidden!important}
+html.bloqueada #candado{display:flex}
+#candado{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;z-index:2147483647;
+  padding:max(env(safe-area-inset-top),24px) 24px max(env(safe-area-inset-bottom),24px);background:var(--bg);color:var(--text);
+  flex-direction:column;align-items:center;justify-content:center;gap:14px;overflow:auto}
+#candado::backdrop{background:var(--bg)}
+#candado .cd-ico{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--bg3);color:var(--accent)}
+#candado .cd-app{font-size:13px;color:var(--muted);letter-spacing:.02em}
+#candado .cd-tit{font-size:20px;font-weight:600;text-align:center}
+#candado input,.candado-cod{font-size:26px;letter-spacing:.45em;text-align:center;font-variant-numeric:tabular-nums}
+#candado input{width:100%;max-width:260px;min-height:52px}
+#candado .cd-msg-caja{width:100%;max-width:320px}
+#candado-msg{min-height:1.4em;text-align:center;font-size:14px;color:var(--muted);line-height:1.45}
+#candado-msg.mal{color:var(--red-txt)}
+#candado .cd-acc{width:100%;max-width:260px;min-height:44px}
+#candado.sin-face .cd-face{display:none}
+html:not(.es-apple) .cd-apple,html.es-apple .cd-otro{display:none}
 .arr-barra{height:54px;padding:0 20px;display:flex;align-items:center;border-bottom:0.5px solid var(--border)}
 .arr-tabs{height:44px;border-bottom:0.5px solid var(--border);padding:0 20px;display:flex;align-items:center;gap:22px}
 .arr-cuerpo{max-width:430px;margin:0 auto;padding:20px}
@@ -2398,6 +2428,34 @@ html[data-tema='grafito'] #cal-filtro .type-opt.active>span{color:#14171a}
       <div class="item-meta" style="margin-top:10px">se guarda en este dispositivo</div>
     </div>
   </details>
+  <!-- (8-dic-2026) candado al abrir: por aparato y apagado de entrada. El codigo se guarda en ESTE telefono como huella, nunca en la cuenta -->
+  <details class="acc" id="candado-acc" style="margin-bottom:20px">
+    <summary>
+      <div class="acc-icon chip-verde"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+      <div><div class="acc-tit">pedir código al abrir</div><div class="acc-sub" id="candado-acc-sub">apagado en este teléfono</div></div>
+    </summary>
+    <div class="acc-body">
+      <div class="item-meta" style="line-height:1.5;margin-bottom:10px">La app te pide un código de 6 números cada vez que la abres, y otra vez si la dejas más de 10 minutos. Así, quien agarre tu teléfono y abra la app no ve tus montos. Vale solo en este teléfono.</div>
+      <div id="candado-off">
+        <div class="row2" style="gap:8px">
+          <div class="field"><label for="candado-nuevo">tu código de 6 números</label><input id="candado-nuevo" class="candado-cod" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off"></div>
+          <div class="field"><label for="candado-otra">escríbelo otra vez</label><input id="candado-otra" class="candado-cod" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off"></div>
+        </div>
+        <button type="button" class="btn btn-purple" id="candado-poner">pedir este código al abrir</button>
+      </div>
+      <div id="candado-on" hidden>
+        <div class="field"><label for="candado-quitar-cod">tu código de 6 números</label><input id="candado-quitar-cod" class="candado-cod" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off"></div>
+        <div id="candado-face-fila" hidden style="margin-bottom:10px">
+          <div class="item-meta" style="line-height:1.5;margin-bottom:8px">Ojo: con <span class="cd-apple">Face ID</span><span class="cd-otro">tu huella o tu cara</span> la app también se abre con el código de desbloqueo de tu teléfono. Si alguien más lo sabe, mejor usa solo tu código de 6 números.</div>
+          <button type="button" class="btn" id="candado-face-on"><span class="cd-apple">usar también Face ID</span><span class="cd-otro">usar también tu huella o tu cara</span></button>
+          <button type="button" class="volver-btn" id="candado-face-off"><span class="cd-apple">dejar de usar Face ID</span><span class="cd-otro">dejar de usar tu huella o tu cara</span></button>
+        </div>
+        <button type="button" class="volver-btn" id="candado-quitar">ya no pedir código</button>
+      </div>
+      <div class="item-meta" id="candado-pmsg" role="status" aria-live="polite" style="margin-top:8px;line-height:1.5"></div>
+      <div class="item-meta" style="margin-top:10px;line-height:1.5">Si olvidas tu código, sales de tu cuenta y vuelves a entrar con tu correo y tu contraseña. Al salir de tu cuenta en este teléfono, el código se quita.</div>
+    </div>
+  </details>
   <!-- (30-oct-2026) limite de gasto del mes: informa, nunca bloquea; la barra sale en inicio -->
   <details class="acc" id="limite-acc" style="margin-bottom:20px">
     <summary>
@@ -3065,6 +3123,16 @@ html[data-tema='grafito'] #cal-filtro .type-opt.active>span{color:#14171a}
   </div>
 </dialog>
 <!-- fv-legal: aqui armar.mjs pone el dialogo de terminos y aviso, SOLO en Fundview (copias\fundview-legal.html, fuera del repo publico) -->
+<!-- (8-dic-2026) candado al abrir: lo abre el modulo como dialogo modal (encima de cualquier otro). Sin datos: solo el codigo, Face ID y "olvide" -->
+<dialog id="candado" aria-labelledby="candado-tit" aria-describedby="candado-msg">
+  <div class="cd-ico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+  <div class="cd-app" id="candado-app"></div>
+  <div class="cd-tit" id="candado-tit">escribe tu código</div>
+  <input id="candado-cod" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" aria-label="tu código de 6 números">
+  <div class="cd-msg-caja"><div id="candado-msg" role="status" aria-live="polite"></div></div>   <!-- la caja: en Fundview la mayuscula (::first-letter) no le llega a un hijo de flex en WebKit -->
+  <button type="button" class="btn cd-acc cd-face" id="candado-face"><span class="cd-apple">entrar con Face ID</span><span class="cd-otro">entrar con tu huella o tu cara</span></button>
+  <button type="button" class="volver-btn cd-acc" id="candado-olvide">olvidé mi código</button>
+</dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script type="module">
@@ -5885,7 +5953,7 @@ fvGlobal.fvAceptarTerminos = () => fvOcupado('fv-btn-acepto', 'Guardando…', as
   if (fvSoloBorrar) { fvSoloBorrar = false; asisAuto = false; }   // abrio borrar, se arrepintio y acepto: la app sigue su curso normal
   revisarEntrada();
 });
-fvGlobal.fvTerminosBorrar = () => fvOcupado('fv-terminos-borrar', 'Preparando…', async () => {
+fvGlobal.fvTerminosBorrar = () => (candadoActivo() && !candadoAbierto) ? undefined : fvOcupado('fv-terminos-borrar', 'Preparando…', async () => {
   if (!auth.currentUser) return;
   fvErr('terminos', '');
   if (navigator.onLine === false) return fvErr('terminos', FV_SIN_SENAL_BORRAR);
@@ -5953,7 +6021,8 @@ if (fvCanal) fvCanal.onmessage = async ev => {
 };
 const FV_SIN_BORRAR = 'no pude borrar la copia de tus datos en este teléfono: cierra las otras pestañas de Fundview y vuelve a salir';
 
-window.doLogout = async function() {
+window.doLogout = async function(op) {
+  const sinPreguntar = !!(op && op.sinPreguntar === true);   // (8-dic-2026) el candado saca sin preguntar: en la familia la bandeja se queda en el aparato
   // (15-oct-2026) con movimientos en la bandeja del telefono se avisa: NO se borran, se quedan
   // en este aparato y suben cuando esta misma cuenta vuelva a entrar con senal
   // (1-nov-2026) en Fundview salir LIMPIA el aparato: lo que no ha subido se pierde, y se dice antes
@@ -5972,7 +6041,7 @@ window.doLogout = async function() {
     catch (e) { pend = true; }
   }
   try {
-    if ((n || pend) && !(await confirmarDeslizando(CFG.multi ? {titulo:'¿Salir y borrar lo que no ha subido?',
+    if ((n || pend) && !sinPreguntar && !(await confirmarDeslizando(CFG.multi ? {titulo:'¿Salir y borrar lo que no ha subido?',
         texto: (n ? 'Tienes ' + n + ' movimiento(s) guardados en este teléfono' + (pend ? ' y otros cambios' : '') : 'Hay cambios')
           + ' que todavía no llegan a tu cuenta. Al salir, Fundview borra tus datos de este teléfono y ' + (n && !pend ? 'esos movimientos se pierden.' : 'esos cambios se pierden.'),
         verbo:'salir y borrarlos'} : {titulo:'¿Salir con movimientos sin subir?',
@@ -5985,7 +6054,12 @@ window.doLogout = async function() {
   datosCargados = false;
   // (5-dic-2026) la casa: quien entre despues en este aparato no hereda los depositos recien confirmados ni la marca de releer
   if (CASA) { ingresosRecientes.clear(); ingresosPorRelear = false; }
-  if (!CFG.multi) { await signOut(auth); return; }
+  if (!CFG.multi) {
+    await signOut(auth);
+    // (8-dic-2026) salir quita el candado de este aparato: quien vuelva a entrar con la contraseña lo pone otra vez si quiere
+    if (!auth.currentUser) candadoGuardar(null);
+    return;
+  }
   recargandoUid = true;   // la pagina se limpia y se vuelve a abrir: el callback de auth no pinta nada mientras
   fvAvisarSalida('salgo');   // antes del signOut: las otras pestañas ignoran el cambio de sesion y sueltan la base
   try { await signOut(auth); }
@@ -6045,6 +6119,7 @@ const fvBorrarCerrar = () => { const d = document.getElementById('fv-borrar-dlg'
 const fvPuedeBorrar = () => !!auth.currentUser && datosCargados && !cargaDesdeCache && navigator.onLine !== false;
 window.fvBorrarCuenta = function() {
   if (!CFG.multi) return;
+  if (candadoActivo() && !candadoAbierto) return;   // (8-dic-2026) con el candado puesto no se ofrece descargar ni borrar
   if (!fvPuedeBorrar()) return showToast(FV_SIN_SENAL_BORRAR);
   if (dineroOcupado) return showToast('espera, hay otra operación en curso');
   fvBorrarVer('oferta');
@@ -6481,6 +6556,413 @@ function textoEstadoPrecios() {
 }
 // (16-nov-2026) quita el esqueleto de arranque (html.abriendo): lo llama alCambiarSesion en cuanto hay algo que ensenar (Inicio, la pantalla de entrar o el aviso de error)
 const finArranque = () => document.documentElement.classList.remove('abriendo');
+// ── CANDADO AL ABRIR (8-dic-2026, Beto: "como es banco, todo el tiempo se tiene que estar preguntando; que la sesion se quede guardada 10 minutos") ──
+// Un codigo de 6 numeros por APARATO y, si el telefono puede, Face ID o la huella encima. Es un candado de la PANTALLA, no cifrado: los datos siguen
+// en el aparato y en la cuenta como siempre, y asi se dice. El codigo se guarda en este aparato como huella PBKDF2 con sal (nunca en claro, nunca en
+// Firestore): funciona sin señal. Se pide al abrir, al volver despues de CANDADO_MIN fuera de la app y tras CANDADO_MIN sin tocarla.
+// Olvidar el codigo, o equivocarse CANDADO_INTENTOS veces, = salir de la cuenta y entrar con el correo y la contraseña de siempre (Fundview
+// conserva la bandeja). Salir de la cuenta quita el candado del aparato (Fundview ya limpia todo al salir; la familia lo quita en doLogout).
+// Reglas que no se rompen: (1) con el candado puesto, alCambiarSesion ESPERA el desbloqueo antes de pintar la copia local: ni un monto antes;
+// (2) la pantalla del candado es un dialogo modal y se sube encima de cualquier otro que se abra mientras esta puesto (showModal envuelto);
+// (3) un fallo de Face ID nunca abre: solo el codigo o una respuesta de ESTA pagina, de ESTE pedido y con la persona verificada (bit UV).
+// Funciones puras entre <candado-puras> y </candado-puras>: test-candado.mjs las corre en Node.
+// <candado-puras>
+const CANDADO_MIN = 10;   // decision de Beto (8-dic-2026); el script temprano del <head> repite la cifra en milisegundos (600000)
+const CANDADO_MS = CANDADO_MIN * 60000;
+const CANDADO_INTENTOS = 5;
+const CANDADO_ITER = 150000;   // PBKDF2-SHA256: del orden de una decima de segundo en un telefono de hace unos años (estimado)
+// el codigo: 6 numeros, ni el mismo seis veces ni seguidos (lo primero que alguien probaria)
+function candadoCodigoMalo(c) {
+  if (!/^\d{6}$/.test(c || '')) return 'tienen que ser 6 números';
+  if (/^(\d)\1{5}$/.test(c)) return 'no uses el mismo número seis veces';
+  if ('0123456789012345'.includes(c) || '9876543210987654'.includes(c)) return 'no uses números seguidos, como 123456';
+  return '';
+}
+const candadoB64 = u8 => { let s = ''; for (const b of u8) s += String.fromCharCode(b); return btoa(s); };
+const candadoDeB64 = s => Uint8Array.from(atob(s), ch => ch.charCodeAt(0));
+async function candadoHuella(codigo, salB64, iter) {
+  const sub = globalThis.crypto.subtle;
+  const k = await sub.importKey('raw', new TextEncoder().encode(codigo), 'PBKDF2', false, ['deriveBits']);
+  const bits = await sub.deriveBits({name: 'PBKDF2', hash: 'SHA-256', salt: candadoDeB64(salB64), iterations: iter}, k, 256);
+  return candadoB64(new Uint8Array(bits));
+}
+function candadoIguales(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+  let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
+// ¿ya toca pedirlo? cuenta desde la ultima vez que se uso la app abierta. Sin marca, o con un reloj que se fue mas de un minuto para atras: si
+function candadoVencido(ultima, ahora, ms) {
+  if (!Number.isFinite(ultima) || ultima <= 0) return true;
+  const d = ahora - ultima;
+  return d < -60000 || d >= ms;
+}
+// sin la hora del servidor: el reloj del telefono (que la persona puede mover) y el de la pagina (performance.now, que no) deben decir lo mismo.
+// Si el telefono dice que pasaron 5 minutos y la pagina 2 horas (o al reves), alguien movio la hora: se pide el codigo
+function candadoRelojMovido(dPared, dPagina) { return !Number.isFinite(dPared) || !Number.isFinite(dPagina) || Math.abs(dPared - dPagina) > 60000; }
+// la respuesta de Face ID o la huella: de ESTE pedido, de ESTA pagina, y con la persona presente y verificada (bits UP y UV de authenticatorData)
+function candadoRespuestaOk(clientDataJSON, authData, retoB64, origen) {
+  try {
+    const cd = JSON.parse(new TextDecoder().decode(clientDataJSON));
+    const reto = retoB64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    if (cd.type !== 'webauthn.get' || cd.challenge !== reto || cd.origin !== origen) return false;
+    const a = new Uint8Array(authData);
+    return a.length >= 37 && (a[32] & 0x05) === 0x05;
+  } catch (e) { return false; }
+}
+// </candado-puras>
+const candadoEsApple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+const $cd = id => document.getElementById(id);
+let candadoMem;                    // la configuracion leida (undefined = sin leer)
+let candadoAbierto = false;        // desbloqueado en esta carga (o el aparato no tiene candado)
+let candadoEsperando = [];         // quien espera el desbloqueo (alCambiarSesion)
+let candadoUltima = 0;             // ultima vez que se uso la app abierta (reloj del telefono, ms)
+let candadoUltimaPag = 0;          // lo mismo con el reloj de la pagina (performance.now): no se mueve con la hora del telefono
+let candadoSaliendo = false;       // se esta saliendo de la cuenta por el candado: nada lo abre mientras
+let candadoReanudar = false;       // la salida fallo despues de soltar la app (sin escuchas): al abrir se recarga
+let candadoVuelta = 0;             // cada regreso a la app; uno viejo que espera la hora del servidor no decide
+let candadoActUlt = 0;
+let candadoProbando = false, candadoFaceVuelo = false;
+let candadoDeja = false;           // el propio candado abrio un dialogo (deslizar de "olvide"): ese si va encima
+let candadoFaceSi = null;          // ¿el aparato tiene Face ID o huella? (se pregunta una vez)
+let candadoAvisoSalida = '';       // lo que se dice en "entrar" tras salir por el candado
+function candadoCfg() {
+  if (candadoMem !== undefined) return candadoMem;
+  candadoMem = null;
+  try {
+    const o = JSON.parse(localStorage.getItem(lsKey('candado')) || 'null');
+    if (o && o.v === 1 && typeof o.sal === 'string' && typeof o.huella === 'string' && Number.isInteger(o.iter) && o.iter >= 10000) candadoMem = o;
+  } catch (e) {}
+  return candadoMem;
+}
+function candadoGuardar(o) {
+  if (o) localStorage.setItem(lsKey('candado'), JSON.stringify(o));
+  else { try { localStorage.removeItem(lsKey('candado')); localStorage.removeItem(lsKey('candado-fallos')); } catch (e) {} }
+  candadoMem = undefined;
+}
+addEventListener('storage', e => { if (e.key !== lsKey('candado')) return; candadoMem = undefined;   // otra pestaña lo puso o lo quito
+  // lo quitaron con esta pestaña bloqueada: recargar (no abrir aqui: la otra pudo quitarlo al salir de la cuenta, y al recargar se decide con la sesion real)
+  if (e.newValue === null && document.documentElement.classList.contains('bloqueada') && !candadoSaliendo) location.reload();
+});
+const candadoActivo = () => !!candadoCfg();
+const candadoBloqueado = () => document.documentElement.classList.contains('bloqueada');
+function candadoVivo() { candadoUltima = Date.now(); candadoUltimaPag = performance.now(); }
+// ¿ya toca pedirlo, sin preguntar a nadie? por cualquiera de los dos relojes
+function candadoVencidoAhora() {
+  return candadoVencido(candadoUltima, Date.now(), CANDADO_MS) || candadoVencido(candadoUltimaPag || -1, performance.now(), CANDADO_MS);
+}
+// la hora del servidor (encabezado Date del propio sitio; HEAD no pasa por el service worker). Sin señal o sin respuesta en 3 s: null
+async function candadoHoraServidor() {
+  if (navigator.onLine === false) return null;
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), 3000);
+  try {
+    const r = await fetch(location.pathname + '?hora=' + Date.now(), {method: 'HEAD', cache: 'no-store', signal: ac.signal});
+    const d = Date.parse(r.headers.get('date') || '');
+    return Number.isFinite(d) ? d : null;
+  } catch (e) { return null; } finally { clearTimeout(t); }
+}
+function candadoFallos() { try { const n = Number(localStorage.getItem(lsKey('candado-fallos'))); return Number.isInteger(n) && n > 0 ? n : 0; } catch (e) { return 0; } }
+function candadoMsg(t, mal) { const m = $cd('candado-msg'); if (!m) return; m.textContent = t || ''; m.classList.toggle('mal', !!mal); }
+async function candadoHayFace() {
+  if (candadoFaceSi !== null) return candadoFaceSi;
+  try { candadoFaceSi = !!(window.PublicKeyCredential && navigator.credentials && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); }
+  catch (e) { candadoFaceSi = false; }
+  return candadoFaceSi;
+}
+// pone la pantalla del candado (al abrir, al volver o por estar quieta)
+function candadoBloquear() {
+  const cfg = candadoCfg(); if (!cfg) return;
+  candadoAbierto = false;
+  if (deslizaActual && !candadoDeja) deslizaActual.fin(false, true);   // un deslizar que estaba abierto se cierra como "no" (si no, "olvide" quedaria debajo)
+  const h = document.documentElement, d = $cd('candado');
+  h.classList.add('bloqueada'); h.classList.remove('tapada');
+  d.classList.toggle('sin-face', !cfg.face);
+  $cd('candado-app').textContent = NOMBRE_APP;
+  const n = candadoFallos();
+  const quedan = CANDADO_INTENTOS - n;
+  candadoMsg(!n ? '' : quedan === 1 ? 'te queda 1 intento' : quedan > 1 ? 'te quedan ' + quedan + ' intentos' : '', !!n);
+  const i = $cd('candado-cod'); i.value = ''; i.readOnly = false;
+  if (!d.open) { try { d.showModal(); } catch (e) { console.error('candado: abrir', e); } }
+  // ya se equivocaron las veces que no: con señal se sale (pudo cerrarse la app a media salida); sin señal se espera
+  if (n >= CANDADO_INTENTOS && navigator.onLine !== false && !candadoSaliendo) { candadoSalir('intentos'); return; }
+  // Face ID de una vez si se puede (Safari deja uno por carga sin tocar nada); si no, queda el boton
+  if (cfg.face && document.visibilityState === 'visible') candadoFace(true); else i.focus();
+}
+// abre: quita la pantalla y deja seguir a quien esperaba
+function candadoAbrir() {
+  if (candadoSaliendo) return;
+  if (candadoReanudar) { candadoAbierto = true; try { localStorage.removeItem(lsKey('candado-fallos')); } catch (e) {} location.reload(); return; }   // la app ya estaba soltada
+  candadoAbierto = true;
+  try { localStorage.removeItem(lsKey('candado-fallos')); localStorage.removeItem(lsKey('candado-espera')); } catch (e) {}
+  candadoVivo();
+  const h = document.documentElement; h.classList.remove('bloqueada', 'tapada');
+  const d = $cd('candado'); if (d.open) d.close();
+  $cd('candado-cod').value = ''; candadoMsg('');
+  const w = candadoEsperando; candadoEsperando = []; w.forEach(r => r(true));
+}
+// la sesion se cerro (o nunca hubo): la pantalla del candado no se queda encima de "entrar"
+function candadoSoltar() {
+  candadoAbierto = false;
+  const h = document.documentElement; h.classList.remove('bloqueada', 'tapada');
+  const d = $cd('candado'); if (d && d.open) d.close();
+  const w = candadoEsperando; candadoEsperando = []; w.forEach(r => r(false));
+}
+// lo llama alCambiarSesion ANTES de pintar nada: true = siga; false = la sesion se va a cerrar
+function candadoEsperar() {
+  if (!candadoActivo() || candadoAbierto) { candadoAbierto = true; document.documentElement.classList.remove('bloqueada'); return Promise.resolve(true); }
+  return new Promise(r => { candadoEsperando.push(r); candadoBloquear(); });
+}
+async function candadoProbar() {
+  const i = $cd('candado-cod'), c = i.value.replace(/\D/g, '').slice(0, 6);
+  if (i.value !== c) i.value = c;
+  if (c.length < 6 || candadoProbando || candadoAbierto || candadoSaliendo) return;
+  const cfg = candadoCfg();
+  if (!cfg) { candadoAbrir(); return; }   // otra pestaña de esta misma sesion lo quito con el codigo
+  // sin señal, tras los intentos, se espera entre uno y otro (sacarte de la cuenta sin señal te dejaria sin poder entrar)
+  let esp = 0; try { esp = Number(localStorage.getItem(lsKey('candado-espera'))) || 0; } catch (e) {}
+  if (esp > Date.now()) { i.value = ''; candadoMsg('espera ' + Math.ceil((esp - Date.now()) / 60000) + ' min para volver a intentar', true); return; }
+  // el intento cuenta ANTES de revisar: cerrar la app a media revision no lo regala
+  const n = candadoFallos() + 1;
+  try { localStorage.setItem(lsKey('candado-fallos'), String(n)); } catch (e) {}
+  candadoProbando = true; i.readOnly = true;   // readOnly y no disabled: en iOS disabled cierra el teclado
+  let bien = false, err = false;
+  try { bien = candadoIguales(await candadoHuella(c, cfg.sal, cfg.iter), cfg.huella); }
+  catch (e) { err = true; console.error('candado: huella', e && e.name); }
+  finally { candadoProbando = false; i.readOnly = false; }
+  if (bien) { candadoAbrir(); return; }
+  i.value = '';
+  if (err) { try { localStorage.setItem(lsKey('candado-fallos'), String(n - 1)); } catch (e) {} candadoMsg('este navegador no me dejó revisar el código: entra con Face ID o con "olvidé mi código"', true); return; }
+  if (n >= CANDADO_INTENTOS) {
+    if (navigator.onLine !== false) { candadoSalir('intentos'); return; }
+    const min = Math.min(60, 2 ** (n - CANDADO_INTENTOS));   // 1, 2, 4 ... hasta 60 minutos
+    try { localStorage.setItem(lsKey('candado-espera'), String(Date.now() + min * 60000)); } catch (e) {}
+    candadoMsg('ese no es tu código. Sin señal no te puedo sacar de tu cuenta: espera ' + min + ' min para volver a intentar', true);
+    return;
+  }
+  candadoMsg('ese no es tu código · te ' + (CANDADO_INTENTOS - n === 1 ? 'queda 1 intento' : 'quedan ' + (CANDADO_INTENTOS - n) + ' intentos'), true);
+  i.focus();
+}
+// Face ID o la huella. auto: el intento de al abrir; si el telefono no lo deja sin tocar (o la persona lo cancela), no se dice nada y queda el boton
+async function candadoFace(auto) {
+  const cfg = candadoCfg(); if (!cfg || !cfg.face || candadoFaceVuelo || candadoAbierto || candadoSaliendo) return;
+  candadoFaceVuelo = true;
+  try {
+    const reto = crypto.getRandomValues(new Uint8Array(32));
+    const r = await navigator.credentials.get({publicKey: {challenge: reto, allowCredentials: [{type: 'public-key', id: candadoDeB64(cfg.face), transports: ['internal']}],
+      userVerification: 'required', timeout: 60000}});
+    if (r && candadoB64(new Uint8Array(r.rawId)) === cfg.face && candadoRespuestaOk(r.response.clientDataJSON, r.response.authenticatorData, candadoB64(reto), location.origin)) {
+      candadoAbrir(); return;
+    }
+    candadoMsg('no pude confirmar que eres tú: escribe tu código', true);
+  } catch (e) {
+    if (!auto) candadoMsg(e && e.name === 'NotAllowedError' ? 'no se confirmó: vuelve a intentar o escribe tu código' : 'este teléfono no dejó usarlo ahora: escribe tu código', true);
+  } finally {
+    candadoFaceVuelo = false;
+    if (!candadoAbierto) $cd('candado-cod').focus();
+  }
+}
+// salir de la cuenta desde el candado: el candado se quita SOLO si la sesion de verdad se cerro (si no, quedaria la app sin candado y con sesion).
+// Deja una marca que NO borra salir (ni la limpieza de Fundview): la siguiente vez que alguien entre a esta cartera se le dice que paso
+const CANDADO_SALIDA = 'candado-salida';   // sin lsKey a proposito: en Fundview limpiarAparatoFundview borra todo usuarios/...
+async function candadoSalir(motivo) {
+  if (candadoSaliendo) return;
+  candadoSaliendo = true;
+  candadoAvisoSalida = motivo === 'intentos'
+    ? 'te equivocaste de código ' + CANDADO_INTENTOS + ' veces: entra con tu correo y tu contraseña'
+    : 'entra con tu correo y tu contraseña; después puedes poner un código nuevo en tu perfil';
+  try { localStorage.setItem(CANDADO_SALIDA, JSON.stringify({ns: NS, en: Date.now(), motivo})); } catch (e) {}
+  try {
+    if (CFG.multi) { const u = auth.currentUser; if (u) await fvVolverAEntrarLimpio(u, candadoAvisoSalida); }   // conserva la bandeja, limpia y recarga
+    else await window.doLogout({sinPreguntar: true});
+  } catch (e) { console.error('candado: salir', e); }
+  if (auth.currentUser) {   // no se cerro: sigue el candado
+    candadoSaliendo = false;
+    try { localStorage.removeItem(CANDADO_SALIDA); } catch (e) {}
+    if (!recargandoUid) {
+      if (!CFG.multi) candadoReanudar = true;   // doLogout ya solto escuchas y temporizadores: al abrir se recarga
+      candadoBloquear(); candadoMsg('no pude cerrar tu sesión: vuelve a intentar', true);
+    }
+    return;
+  }
+  candadoGuardar(null);
+  try { localStorage.removeItem(lsKey('candado-espera')); } catch (e) {}
+  candadoSaliendo = false;
+}
+// al entrar: si alguien salio por el candado en este aparato, se dice cuando y como (una vez)
+function candadoAvisoDeSalida() {
+  let o = null; try { o = JSON.parse(localStorage.getItem(CANDADO_SALIDA) || 'null'); } catch (e) {}
+  if (!o || o.ns !== NS || !Number.isFinite(o.en)) return;
+  try { localStorage.removeItem(CANDADO_SALIDA); } catch (e) {}
+  showToast('el ' + diaCorto(o.en) + (o.motivo === 'intentos' ? ' alguien se equivocó de código ' + CANDADO_INTENTOS + ' veces' : ' alguien tocó "olvidé mi código"')
+    + ' en este teléfono y el código se quitó: puedes poner uno nuevo en tu perfil', 12000);
+}
+async function candadoOlvide() {
+  candadoDeja = true;
+  let si = false;
+  try {
+    si = await confirmarDeslizando({titulo: '¿Salir para entrar con tu contraseña?',
+      texto: 'Sales de tu cuenta en este teléfono. Vuelves a entrar con tu correo y tu contraseña, y después puedes poner un código nuevo en tu perfil.'
+        + (navigator.onLine === false ? ' Ahora no tienes señal: no vas a poder volver a entrar hasta que tengas internet.' : ''),
+      verbo: 'salir'});
+  } finally { candadoDeja = false; }
+  if (si && !candadoAbierto) candadoSalir('olvide');
+  else if (!candadoAbierto) $cd('candado-cod').focus();
+}
+// (2) cualquier otro dialogo modal que se abra con el candado puesto queda DEBAJO de el
+(function () {
+  const P = window.HTMLDialogElement && HTMLDialogElement.prototype;
+  if (!P || typeof P.showModal !== 'function') return;
+  const orig = P.showModal;
+  P.showModal = function () {
+    orig.call(this);
+    if (this.id === 'candado' || candadoDeja || !candadoBloqueado()) return;
+    const d = $cd('candado');
+    if (d) { if (d.open) d.close(); try { orig.call(d); } catch (e) {} }
+  };
+})();
+(function () {
+  const d = $cd('candado'); if (!d) return;
+  document.documentElement.classList.toggle('es-apple', candadoEsApple);
+  d.addEventListener('cancel', e => e.preventDefault());   // Esc no lo cierra
+  d.addEventListener('close', () => { if (candadoBloqueado() && !d.open) { try { d.showModal(); } catch (e) {} } });   // nada lo cierra con el candado puesto
+  const i = $cd('candado-cod');
+  i.addEventListener('input', candadoProbar);
+  i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); candadoProbar(); } });
+  $cd('candado-face').addEventListener('click', () => candadoFace(false));
+  $cd('candado-olvide').addEventListener('click', candadoOlvide);
+  // irse a segundo plano: se tapa la pantalla (el selector de apps toma una foto) y se anota cuando. Al volver, se compara la hora (iOS congela los
+  // temporizadores en segundo plano). Una salida corta, como la camara del ticket, no pide el codigo
+  const alEsconder = () => {
+    if (!candadoAbierto || !candadoActivo()) return;
+    if (candadoVencidoAhora()) { candadoBloquear(); return; }
+    candadoVivo(); document.documentElement.classList.add('tapada');
+  };
+  // al volver: la hora del SERVIDOR contra la de cuando se fue (el reloj del telefono se puede atrasar para caer dentro de los 10 minutos);
+  // sin señal, los dos relojes deben coincidir. Mientras se pregunta, la pantalla sigue tapada
+  const alVolver = async () => {
+    const h = document.documentElement;
+    if (!candadoAbierto || !candadoActivo()) { h.classList.remove('tapada'); return; }
+    if (candadoVencidoAhora()) { candadoBloquear(); return; }
+    const dPared = Date.now() - candadoUltima, dPag = performance.now() - candadoUltimaPag;
+    if (dPag < 3000 && !candadoRelojMovido(dPared, dPag)) { h.classList.remove('tapada'); return; }   // un parpadeo (la barra de avisos): no hace falta preguntar
+    const yo = ++candadoVuelta;
+    const srv = await candadoHoraServidor();
+    if (yo !== candadoVuelta || !candadoAbierto) return;
+    if (srv !== null ? candadoVencido(candadoUltima, srv, CANDADO_MS) : candadoRelojMovido(Date.now() - candadoUltima, performance.now() - candadoUltimaPag)) { candadoBloquear(); return; }
+    h.classList.remove('tapada');
+  };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { candadoVuelta++; alEsconder(); } else alVolver(); });
+  addEventListener('pagehide', alEsconder);
+  addEventListener('pageshow', e => { if (e.persisted) alVolver(); });
+  // usar la app la mantiene abierta; quieta CANDADO_MIN, se pide otra vez. El toque o la tecla que llega tarde no sigue a su destino
+  // solo cuenta lo que hace la persona: un scroll lo puede causar la propia app (una banda que aparece, scrollIntoView) y la mantendria abierta sola
+  const uso = e => {
+    if (!candadoAbierto || !candadoActivo() || document.hidden) return;
+    if (candadoVencidoAhora()) { candadoBloquear(); if (e.cancelable) { e.preventDefault(); e.stopImmediatePropagation(); } return; }
+    const t = Date.now();
+    if (t - candadoActUlt > 15000) { candadoActUlt = t; candadoVivo(); }
+  };
+  ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, uso, {capture: true}));
+  ['wheel', 'touchstart'].forEach(ev => addEventListener(ev, uso, {passive: true, capture: true}));
+  setInterval(() => {
+    if (candadoAbierto && candadoActivo() && document.visibilityState === 'visible' && candadoVencidoAhora()) candadoBloquear();
+  }, 15000);
+})();
+// ── el candado en Perfil ──
+function candadoPmsg(t) { const m = $cd('candado-pmsg'); if (m) m.textContent = t || ''; }
+async function candadoPintarPerfil() {
+  const cfg = candadoCfg(), sub = $cd('candado-acc-sub'); if (!sub) return;
+  const nombreFace = candadoEsApple ? 'Face ID' : 'tu huella o tu cara';
+  sub.textContent = !cfg ? 'apagado en este teléfono' : cfg.face ? 'encendido en este teléfono, con ' + nombreFace : 'encendido en este teléfono';
+  $cd('candado-off').hidden = !!cfg; $cd('candado-on').hidden = !cfg;
+  const hay = cfg ? await candadoHayFace() : false;
+  $cd('candado-face-fila').hidden = !cfg || !hay;
+  $cd('candado-face-on').hidden = !cfg || !!cfg.face;
+  $cd('candado-face-off').hidden = !cfg || !cfg.face;
+}
+let candadoPerfilOcupado = false;
+async function candadoPoner() {
+  if (candadoPerfilOcupado) return;
+  const a = $cd('candado-nuevo'), b = $cd('candado-otra');
+  const malo = candadoCodigoMalo(a.value);
+  if (malo) { candadoPmsg(malo); a.focus(); return; }
+  if (a.value !== b.value) { candadoPmsg('los dos códigos no son iguales: escríbelo otra vez'); b.value = ''; b.focus(); return; }
+  candadoPerfilOcupado = true;
+  try {
+    const sal = candadoB64(crypto.getRandomValues(new Uint8Array(16)));
+    const huella = await candadoHuella(a.value, sal, CANDADO_ITER);
+    candadoGuardar({v: 1, sal, huella, iter: CANDADO_ITER, face: null, creado: Date.now()});
+  } catch (e) { console.error('candado: poner', e && e.name); candadoPmsg('este navegador no dejó guardar el código en este teléfono'); return; }
+  finally { candadoPerfilOcupado = false; }
+  a.value = ''; b.value = '';
+  candadoAbierto = true; candadoVivo();
+  await candadoPintarPerfil();
+  candadoPmsg(await candadoHayFace()
+    ? 'listo: desde ahora te pido tu código al abrir. Si quieres, también puedes entrar con ' + (candadoEsApple ? 'Face ID.' : 'tu huella o tu cara.')
+    : 'listo: desde ahora te pido tu código al abrir en este teléfono.');
+}
+async function candadoQuitar() {
+  const cfg = candadoCfg(), i = $cd('candado-quitar-cod');
+  if (!cfg) { candadoPintarPerfil(); return; }
+  let bien = false;
+  try { bien = /^\d{6}$/.test(i.value) && candadoIguales(await candadoHuella(i.value, cfg.sal, cfg.iter), cfg.huella); } catch (e) {}
+  i.value = '';
+  if (!bien) { candadoPmsg('ese no es tu código'); i.focus(); return; }
+  // la llave de Face ID ya no sirve: si el navegador lo permite, se le avisa para que la quite de sus llaves
+  if (cfg.face) candadoOlvidarLlave(cfg.face);
+  candadoGuardar(null);
+  candadoAbierto = true;
+  await candadoPintarPerfil();
+  candadoPmsg('listo: ya no te pido código en este teléfono.');
+}
+function candadoOlvidarLlave(idB64) {
+  try {
+    if (window.PublicKeyCredential && typeof PublicKeyCredential.signalUnknownCredential === 'function')
+      PublicKeyCredential.signalUnknownCredential({rpId: location.hostname, credentialId: idB64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}).catch(() => {});
+  } catch (e) {}
+}
+async function candadoFaceOn() {
+  const cfg = candadoCfg(), i = $cd('candado-quitar-cod'); if (!cfg || candadoPerfilOcupado) return;
+  // prenderlo pide el codigo: quien encuentre la app abierta no le agrega su propia forma de entrar
+  let bien = false;
+  try { bien = /^\d{6}$/.test(i.value) && candadoIguales(await candadoHuella(i.value, cfg.sal, cfg.iter), cfg.huella); } catch (e) {}
+  i.value = '';
+  if (!bien) { candadoPmsg('escribe tu código de 6 números para prender esto'); i.focus(); return; }
+  candadoPerfilOcupado = true;
+  try {
+    const cred = await navigator.credentials.create({publicKey: {
+      rp: {name: NOMBRE_APP},
+      user: {id: crypto.getRandomValues(new Uint8Array(16)), name: NOMBRE_APP + ' en este teléfono', displayName: NOMBRE_APP},
+      challenge: crypto.getRandomValues(new Uint8Array(32)),
+      pubKeyCredParams: [{type: 'public-key', alg: -7}, {type: 'public-key', alg: -257}],
+      authenticatorSelection: {authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged'},
+      timeout: 60000, attestation: 'none'}});
+    if (!cred || !cred.rawId) throw new Error('sin llave');
+    const c2 = candadoCfg(); if (!c2) return;
+    candadoGuardar({...c2, face: candadoB64(new Uint8Array(cred.rawId))});
+    candadoPmsg('listo: al abrir te pido ' + (candadoEsApple ? 'Face ID' : 'tu huella o tu cara') + ', y si no se puede, tu código.');
+  } catch (e) {
+    candadoPmsg(e && e.name === 'NotAllowedError' ? 'no se activó: vuelve a intentar' : 'este teléfono no dejó usar ' + (candadoEsApple ? 'Face ID' : 'tu huella o tu cara') + ' aquí: te sigo pidiendo tu código.');
+  } finally { candadoPerfilOcupado = false; }
+  candadoPintarPerfil();
+}
+function candadoFaceOff() {
+  const cfg = candadoCfg(); if (!cfg || !cfg.face) return;
+  candadoOlvidarLlave(cfg.face);
+  candadoGuardar({...cfg, face: null});
+  candadoPmsg('listo: ya solo te pido tu código.');
+  candadoPintarPerfil();
+}
+(function () {
+  if (!$cd('candado-acc')) return;
+  $cd('candado-poner').addEventListener('click', candadoPoner);
+  $cd('candado-quitar').addEventListener('click', candadoQuitar);
+  $cd('candado-face-on').addEventListener('click', candadoFaceOn);
+  $cd('candado-face-off').addEventListener('click', candadoFaceOff);
+  $cd('candado-acc').addEventListener('toggle', () => { candadoPmsg(''); candadoPintarPerfil(); });
+  ['candado-nuevo', 'candado-otra', 'candado-quitar-cod'].forEach(id => $cd(id).addEventListener('input', e => { const v = e.target.value.replace(/\D/g, '').slice(0, 6); if (v !== e.target.value) e.target.value = v; }));
+})();
+
 async function alCambiarSesion(user) {
   if (recargandoUid) return;   // la pagina ya se esta volviendo a abrir: ni signOut ni avisos
   if (CFG.multi && fvBorrado.activo) return;   // se esta borrando la cuenta: esa pantalla manda (al borrar el usuario llega un cambio de sesion)
@@ -6494,6 +6976,9 @@ async function alCambiarSesion(user) {
   if (acceso === 'recargando') return;
   if (acceso === 'si') {
     if (CFG.multi) { fvPasoActual = null; fvResolver = null; fvSecreto = null; fvSmsOlvidar(); }   // un cierre de sesion desde otra pestaña no debe dejar visible el paso del codigo
+    // (8-dic-2026) candado al abrir: con el candado puesto en este aparato, ni la copia local se pinta hasta el codigo o Face ID
+    if (!(await candadoEsperar())) return;
+    if (gen !== genAuth || recargandoUid) return;
     document.getElementById('login-screen').classList.add('hidden');
     document.getElementById('loading-overlay').classList.remove('hidden');
     // (16-nov-2026) tambien al entrar por primera vez: el esqueleto de Inicio en vez del "cargando". Si la carga se alarga, a los 8 s se quita y
@@ -6563,9 +7048,15 @@ async function alCambiarSesion(user) {
     if (!cargaDesdeCache) asegurarTipoCambio().then(()=>refrescar(render, pintarFuentesX)).catch(e=>console.error('tipo de cambio',e));
     // (5-dic-2026) la casa: con los datos ya cargados, si este aparato no tiene a nadie elegido se pide antes de registrar nada
     if (CASA && !quienSoy()) window.abrirQuien();
+    candadoAvisoDeSalida();   // (8-dic-2026) alguien salio por el candado en este aparato: se dice una vez
   } else {
+    // (8-dic-2026) con sesion viva y un paso pendiente (Fundview: terminos, borrando...) el candado se pide ANTES: "no acepto" carga los datos y ofrece
+    // descargarlos (pentester). Sin sesion, la pantalla del candado no se queda encima de "entrar"
+    if (user && candadoActivo() && !candadoAbierto) { if (!(await candadoEsperar())) return; if (gen !== genAuth || recargandoUid) return; }
+    else if (!user) candadoSoltar();
     document.getElementById('login-screen').classList.remove('hidden');
     document.getElementById('loading-overlay').classList.add('hidden');
+    if (!user && !CFG.multi && candadoAvisoSalida) { document.getElementById('login-error').textContent = candadoAvisoSalida; candadoAvisoSalida = ''; }
     // (16-nov-2026) sin sesion, este aparato deja de abrir con el esqueleto; con sesion pero con un paso pendiente (Fundview) la marca se queda
     if (!user) { try { localStorage.removeItem(lsKey('abre')); } catch (e) {} }
     finArranque();
@@ -10957,7 +11448,7 @@ window.showPage = function(p, arriba) {
   if(p==='deudas') renderDeudas();
   if(CASA&&p==='papa'){ renderPestanaPapa(); if(Date.now()-ingresosLeidosEn>60000||ingresosPorRelear) releerIngresosPapa(false); }
   if(p==='noticias') abrirNoticias(); // carga perezosa: cache primero, refresco si esta viejo
-  if(p==='perfil'){ renderPerfil(); renderScore(); renderDecisiones(); if(CASA) renderAporte(true); if(perfilSubActual!=='perfil') perfilSub(perfilSubActual); }
+  if(p==='perfil'){ candadoPintarPerfil(); renderPerfil(); renderScore(); renderDecisiones(); if(CASA) renderAporte(true); if(perfilSubActual!=='perfil') perfilSub(perfilSubActual); }
   // el calendario abre arriba: vuelve al mes en curso, y la altura de la vez anterior era de otro mes
   window.scrollTo(0, arriba || p==='calendario' ? 0 : (scrollPorPagina[p] || 0));
 };
@@ -17997,6 +18488,11 @@ const AYUDA_BASE = [
   {id:'privado', g:'ver', p:'¿Cómo oculto mis montos?', donde:'El ojo de la barra de arriba', ir:'ojo', boton:'enseñarme el ojo',
     r:['Toca el ojo en la barra de arriba y los montos se ocultan en la pantalla. Tócalo otra vez para verlos.'],
     claves:'ocultar oculto esconder escondo tapar privado montos cifras ojo'},
+  // (8-dic-2026) candado al abrir
+  {id:'candado', g:'cuenta', p:'¿Cómo hago que la app pida un código al abrir?', donde:'Perfil › Tu perfil › Pedir código al abrir', ir:'candado', boton:'ir a pedir código',
+    r:['En "Pedir código al abrir" escribe dos veces un código de 6 números. Desde ahí la app lo pide cada vez que la abres y cuando la dejas un rato sin usar. Si tu teléfono tiene Face ID o huella, puedes usarlos también.',
+      'Vale solo en ese teléfono. Si olvidas el código, en la pantalla del código toca olvidé mi código: sales de tu cuenta y vuelves a entrar con tu correo y tu contraseña.'],
+    claves:'candado bloquear bloqueo bloqueada pin face huella cara proteger proteja abrir abra abro pida pide pedir nip'},
 
   {id:'perfil-datos', g:'cuenta', p:'¿Cómo cambio mi foto, mis datos o el color de la app?', donde:'Perfil › Tu perfil', ir:'perfil', boton:'ir a tu perfil',
     r:['Ahí están "Editar mis datos" (tu nombre va ahí), "Cambiar foto" y "Color de la app". Entre los colores hay uno oscuro. El color se guarda en cada aparato.'],
@@ -18281,6 +18777,7 @@ const AYUDA_IR = {
   quitarPersona: () => { showPage('deudas', true); const b = document.querySelector('#page-deudas .g-quitar-p'); if (!b) return ayEl('deuda-persona').closest('.panel'); const d = b.closest('.deuda-detail'); if (d) d.classList.add('open'); return b; },
   ganancia: () => { showPage('resumen', true); return ayAbrir(ayEl('res-utilidades')); },
   limite: () => { ayPerfil(); return ayAbrir(ayEl('limite-input')); },
+  candado: () => { ayPerfil(); const d = ayEl('candado-acc'); if (d) d.open = true; return d; },
   metas: () => { showPage('metas', true); metasSub('metas'); return ayEl('metas-panel'); },
   retiro: () => { showPage('metas', true); metasSub('retiro'); const d = ayEl('ret-datos'); if (d) d.open = true; return ayEl('retiro-panel'); },
   valor: () => { showPage('metas', true); metasSub('retiro'); return ayEl('valor-panel'); },
