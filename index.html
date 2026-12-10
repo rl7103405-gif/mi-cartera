@@ -609,6 +609,118 @@ button.deuda-tj:last-child{border-bottom:none}button.deuda-tj>.dtj-txt{display:b
 .rc-cats{font-size:12px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
 .rc-val{display:flex;flex-direction:column;align-items:flex-end;font-size:14px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
 .rc-val .item-meta{font-weight:400}
+/* (10-dic-2026) lo que viene: el mes que viene (panel del Resumen y linea de Inicio) */
+#res-proyeccion .proy-nav{margin-bottom:10px}
+#res-proyeccion .month-nav[disabled]{opacity:.35;cursor:default}
+#res-proyeccion .proy-total{padding:4px 0 12px}
+#res-proyeccion .proy-num{font-size:28px;font-weight:600;font-variant-numeric:tabular-nums;margin:2px 0 4px;letter-spacing:-0.01em}
+#res-proyeccion .proy-sec{border-top:1px solid var(--border2);padding-top:2px;margin-top:4px}
+#res-proyeccion .proy-cab .item-cat,#res-proyeccion .proy-cab .proy-m{font-weight:650}
+#res-proyeccion .item-row{gap:12px}#res-proyeccion .item-row>div:first-child{min-width:0;overflow-wrap:anywhere}
+#res-proyeccion .proy-m{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;flex-shrink:0}
+#res-proyeccion .proy-vacio,#res-proyeccion .proy-aviso{padding:8px 0}
+#res-proyeccion .proy-res{margin:8px 0 2px;font-size:14px;line-height:1.45}
+#res-proyeccion .proy-tdc{margin-top:12px;padding:10px 12px;border-radius:var(--rs);background:var(--bg3);font-size:13px;line-height:1.45}
+#res-proyeccion .proy-pie{margin-top:10px}
+.proy-ini{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:-10px 0 20px;min-height:48px;padding:10px 14px;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--rs);color:var(--text);font:inherit;font-size:14px;font-weight:500;text-align:left;cursor:pointer}
+.proy-ini[hidden]{display:none}
+.proy-ini-t{display:block;min-width:0}.proy-ini-t>span{display:block}
+/* (10-dic-2026) lo que tienes y el resumen de Inicio: renglones de una cifra; nada de color salvo lo que debes (--red-txt) */
+.tn-ini{margin:12px 0 4px;border:1px solid var(--border2);border-radius:var(--rs);background:var(--bg2);overflow:hidden}
+.tn-ini-fila{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:10px 14px;background:none;border:0;border-bottom:1px solid var(--border2);color:var(--text);font:inherit;font-size:14px;text-align:left;cursor:pointer;font-variant-numeric:tabular-nums}
+.tn-ini-fila:last-child{border-bottom:0;cursor:default}
+.tn-ini-fila .tn-v{font-weight:600;white-space:nowrap}
+.tn-ini-fila.tn-debes .tn-v{color:var(--red-txt)}
+.tn-ini-fila.tn-neto{background:var(--bg3)}
+.tn-ini-fila.tn-neto .tn-v{font-size:16px}
+.tn-ini-chev{color:var(--muted);margin-left:6px}
+.tn-banda{padding:18px 0 6px}
+.tn-banda .tn-gran{font-size:34px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
+.tn-banda .tn-sub{color:var(--muted);font-size:14px;margin-top:6px;line-height:1.5;max-width:65ch}
+.tn-grupo{margin-top:22px}
+.tn-grupo .panel{padding:4px 16px}
+.tn-fila{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:11px 0;border-bottom:1px solid var(--border2);font-variant-numeric:tabular-nums}
+.tn-fila:last-child{border-bottom:0}
+.tn-fila .tn-n{min-width:0}
+.tn-fila .tn-v{font-weight:600;white-space:nowrap}
+.tn-fila .item-meta{margin-top:2px}
+.tn-pie{display:flex;justify-content:space-between;gap:12px;padding:10px 0 12px;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.tn-ir{margin-top:10px}
+.tn-aviso{color:var(--text)}
+.tn-t{display:block}   /* en Fundview el ::first-letter pone la mayuscula: necesita un bloque que no sea hijo directo de un flex */
+@media (min-width:720px){ #tn-grupos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 20px;align-items:start} }
+.proy-ini-chev{font-size:20px;color:var(--muted);flex-shrink:0}
+/* (10-dic-2026, junta con Georgette) gestor de deudas: misma estructura que Valori+, con los tokens de Fundview. Telefono: todo apilado
+   (resumen, estrategia y gestion, tus deudas, proyecciones); desde 720 px una columna principal y una lateral */
+#gd-title{scroll-margin-top:120px}
+.gd{margin-bottom:24px}
+.gd[hidden]{display:none}
+.gd-banda{background:var(--bg2);border:0.5px solid var(--border2);border-radius:var(--r);padding:16px;margin-bottom:14px;text-align:center;box-shadow:var(--sombra)}
+.gd-lbl{font-size:13px;color:var(--muted)}
+.gd-gran{font-size:32px;font-weight:650;letter-spacing:-0.01em;font-variant-numeric:tabular-nums;margin:2px 0 10px;overflow-wrap:anywhere}
+.gd-mitades{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-top:1px solid var(--border2);padding-top:10px}
+.gd-cap,.gd-int{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.gd-cap{color:var(--accent)}.gd-int{color:var(--red-txt)}
+.gd-nota{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.45;overflow-wrap:anywhere}
+.gd-sub{font-size:15px;font-weight:650;margin:4px 0 10px}
+.gd-main>.gd-sub{margin-top:18px}.gd-main>.gd-sub:first-child{margin-top:0}
+.gd-lado>.panel,.gd-main>.panel{margin-bottom:12px}
+.gd-est-ops{display:grid;gap:8px}
+.gd-est-op{display:block;width:100%;text-align:left;font:inherit;color:var(--text);background:var(--bg3);border:1.5px solid var(--border2);border-radius:var(--rs);padding:10px 12px;cursor:pointer;min-height:44px}
+.gd-est-op[aria-checked="true"]{border-color:var(--accent);background:var(--g2)}
+.gd-est-op[disabled]{cursor:default;opacity:.6}
+.gd-est-nom{display:block;font-weight:650;font-size:14px}
+.gd-est-des{display:block;font-size:12px;color:var(--muted);margin-top:2px;line-height:1.4}
+.gd-hecho{font-size:13px;line-height:1.45;margin-top:10px}
+.gd-extra .field{margin-bottom:4px}
+.gd-nom-x{overflow-wrap:anywhere}
+.gd-gestion{background:var(--bg3)}
+.gd-dl{margin:0}.gd-dl>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0;border-bottom:0.5px solid var(--border)}
+.gd-dl>div:last-child{border-bottom:none}
+.gd-dl dt{font-size:13px;color:var(--muted);min-width:0}.gd-dl dd{margin:0;font-weight:600;font-size:14px;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;min-width:0}
+#gd-tasa,#gd-cuentas{white-space:nowrap;overflow-wrap:normal}
+.gd-tabla{padding:4px 14px}
+.gd-fila{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;padding:10px 0;border-bottom:0.5px solid var(--border)}
+.gd-fila.gd-cab{display:none}
+.gd-nom{grid-column:1/-1;display:block;min-width:0}.gd-nom>.gd-nom-x{display:block}
+.gd-b{display:block}
+.gd-nom-x{font-weight:600;font-size:14px}
+.gd-tipo{display:block;font-size:12px;color:var(--muted);line-height:1.4}
+.gd-c{min-width:0}
+.gd-k{display:block;font-size:11px;color:var(--muted)}
+.gd-v{display:block;font-size:14px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.gd-v-in{display:flex;align-items:center;gap:4px}
+.gd-in{width:100%;max-width:120px;min-height:44px;padding:6px 8px;font:inherit;font-size:14px;color:var(--text);background:var(--bg2s);border:1px solid var(--border2);border-radius:8px}
+.gd-in[disabled]{opacity:.6}
+.gd-pct{color:var(--muted)}
+.gd-pie{font-size:13px;color:var(--muted);padding:10px 0 6px}
+.gd-proy{padding:12px 14px}
+.gd-proy-tit{font-size:14px;font-weight:600;line-height:1.4;overflow-wrap:anywhere}
+.gd-proy-tit .gd-proy-est{font-weight:400;color:var(--muted)}
+.gd-tab-wrap{overflow-x:auto;margin-top:8px}
+.gd-tab-wrap:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.gd-tab{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+.gd-tab th,.gd-tab td{padding:6px 4px;text-align:right;border-bottom:0.5px solid var(--border);vertical-align:top;white-space:nowrap}
+.gd-tab th:first-child{text-align:left;font-weight:500}
+.gd-tab thead th{font-weight:500;color:var(--muted);font-size:11px;text-align:right}
+.gd-tab thead th:first-child{text-align:left}
+.gd-tab .gd-r{color:var(--red-txt)}
+.gd-tab .gd-ini{display:none}
+.gd-tab .gd-in{width:64px;max-width:64px;min-height:44px;padding:4px 6px;font-size:12px;text-align:right}
+.gd-tab th,.gd-tab td{padding-left:3px;padding-right:3px}
+.gd-libera{display:block;font-size:11px;line-height:1.25;color:var(--muted);margin-top:2px;white-space:normal;max-width:84px;margin-left:auto}
+.gd-ok{display:inline-flex;vertical-align:-2px;color:var(--accent)}
+.gd-hecho-fila th,.gd-hecho-fila td{color:var(--muted)}
+.gd-mas{display:block;width:100%;margin-top:8px;min-height:44px;font:inherit;font-size:13px;color:var(--accent);background:none;border:1px dashed var(--border2);border-radius:var(--rs);cursor:pointer}
+@media (min-width:720px){
+  .gd-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-areas:"main lado";gap:16px;align-items:start}
+  .gd-main{grid-area:main;min-width:0}.gd-lado{grid-area:lado;min-width:0}
+  .gd-fila{grid-template-columns:minmax(0,2.2fr) 1fr 1fr 1fr .7fr;align-items:center}
+  .gd-fila.gd-cab{display:grid;font-size:11px;color:var(--muted);padding:8px 0}
+  .gd-nom{grid-column:auto}
+  .gd-k{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+  .gd-tab .gd-ini{display:table-cell}
+  .gd-tab{font-size:13px}
+}
 #res-recortar .rc-resto{border-top:1px solid var(--border2);margin-top:4px}#res-recortar .rc-resto .item-cat{font-weight:650}
 #res-recortar .debes-amt{font-weight:600;color:var(--red-txt);white-space:nowrap;font-variant-numeric:tabular-nums}
 .rc-nota{margin-top:8px}
@@ -1930,8 +2042,11 @@ html[data-tema='grafito'] #cal-filtro .type-opt.active>span{color:#14171a}
   <button type="button" class="tab active" data-page="inicio" onclick="showPage('inicio')" aria-current="page">inicio</button>
   <button type="button" class="tab" data-page="movimientos" onclick="showPage('movimientos')">movimientos</button>
   <button type="button" class="tab" data-page="calendario" onclick="showPage('calendario')">calendario</button>
+  <!-- (10-dic-2026, junta con Georgette) activos y pasivos: "lo que tienes" (cuentas, cajitas, inversiones a plazo, bolsa, fondos y lo que
+       te deben) y "lo que debes" (la pestaña de deudas de siempre: su data-page sigue siendo 'deudas'; showPage('deudas') no cambia) -->
+  <button type="button" class="tab" data-page="tienes" onclick="showPage('tienes')">lo que tienes</button>
   <!-- (24-nov-2026) deudas con pestaña propia: Marcela buscó su préstamo arriba y no lo vio dentro de movimientos -->
-  <button type="button" class="tab" data-page="deudas" onclick="showPage('deudas')">deudas</button>
+  <button type="button" class="tab" data-page="deudas" onclick="showPage('deudas')">lo que debes</button>
   <!-- solo se ve si esta encendido en el perfil (ver aplicarVisibilidadDashboard) -->
   <button type="button" class="tab" data-page="dashboard" id="tab-dashboard" hidden onclick="showPage('dashboard')">inversiones</button>
   <button type="button" class="tab" data-page="fondo" id="tab-fondo" hidden onclick="showPage('fondo')">fondo</button>
@@ -1963,6 +2078,8 @@ html[data-tema='grafito'] #cal-filtro .type-opt.active>span{color:#14171a}
     <button type="button" class="ganancia-mes" id="ganancia-mes" hidden onclick="verGananciaMes()"></button>
     <button type="button" class="desglose-btn" id="desglose-btn" aria-expanded="false" aria-controls="neto-display" onclick="toggleDesglose()">ver desglose</button>
     <div class="desglose" id="neto-display" hidden></div>
+    <!-- (10-dic-2026, junta con Georgette) las dos listas resumidas y su resta: un toque lleva a cada pestaña. Mismas cifras que el desglose -->
+    <div class="tn-ini" id="inicio-balance" hidden></div>
     <div class="total-sub" id="last-update">—</div>
     <!-- (8-nov-2026, revision de producto) las dos acciones de una app sin banco, a un toque desde Inicio: antes anotar vivia en
          otra pestaña y "actualizar saldos" cerrado debajo de todas las tarjetas. Solo llevan al lugar de siempre; no escriben nada -->
@@ -1999,6 +2116,8 @@ html[data-tema='grafito'] #cal-filtro .type-opt.active>span{color:#14171a}
   <!-- (30-oct-2026) el limite de gasto del mes: barra con el ritmo del mes; se edita en el perfil -->
   <div id="limite-panel" style="margin-bottom:4px"></div>
   <div class="panel" id="inicio-coach" style="margin-bottom:20px"><div class="item-meta">calculando...</div></div>
+  <!-- (10-dic-2026, la idea del papa) el mes que viene, en una linea: lleva al panel "lo que viene" del Resumen -->
+  <button type="button" class="proy-ini" id="inicio-proy" hidden onclick="irProyeccion()"></button>
 
 
   <!-- tarjetas de cuentas: las genericas las arma pintarTarjetasInicio() desde REG_CUENTAS; las de credito
@@ -2552,11 +2671,12 @@ html[data-tema='grafito'] #cal-filtro .type-opt.active>span{color:#14171a}
         <div class="type-toggle cx-tipos" id="cx-tipos" role="radiogroup" aria-labelledby="cx-tipos-lbl">
           <button type="button" class="type-opt active" role="radio" aria-checked="true" data-tipo="banco">banco</button>
           <button type="button" class="type-opt" role="radio" aria-checked="false" tabindex="-1" data-tipo="cajita">cajita o savings</button>
+          <button type="button" class="type-opt" role="radio" aria-checked="false" tabindex="-1" data-tipo="plazo">inversión a plazo (CETES)</button>
           <button type="button" class="type-opt" role="radio" aria-checked="false" tabindex="-1" data-tipo="tarjeta">tarjeta de crédito</button>
           <button type="button" class="type-opt" role="radio" aria-checked="false" tabindex="-1" data-tipo="efectivo">efectivo</button>
           <button type="button" class="type-opt" role="radio" aria-checked="false" tabindex="-1" data-tipo="bolsa">inversiones en bolsa</button>
         </div>
-        <select id="cx-nuevo-tipo" class="cx-tipo-sel" aria-hidden="true" tabindex="-1" onchange="document.getElementById('cx-nuevo-cajita').hidden=this.value!=='cajita'"><option value="banco">banco</option><option value="cajita">cajita o savings (con interés)</option><option value="tarjeta" data-solo-cfg>tarjeta de crédito</option><option value="efectivo">efectivo</option><option value="bolsa">inversiones en bolsa</option></select>
+        <select id="cx-nuevo-tipo" class="cx-tipo-sel" aria-hidden="true" tabindex="-1" onchange="document.getElementById('cx-nuevo-cajita').hidden=this.value!=='cajita';document.getElementById('cx-nuevo-plazo').hidden=this.value!=='plazo'"><option value="banco">banco</option><option value="cajita">cajita o savings (con interés)</option><option value="plazo" data-solo-plazo>inversión a plazo (CETES, pagaré)</option><option value="tarjeta" data-solo-cfg>tarjeta de crédito</option><option value="efectivo">efectivo</option><option value="bolsa">inversiones en bolsa</option></select>
       </div>
       <div class="field"><label for="cx-nuevo-nombre">nombre (el de tu banco, por ejemplo)</label><input type="text" id="cx-nuevo-nombre" maxlength="24" placeholder="ej. CommBank"></div>
       <div class="row2" style="align-items:end">
@@ -2573,6 +2693,16 @@ html[data-tema='grafito'] #cal-filtro .type-opt.active>span{color:#14171a}
       </div>
       <!-- (17-nov-2026) efectivo: ya hay una cuenta fija de efectivo; esta es OTRA aparte, y se dice antes de crearla -->
       <div class="item-meta" id="cx-nuevo-ef-nota" style="line-height:1.5;margin-bottom:10px" role="status" hidden>Ya tienes una cuenta de efectivo para lo que traes en mano. Esta sería otra aparte: por ejemplo una alcancía o lo que guardas en casa.</div>
+      <!-- (10-dic-2026, junta con Georgette) inversion a plazo: CETES o un pagare. Cuanto metiste, desde cuando, a que tasa y cuando vence.
+           Gana interes simple sobre 360 dias (como paga un CETE) y deja de crecer al vencer -->
+      <div id="cx-nuevo-plazo" hidden>
+        <div class="row2">
+          <div class="field"><label for="cx-nuevo-ptasa">tasa anual %</label><input type="number" id="cx-nuevo-ptasa" step="0.01" inputmode="decimal" placeholder="ej. 7.25"></div>
+          <div class="field"><label for="cx-nuevo-vence">vence el</label><input type="date" id="cx-nuevo-vence"></div>
+        </div>
+        <div class="field"><label for="cx-nuevo-desde">¿desde cuándo? (vacío = hoy)</label><input type="date" id="cx-nuevo-desde" data-hasta-hoy></div>
+        <div class="item-meta" style="line-height:1.5;margin-bottom:10px">Pon en «saldo de hoy» lo que invertiste. La app suma el interés día por día hasta que vence y ahí te avisa.</div>
+      </div>
       <div id="cx-nuevo-cajita" hidden>
         <div class="row2">
           <div class="field"><label for="cx-nuevo-tasa">tasa anual % que te paga</label><input type="number" id="cx-nuevo-tasa" step="0.01" inputmode="decimal" placeholder="ej. 13"></div>
@@ -2734,9 +2864,19 @@ html[data-tema='grafito'] #cal-filtro .type-opt.active>span{color:#14171a}
 </div>
 
 <!-- DEUDAS -->
+<div class="page" id="page-tienes">
+  <!-- (10-dic-2026) lo que tienes: solo lectura. Cada cifra sale de las mismas funciones que Inicio (patrimonioFisico, saldoX, saldoP):
+       su suma es la de Inicio con tus fondos mas lo que te deben. renderTienes -->
+  <div class="tn-banda" id="tn-banda"></div>
+  <div id="tn-grupos"></div>
+</div>
+
 <div class="page" id="page-deudas">
   <!-- (28-nov-2026, auditoria por aparato) desde 720 px dos columnas: lo que debes, tarjetas y prestamos a un lado; personas y
        registrar al otro. En el telefono .deu-lado no cuenta (display:contents) y `order` deja el orden de siempre -->
+  <!-- (10-dic-2026) gestor de deudas (lo pinta renderGestor; solo sale con alguna deuda) -->
+  <div class="section-title mt" id="gd-title" tabindex="-1" hidden>gestor de deudas</div>
+  <section class="gd" id="gestor-deudas" aria-labelledby="gd-title" hidden></section>
   <div class="mt deu-grid">
     <div class="deu-lado deu-cuentas">
     <div class="grand-total-deuda">
@@ -2978,6 +3118,9 @@ html[data-tema='grafito'] #cal-filtro .type-opt.active>span{color:#14171a}
     </div>
     <div class="section-title" id="cierre-title">cierre del mes</div>
     <div class="panel" id="res-cierre" style="margin-bottom:16px"></div>
+    <!-- (10-dic-2026, la idea del papa) lo que viene el mes que viene: comprometido exacto + promedio. Solo lectura -->
+    <div class="section-title" id="proy-title" tabindex="-1">lo que viene</div>
+    <div class="panel" id="res-proyeccion" style="margin-bottom:16px"></div>
     <div class="section-title" id="recortar-title">¿a dónde se va tu ingreso?</div>
     <div class="panel" id="res-recortar" style="margin-bottom:16px"></div>
     <div class="section-title" id="debes-title">lo que debes</div>
@@ -3870,6 +4013,8 @@ const deudaAlAltaTdc = k => !!CFG.multi && !!k && (k === 'tarjeta' || !tdcGarant
 function prepararTdcAgregar() {
   const sel = document.getElementById('cx-nuevo-tipo'); if (!sel) return;
   if (!CUENTAS_CFG) sel.querySelectorAll('option[data-solo-cfg]').forEach(o => o.remove());
+  // (10-dic-2026) inversion a plazo: en Fundview espera los terminos que la mencionen (armar.mjs fundview --plazo)
+  if (CFG.multi && CFG.plazo !== true) sel.querySelectorAll('option[data-solo-plazo]').forEach(o => o.remove());
   // (8-nov-2026) "inversiones en bolsa": solo donde la bolsa existe (una copia que la apaga no la ofrece)
   if (ctaApagada('stocks')) sel.querySelectorAll('option[value="bolsa"]').forEach(o => o.remove());
   // (17-nov-2026) los botones del tipo: solo los que el select ofrece (sin cuentas configurables no hay "tarjeta de crédito"; con la bolsa
@@ -3972,12 +4117,13 @@ function cxElegirTipo(v) {
   sel.value = v; sel.dispatchEvent(new Event('change'));
 }
 // el ejemplo gris del nombre segun lo que se agrega (el de banco o cajita es el que trae el campo)
-const CX_EJ = {tarjeta: 'ej. mi tarjeta', efectivo: 'ej. alcancía'};
+const CX_EJ = {tarjeta: 'ej. mi tarjeta', efectivo: 'ej. alcancía', plazo: 'ej. CETES 28 días'};
 function cxTipoTdc() {
   const sel = document.getElementById('cx-nuevo-tipo'), v = sel ? sel.value : '', es = v === 'tarjeta', bolsa = v === 'bolsa';
   cxPintarTipos();
   const k = es && CUENTAS_CFG ? tdcLibre() : null;
-  ['cx-nuevo-moneda', 'cx-nuevo-saldo'].forEach(id => { const f = document.getElementById(id), c = f && f.closest('.field'); if (c) c.hidden = es || bolsa; });
+  ['cx-nuevo-moneda', 'cx-nuevo-saldo'].forEach(id => { const f = document.getElementById(id), c = f && f.closest('.field'); if (c) c.hidden = es || bolsa || (id === 'cx-nuevo-moneda' && v === 'plazo'); });
+  { const pz = document.getElementById('cx-nuevo-plazo'); if (pz) pz.hidden = v !== 'plazo'; }
   // el nombre sirve tambien para la tarjeta; con los dos lugares de tarjeta ya encendidos no hay nada que nombrar
   { const f = document.getElementById('cx-nuevo-nombre'), c = f && f.closest('.field'); if (c) c.hidden = bolsa || (es && !k);
     if (f) { if (f.dataset.ej === undefined) f.dataset.ej = f.placeholder; f.placeholder = CX_EJ[v] || f.dataset.ej; } }
@@ -7586,6 +7732,8 @@ let ajustesPersonaAbierto = null, subDeudaEdit = null, personaGOcupado = false;
 window.abrirAjustesPersona = function(key, ev) { if (ev) ev.stopPropagation(); ajustesPersonaAbierto = ajustesPersonaAbierto === key ? null : key; renderDeudas(); const d = document.getElementById('d-' + key); if (d) d.classList.add('open'); };
 // (18-nov-2026) prestamos, creditos y la tasa de una persona: en Fundview esperan los terminos que los mencionen (armar.mjs --creditos)
 const CON_CREDITOS = !CFG.multi || CFG.creditos === true;
+// (10-dic-2026, revision) el gestor de deudas guarda tasa y pago minimo de las tarjetas: datos nuevos que en Fundview esperan a los terminos (armar.mjs --gestor)
+const CON_GESTOR = !CFG.multi || CFG.gestor === true;
 function ajustesPersonaHTML(key, p) {
   const k = escapeHtml(key), t = saneaTasa(p.tasa), gs = state.clasif.gruposPersona, g = grupoDe(p);
   if (!CON_CREDITOS) return '<div class="g-ajustes" onclick="event.stopPropagation()">'
@@ -8186,7 +8334,7 @@ let state = {
   // fondo de la universidad: dinero APARTADO dentro de las cuentas reales (ver saneaFondo)
   fondo:{saldosPorCuenta:{}, movs:[]},
   // perfil para el estandar personalizado (vacio = estandar generico, no bloquea nada)
-  perfil:{alDia:'', anoNac:null, vivienda:'', dependientes:0, ingresoBase:null, nombre:'', foto:'', notasInversion:'', fondoTab:false, limiteMes:null, limitesCat:[]},
+  perfil:{alDia:'', anoNac:null, vivienda:'', dependientes:0, ingresoBase:null, nombre:'', foto:'', notasInversion:'', fondoTab:false, limiteMes:null, limitesCat:[], planDeudas:null},
   personas:JSON.parse(JSON.stringify(PERSONAS_DEFAULT)),
   metas:{fecha:META_FECHA_DEF, items:[]},
   gastos:[], ingresos:[], transferencias:[], snapshots:[]
@@ -8541,6 +8689,8 @@ async function loadFromFirebase() {
         nombre:(typeof pf.nombre==='string')?pf.nombre.slice(0,40):'',
         // (25-nov-2026, decision de Beto) los numeros del retiro, en la cuenta para verse en todos los aparatos (antes solo en el telefono)
         retiro:saneaRetiro(pf.retiro),
+        // (10-dic-2026) el gestor de deudas: estrategia, lo que pones de mas y tasa y pago minimo de cada tarjeta
+        planDeudas:CON_GESTOR?saneaPlanDeudas(pf.planDeudas):null,
         // solo se acepta un dataURL jpeg/png generado por la propia app
         // el tablero de inversiones: solo cuenta si esta guardado como true (lista blanca)
         dashboard: pf.dashboard === true,
@@ -8857,6 +9007,8 @@ function suscribirEnVivo() {
   unsubs.push(onSnapshot(doc(db,NS,'perfil'), {includeMetadataChanges:true}, snap=>{
     if(!datosCargados||snap.metadata.fromCache||snap.metadata.hasPendingWrites) return;
     try { aplicarRetiroRemoto(snap.exists()?((snap.data()||{}).retiro):null); } catch(e) { console.error('snapshot retiro',e); }
+    // (10-dic-2026) el plan del gestor de deudas que cambio otro aparato (no mientras este guarda el suyo)
+    if(CON_GESTOR) try { const pd=saneaPlanDeudas(snap.exists()?((snap.data()||{}).planDeudas):null); if(!gdVuelo&&JSON.stringify(pd)!==JSON.stringify((state.perfil&&state.perfil.planDeudas)||null)){ state.perfil={...state.perfil,planDeudas:pd}; renderGestor(); } } catch(e) { console.error('snapshot plan de deudas',e); }
   }, err=>{ console.error('onSnapshot perfil',err); }));
   unsubs.push(onSnapshot(doc(db,NS,'metasFondos'), {includeMetadataChanges:true}, snap=>{
     if(!datosCargados||snap.metadata.fromCache||snap.metadata.hasPendingWrites) return;
@@ -8968,6 +9120,275 @@ function saneaMeses(raw) {
       creado: typeof it.creado === 'string' ? it.creado : '', ...(Number.isInteger(it.corte) && it.corte >= 1 && it.corte <= 31 ? {corte: it.corte} : {})}));
 }
 // </meses-puras>
+// <proyeccion-puras> LO QUE VIENE EL MES QUE VIENE (10-dic-2026, la idea del papa; plan del 9-dic, parte 1). Solo lectura: nada se
+// escribe. Lo COMPROMETIDO sale de lo anotado y es exacto: suscripciones activas, pagos de prestamos y creditos que caen ese mes y
+// mensualidades de compras a meses que entran en el corte de ese mes. Lo FIJO y lo que SE PUEDE AJUSTAR son el promedio de los
+// ultimos meses completos (estimado). Regla que no se rompe: NADA SE CUENTA DOS VECES. Un gasto ligado a una suscripcion (o con su
+// nombre en la nota, como susPagadaEn), a un credito o a una compra a meses no entra al promedio: ya va en lo comprometido. El pago
+// de la tarjeta va aparte y NO suma: lo que compraste con ella ya esta en tus promedios. Usa fechaPagoCredito (<g-puras>), tipoCatDe
+// (<g-puras>), mesesMesSuma, mesesCorteDe y mesesMonto (<meses-puras>). test-proyeccion.mjs corre los tres bloques en Node
+const PROY_MESES_PROM = 3, PROY_DIA_COMPLETO = 7, PROY_MAX = 3;
+const proyR2 = v => Math.round(v * 100) / 100;
+const proyNorm = x => String(x || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim();
+function proyMesesDif(a, b) { return (+b.slice(0, 4) - +a.slice(0, 4)) * 12 + (+b.slice(5, 7) - +a.slice(5, 7)); }
+// los meses completos que se promedian: los 3 anteriores al de hoy, desde el primero con datos. Un mes cuenta si el primer
+// movimiento anotado cae en su primera semana o antes (quien empezo el 20 de noviembre no tiene un noviembre completo)
+function proyMesesProm(hoy, primerDia) {
+  const out = [], act = String(hoy).slice(0, 7);
+  if (!primerDia) return out;
+  for (let i = PROY_MESES_PROM; i >= 1; i--) {
+    const ym = mesesMesSuma(act, -i);
+    if (primerDia <= ym + '-' + String(PROY_DIA_COMPLETO).padStart(2, '0')) out.push(ym);
+  }
+  return out;
+}
+// ¿este gasto ya va en lo comprometido? (ligado a una suscripcion, credito o compra a meses, o con el nombre COMPLETO de una
+// suscripcion en la nota, igual que susPagadaEn: errar hacia sacarlo del promedio es lo correcto, porque ya se cuenta arriba)
+function proyEsComprometido(g, subsRe) {
+  if (g.credito || g.suscripcion || g.meses) return true;
+  const n = proyNorm(g.nota);
+  return !!n && subsRe.some(re => re.test(n));
+}
+// d = {hoy, primerDia, tipos, gastos:[{mes, cat, consumo, credito, suscripcion, meses, nota}], ingresos:[{mes, monto}],
+//      subs:[{nombre, monto, dia, activa}], creditos:[{nombre, primero, cada, n, k, A, r, debe}],
+//      tarjetas:[{nombre, corte, proxCorte, deuda, meses:[compras]}]}
+// mes = 'AAAA-MM'. Devuelve {mes, comprometido:[...], comprometidoTot, tarjetas:[...], fijo, ajustable, ingreso, mesesProm, total, queda}
+// fijo/ajustable/ingreso = null si no hay meses completos para promediar (entonces total = solo lo comprometido)
+function proyectarMes(d, mes) {
+  const hoy = String(d.hoy), comp = [], tarjetas = [], pad = x => String(x).padStart(2, '0');
+  const ultDia = new Date(+mes.slice(0, 4), +mes.slice(5, 7), 0).getDate();
+  (d.subs || []).forEach(s => {
+    if (!s || s.activa === false || !(Number(s.monto) > 0)) return;
+    const dia = Math.min(Math.max(1, Math.round(Number(s.dia)) || 1), ultDia);   // el 31 en febrero cae el ultimo dia, como susDiaEn
+    comp.push({tipo: 'sus', nombre: String(s.nombre || ''), monto: proyR2(Number(s.monto)), fecha: mes + '-' + pad(dia)});
+  });
+  // cada pago que falta, en su fecha. Lo que se debe baja pago por pago (desde lo que se debe HOY): el ultimo pago es lo que queda
+  // mas su interes del periodo, y un prestamo que ya no se debe no sigue saliendo aunque falten pagos del plan
+  (d.creditos || []).forEach(c => {
+    if (!c || !c.primero || !(c.n > 0) || !(c.A > 0) || !(c.k < c.n)) return;
+    const r = Number(c.r) > 0 ? Number(c.r) : 0;
+    let s = Number.isFinite(c.debe) ? c.debe : null;
+    for (let i = c.k; i < c.n; i++) {
+      const f = fechaPagoCredito(c.primero, c.cada, i); if (!f) break;
+      if (f.slice(0, 7) > mes) break;
+      let monto = c.A, ultimo = i === c.n - 1;
+      if (s !== null) {
+        if (s <= 0.005) break;
+        monto = Math.min(c.A, s * (1 + r)); s = Math.max(0, s * (1 + r) - monto);
+        if (s <= 0.005) ultimo = true;
+      }
+      if (f.slice(0, 7) === mes) comp.push({tipo: 'credito', nombre: String(c.nombre || ''), monto: proyR2(monto), fecha: f, num: i + 1, n: c.n, ultimo});
+    }
+  });
+  (d.tarjetas || []).forEach(t => {
+    (t.meses || []).forEach(it => {
+      const j = proyMesesDif(it.primero, mes);
+      if (j < 0 || j >= it.n) return;
+      const f = mesesCorteDe(mes, it.corte || t.corte);
+      if (f <= hoy) return;   // ya se cargo: esta en lo que debes hoy en la tarjeta
+      comp.push({tipo: 'meses', nombre: String(it.nota || ''), tarjeta: String(t.nombre || ''), monto: proyR2(mesesMonto(it, j + 1) - mesesMonto(it, j)), fecha: f, num: j + 1, n: it.n});
+    });
+    if (t.proxCorte && String(t.proxCorte).slice(0, 7) === mes && Number(t.deuda) > 0.005)
+      tarjetas.push({nombre: String(t.nombre || ''), monto: proyR2(Number(t.deuda)), fecha: String(t.proxCorte)});
+  });
+  comp.sort((a, b) => a.fecha.localeCompare(b.fecha) || b.monto - a.monto);
+  const comprometidoTot = proyR2(comp.reduce((s, x) => s + x.monto, 0));
+  const mp = proyMesesProm(hoy, d.primerDia), n = mp.length;
+  const subsRe = (d.subs || []).map(s => proyNorm(s && s.nombre)).filter(x => x.length >= 3)
+    .map(x => new RegExp('(^|[^a-z0-9])' + x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^a-z0-9])'));
+  let fijo = null, ajustable = null, ingreso = null;
+  if (n) {
+    let f = 0, a = 0, ing = 0;
+    (d.gastos || []).forEach(g => {
+      if (!g || !mp.includes(g.mes)) return;
+      const v = Number(g.consumo); if (!Number.isFinite(v) || v <= 0) return;
+      if (proyEsComprometido(g, subsRe)) return;
+      if (tipoCatDe(g.cat, d.tipos) === 'fija') f += v; else a += v;
+    });
+    (d.ingresos || []).forEach(x => { if (x && mp.includes(x.mes) && Number.isFinite(Number(x.monto))) ing += Number(x.monto); });
+    fijo = proyR2(f / n); ajustable = proyR2(a / n); ingreso = proyR2(ing / n);
+  }
+  const total = proyR2(comprometidoTot + (fijo || 0) + (ajustable || 0));
+  return {mes, comprometido: comp, comprometidoTot, tarjetas, fijo, ajustable, ingreso, mesesProm: mp, total, queda: ingreso === null ? null : proyR2(ingreso - total)};
+}
+// </proyeccion-puras>
+// <plan-deudas-puras> (10-dic-2026, junta con Georgette: el gestor de deudas como el de Valori+). Funciones puras: test-plan-deudas.mjs
+// las corre en Node. Es una CORRIDA: no mueve dinero ni escribe pagos. Cada deuda: {id, nombre, tipo, saldo, tasa (% anual),
+// pago (minimo al mes; 0 = sin pago), pagadoMes (lo que ya pagaste este mes, solo para la palomita), fija (pago fijo que no
+// baja de saldo: compras a meses)}. Interes de cada mes = saldo al empezar x tasa/12 (como Valori+; el banco usa saldo
+// promedio diario: es estimado). La estrategia ordena; lo que se libera al terminar una deuda pasa a la siguiente del orden
+// sin dejar los minimos de las demas. Tope de 600 meses.
+const PD_TOPE = 600;
+const pdR2 = v => Math.round(v * 100) / 100;
+function pdMesSuma(mes, n) {
+  const [y, m] = String(mes).split('-').map(Number);
+  const t = y * 12 + (m - 1) + n;
+  return Math.floor(t / 12) + '-' + String(t % 12 + 1).padStart(2, '0');
+}
+function pdTasaPonderada(deudas) {
+  let s = 0, p = 0;
+  for (const d of deudas) { const v = Number(d.saldo) || 0; if (v > 0) { s += v; p += v * (Number(d.tasa) || 0); } }
+  return s > 0 ? p / s : 0;
+}
+function pdOrden(deudas, estrategia) {
+  const l = deudas.slice();
+  if (estrategia === 'avalancha')
+    l.sort((a, b) => (Number(b.tasa) || 0) - (Number(a.tasa) || 0) || (Number(a.saldo) || 0) - (Number(b.saldo) || 0) || String(a.id).localeCompare(String(b.id)));
+  else
+    l.sort((a, b) => (Number(a.saldo) || 0) - (Number(b.saldo) || 0) || (Number(b.tasa) || 0) - (Number(a.tasa) || 0) || String(a.id).localeCompare(String(b.id)));
+  return l.map(d => d.id);
+}
+// opts: {estrategia, extra (al mes, global), extras:{id:{'AAAA-MM':monto}}, mes ('AAAA-MM' de hoy)}
+function simularDeudas(deudasIn, opts) {
+  const o = opts || {};
+  const estrategia = o.estrategia === 'avalancha' ? 'avalancha' : 'bola';
+  const extra = Math.max(0, Number(o.extra) || 0);
+  const extras = o.extras && typeof o.extras === 'object' ? o.extras : {};
+  const mes0 = String(o.mes || '');
+  const deudas = (deudasIn || []).filter(d => d && d.id && (Number(d.saldo) || 0) > 0.005).map(d => ({
+    id: String(d.id), nombre: String(d.nombre || ''), tipo: d.tipo || '', saldo: pdR2(Number(d.saldo)),
+    tasa: Math.max(0, Number(d.tasa) || 0), pago: Math.max(0, Number(d.pago) || 0), pagadoMes: Math.max(0, Number(d.pagadoMes) || 0)
+  }));
+  const orden = pdOrden(deudas, estrategia);
+  const porId = {}; deudas.forEach(d => { porId[d.id] = d; });
+  const R = {};
+  for (const d of deudas) R[d.id] = {id: d.id, nombre: d.nombre, tipo: d.tipo, saldo: d.saldo, tasa: d.tasa, pago: d.pago,
+    filas: [], intereses: 0, pagado: 0, libre: null, meses: null, noBaja: false};
+  const s = {}; deudas.forEach(d => { s[d.id] = d.saldo; });
+  // el presupuesto del mes: los minimos de TODAS (lo de una deuda que se termina se libera) mas lo que pones de mas
+  const base = pdR2(deudas.reduce((a, d) => a + d.pago, 0));
+  // una deuda que crece sin freno se corta cuando pasa de 10 veces lo que debias: no se le siguen sumando filas ni interes
+  const cortada = {};
+  const vivas = () => orden.filter(id => s[id] > 0.005 && !cortada[id]);
+  const ultimoExtraMes = (() => { let u = ''; for (const id in extras) for (const m in (extras[id] || {})) if ((Number(extras[id][m]) || 0) > 0 && m > u) u = m; return u; })();
+  let i = 0, mesesTot = 0, ultima = null;
+  for (; i < PD_TOPE; i++) {
+    const v = vivas();
+    if (!v.length) break;
+    const mes = pdMesSuma(mes0, i);
+    // la palomita: si este mes ya pagaste una deuda COMPLETA (su minimo, o algo si no tiene pago fijo), su fila de este mes es lo real y
+    // no entra a la corrida del mes. Si pagaste solo una parte del minimo, la fila va normal con su interes y este mes le falta el resto
+    const hecho = {}, parcial = {};
+    if (i === 0) for (const id of v) {
+      const d = porId[id];
+      if (d.pagadoMes > 0 && (d.pago > 0 ? d.pagadoMes >= d.pago : true)) hecho[id] = true;
+      else if (d.pagadoMes > 0) parcial[id] = true;
+    }
+    let bolsa = base + extra;
+    for (const id in hecho) bolsa -= Math.min(porId[id].pago, bolsa);
+    for (const id in parcial) bolsa -= Math.min(porId[id].pagadoMes, bolsa);   // lo que ya salio de tu presupuesto
+    const fila = {};
+    for (const id of v) {
+      if (hecho[id]) { const p = porId[id].pagadoMes; fila[id] = {mes, ini: pdR2(s[id] + p), interes: null, pago: pdR2(p), adic: 0, fin: s[id], hecho: true}; continue; }
+      const interes = pdR2(s[id] * porId[id].tasa / 1200);
+      fila[id] = {mes, ini: s[id], interes, pago: 0, adic: 0, fin: pdR2(s[id] + interes)};
+    }
+    // los minimos
+    for (const id of v) {
+      if (hecho[id]) continue;
+      const f = fila[id], minMes = parcial[id] ? porId[id].pago - porId[id].pagadoMes : porId[id].pago, p = Math.min(minMes, f.fin, Math.max(0, bolsa));
+      f.pago = pdR2(p); f.fin = pdR2(f.fin - p); bolsa -= p;
+    }
+    // lo que pones de mas en una deuda en un mes (fuera del presupuesto)
+    for (const id of v) {
+      if (hecho[id]) continue;
+      const e = Math.max(0, Number(extras[id] && extras[id][mes]) || 0);
+      if (e > 0) { const f = fila[id], p = Math.min(e, f.fin); f.adic = pdR2(f.adic + p); f.fin = pdR2(f.fin - p); }
+    }
+    // lo que sobra (lo liberado + lo de mas al mes) va a la primera del orden y, si la termina, a la siguiente
+    for (const id of v) {
+      if (bolsa <= 0.005) break;
+      if (hecho[id]) continue;
+      const f = fila[id]; if (f.fin <= 0.005) continue;
+      const p = Math.min(bolsa, f.fin); f.adic = pdR2(f.adic + p); f.fin = pdR2(f.fin - p); bolsa -= p;
+    }
+    let movio = false;
+    for (const id of v) {
+      const f = fila[id]; R[id].filas.push(f);
+      if (!f.hecho) { R[id].intereses = pdR2(R[id].intereses + f.interes); R[id].pagado = pdR2(R[id].pagado + f.pago + f.adic); }
+      if (f.hecho || f.pago + f.adic > 0.005) movio = true;
+      s[id] = f.fin <= 0.005 ? 0 : f.fin;
+      if (s[id] === 0) { R[id].libre = mes; R[id].meses = i + 1; ultima = id; }
+      else if (s[id] > porId[id].saldo * 10) cortada[id] = true;
+    }
+    mesesTot = i + 1;
+    // nada se mueve y no hay nada de mas por venir: la corrida no llega a esas deudas
+    if (!movio && !(ultimoExtraMes > mes)) { i++; break; }
+  }
+  const sinProy = orden.filter(id => s[id] > 0.005);
+  for (const id of sinProy) {
+    const fs = R[id].filas; const crece = fs.length > 1 && fs[fs.length - 1].fin >= fs[0].ini;   // con pago igual al interes, no baja
+    R[id].noBaja = !!cortada[id] || (porId[id].pago > 0 && crece);
+  }
+  const capital = pdR2(deudas.reduce((a, d) => a + d.saldo, 0));
+  const intereses = pdR2(deudas.reduce((a, d) => a + (sinProy.includes(d.id) ? 0 : R[d.id].intereses), 0));
+  return {
+    estrategia, orden, deudas: orden.map(id => R[id]),
+    cuentas: deudas.length, capital, tasa: pdTasaPonderada(deudas), pagoMensual: base,
+    intereses, gran: pdR2(capital + intereses),
+    libre: sinProy.length ? null : (ultima ? R[ultima].libre : null), meses: sinProy.length ? null : mesesTot,
+    ultima: sinProy.length ? null : (ultima ? R[ultima].nombre : null), sinProy
+  };
+}
+// </plan-deudas-puras>
+// <tienes-puras> (10-dic-2026, junta con Georgette: lo que tienes y lo que debes). Funciones puras: test-tienes.mjs las corre en Node.
+// Inversion a plazo (CETES, pagares): interes SIMPLE sobre 360 dias desde su fecha base hasta hoy o hasta que vence (lo que pase
+// primero): asi lo paga un CETE, no compuesto. La retencion de ISR, si la persona la escribio, va sobre 365 (como las cajitas)
+// y nunca rebasa el interes. Despues de vencer el saldo ya no crece: la app avisa para que lo pongas al dia.
+const TN_DIA = 86400000;
+function tnDias(desde, hasta) {
+  const p = s => { const [y, m, d] = String(s).split('-').map(Number); return Date.UTC(y, m - 1, d); };
+  const a = p(desde), b = p(hasta);
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return 0;
+  return Math.min(36600, Math.max(0, Math.round((b - a) / TN_DIA)));
+}
+// fecha AAAA-MM-DD que existe de verdad (no 2026-02-31) y con anio razonable (1900 a 2200)
+function tnFechaReal(s) {
+  if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const [y, m, d] = s.split('-').map(Number);
+  if (y < 1900 || y > 2200) return false;
+  return new Date(Date.UTC(y, m - 1, d)).toISOString().slice(0, 10) === s;
+}
+// saldo de una inversion a plazo al dia 'hoy' (AAAA-MM-DD): base + interes simple de los dias corridos
+function saldoPlazo(saldo, fecha, vence, tasa, ret, hoy) {
+  const s = Number(saldo) || 0;
+  if (!(s > 0) || !(tasa > 0) || !fecha) return Math.round(s * 100) / 100;
+  const fin = vence && vence < hoy ? vence : hoy;
+  const d = tnDias(fecha, fin);
+  const bruto = s * (tasa / 100) * d / 360;
+  const isr = ret > 0 ? Math.min(bruto, s * (ret / 100) * d / 365) : 0;
+  return Math.round((s + bruto - isr) * 100) / 100;
+}
+// en que va: 'corre' (faltan N dias), 'hoy' (vence hoy) o 'vencio' (hace N dias)
+function estadoPlazo(vence, hoy) {
+  if (!vence) return null;
+  if (vence > hoy) return {est: 'corre', dias: tnDias(hoy, vence)};
+  if (vence === hoy) return {est: 'hoy', dias: 0};
+  return {est: 'vencio', dias: tnDias(vence, hoy)};
+}
+// lo que te deben: a ese ritmo, en que mes te termina de pagar. pagos = montos de los ultimos 3 meses completos (lo que te
+// regresaron). Sin pagos, null: no se inventa un ritmo. Devuelve {ritmo (al mes), meses, mes ('AAAA-MM')}
+// mesesHist (opcional): meses completos desde el primer movimiento con esa persona. El ritmo es el promedio de min(3, mesesHist) meses;
+// con menos de 1 mes de historia no se da ritmo. Sin mesesHist (undefined) cuenta 3, como antes.
+function ritmoCobro(saldo, pagos, mesHoy, mesesHist) {
+  const s = Number(saldo) || 0;
+  if (!(s > 0.005)) return null;
+  const n = mesesHist === undefined ? 3 : Math.min(3, Math.floor(Number(mesesHist) || 0));
+  if (!(n >= 1)) return null;
+  const tot = (pagos || []).reduce((a, v) => a + (Number(v) > 0 ? Number(v) : 0), 0);
+  if (!(tot > 0.005)) return null;
+  const ritmo = tot / n, meses = Math.ceil(s / ritmo - 1e-9);
+  if (meses > 600) return {ritmo: Math.round(ritmo * 100) / 100, meses: null, mes: null};
+  const [y, m] = String(mesHoy).split('-').map(Number), t = y * 12 + (m - 1) + meses;
+  return {ritmo: Math.round(ritmo * 100) / 100, meses, mes: Math.floor(t / 12) + '-' + String(t % 12 + 1).padStart(2, '0')};
+}
+// cuadre: los grupos de lo que tienes suman lo que la app ya suma; si algo no cae en ningun grupo, va en "otros" (nunca se pierde)
+function cuadraActivos(grupos, total) {
+  const suma = grupos.reduce((a, g) => a + (Number(g.monto) || 0), 0);
+  const dif = Math.round((total - suma) * 100) / 100;
+  return {suma: Math.round(suma * 100) / 100, otros: Math.abs(dif) >= 0.01 ? dif : 0};
+}
+// </tienes-puras>
 // ── CUENTAS EN OTRA MONEDA (20-oct-2026, sesion 0 del plan) ──────────────────────
 // Cuentas que la persona agrega sola (nombre, moneda, tipo), como en Revolut. Viven en
 // <NS>/cuentasX, APARTE de saldos: una version vieja de la app no las conoce y no las pisa.
@@ -9003,6 +9424,10 @@ function saneaCX(raw) {
         fecha:typeof x.fecha === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.fecha) ? x.fecha : ''});
       // (4-nov-2026) retencion de ISR opcional, % anual: solo si la persona la escribio (nunca sale sola). Sin el campo: 0
       if (Number.isFinite(x.ret) && x.ret > 0 && x.ret <= 10) out[id].ret = x.ret;
+      // (10-dic-2026) inversion a plazo (CETES, pagares): cajita con fecha de vencimiento e interes SIMPLE (saldoPlazo). Va como
+      // cajita para que una version vieja la siga contando; sus campos extra sobreviven porque cuentasX se escribe con merge
+      // (revision) solo con fechas reales y el vencimiento despues de la fecha base
+      if (x.plazo === true && tnFechaReal(x.vence) && tnFechaReal(out[id].fecha) && x.vence > out[id].fecha) { out[id].plazo = true; out[id].vence = x.vence; }
     }
   }
   return out;
@@ -9010,14 +9435,22 @@ function saneaCX(raw) {
 // modelo de interes de una cajita agregada: base 360 y la tasa que la persona ve en su banco. Retencion solo si la escribio:
 // sobre 365 (retDias) y sin rebasar el interes de su banda (retCap, como Mifel: una banda al 0% no resta). Versionada: cambiarla
 // cristaliza lo ganado con la anterior en txDinero (saldo de hoy, fecha hoy)
+// lo que dice una inversion a plazo de su vencimiento
+function textoPlazo(x) {
+  const e = estadoPlazo(x.vence, hoyLocal()); if (!e) return '';
+  return e.est === 'corre' ? 'vence el ' + diaCorto(x.vence) + (e.dias <= 7 ? ' (en ' + e.dias + (e.dias === 1 ? ' día)' : ' días)') : '')
+       : e.est === 'hoy' ? 'vence hoy' : 'venció el ' + diaCorto(x.vence) + ': ya no gana';
+}
 function modeloX(x) { return {dias:360, retDias:365, tasa:x.tasa || 0, tope:x.tope > 0 ? x.tope : null, tasaExc:x.tasaExc || 0, ret:x.ret > 0 ? x.ret : 0, retCap:x.ret > 0}; }
 // saldo de HOY de una cuenta agregada: una cajita crece desde su fecha base; las demas valen lo guardado
+const ymdDe = ms => { const d = new Date(ms); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 function saldoX(x, ms) {
   if (!x) return 0;
+  if (x.plazo) return saldoPlazo(x.saldo, x.fecha, x.vence, x.tasa, x.ret || 0, ymdDe(ms == null ? Date.now() : ms));
   // en rojo no gana ni cobra interes (code-reviewer: la deuda crecia a la tasa de la cajita)
   return (x.tipo === 'cajita' && x.saldo > 0 && x.tasa > 0 && x.fecha) ? c2(calcCompoundAt(x.saldo, x.fecha, ms == null ? Date.now() : ms, modeloX(x))) : x.saldo;
 }
-const descCajitaX = x => (x.tasa > 0 ? x.tasa + '% anual' : 'sin tasa') + (x.tope > 0 ? ' hasta ' + fmt(x.tope) + ' · ' + x.tasaExc + '% excedente' : '') + (x.ret > 0 ? ' · neto de ISR ' + x.ret + '%' : '');
+const descCajitaX = x => x.plazo ? (x.tasa > 0 ? x.tasa + '% anual' : 'sin tasa') + ' · ' + textoPlazo(x) + (x.ret > 0 ? ' · neto de ISR ' + x.ret + '%' : '') : (x.tasa > 0 ? x.tasa + '% anual' : 'sin tasa') + (x.tope > 0 ? ' hasta ' + fmt(x.tope) + ' · ' + x.tasaExc + '% excedente' : '') + (x.ret > 0 ? ' · neto de ISR ' + x.ret + '%' : '');
 // que hay que DEVOLVER a las cuentas en otra moneda si se borra este movimiento. Sale del documento
 // del SERVIDOR (no de la pantalla). null = el movimiento esta danado y no se puede revertir.
 function reversaX(d) {
@@ -9459,15 +9892,19 @@ async function txDinero(plan) {
             n.on = false; }
           // (28-oct-2026) cambiar la tasa de una cajita: primero se cristaliza lo que gano con la vieja (saldo de hoy, fecha hoy)
           // (4-nov-2026) y cambiar la retencion igual: lo ya ganado no se recalcula
-          if (ed[k].tasa !== undefined || ed[k].ret !== undefined) {
+          if (ed[k].tasa !== undefined || ed[k].ret !== undefined || ed[k].vence !== undefined) {
             const t = ed[k].tasa === undefined ? n.tasa : ed[k].tasa, tp = ed[k].tope === undefined ? n.tope : ed[k].tope, te = ed[k].tasaExc === undefined ? n.tasaExc : ed[k].tasaExc;
             const rt = ed[k].ret === undefined ? nFin(n.ret) : ed[k].ret;
+            if (ed[k].vence !== undefined && !(n.tipo === 'cajita' && n.plazo)) return {error:'solo una inversión a plazo tiene vencimiento'};
             if (n.tipo !== 'cajita') return {error:ed[k].tasa !== undefined ? 'solo una cajita tiene tasa' : 'solo una cajita tiene retención'};
+            // (10-dic-2026) renovar una inversion a plazo: nueva fecha de vencimiento (lo ganado ya se cristalizo arriba); tiene que ser una fecha real
+            if (ed[k].vence !== undefined && !(tnFechaReal(ed[k].vence) && ed[k].vence > hoy)) return {error:'la fecha en que vence tiene que ser una fecha real después de hoy'};
             if (![t, te].every(v => Number.isFinite(v) && v >= 0 && v < 100) || !(Number.isFinite(tp) && tp >= 0)) return {error:'tasa no válida'};
             if (!(Number.isFinite(rt) && rt >= 0 && rt <= 10)) return {error:'retención no válida'};
             Object.assign(n, {saldo:saldoX(cx[k], ahora), fecha:hoy, tasa:t, tope:tp, tasaExc:te});
             // quitarla se escribe como 0: cuentasX se guarda con merge, y un campo que solo falta seguiria en el documento
             if (rt > 0 || n.ret) n.ret = rt;
+            if (ed[k].vence !== undefined) n.vence = ed[k].vence;
           }
           if (ed[k].on === true) n.on = true;
           // (23-nov-2026) cambiar nombre, tasa, retencion, o apagar/encender una cuenta agregada deja constancia de lo que tenia
@@ -9475,6 +9912,7 @@ async function txDinero(plan) {
           const qd = [];
           if (n.nombre !== cx[k].nombre) qd.push('nombre ' + cx[k].nombre + ' → ' + n.nombre);
           if (nFin(n.tasa) !== nFin(cx[k].tasa)) qd.push('tasa ' + pc(cx[k].tasa) + ' → ' + pc(n.tasa));
+          if (n.vence !== cx[k].vence) { const dc = v => typeof diaCorto === 'function' ? diaCorto(v) : v; qd.push('vence ' + (cx[k].vence ? dc(cx[k].vence) : '—') + ' → ' + dc(n.vence)); }   // (typeof: test-dinero evalua txDinero aislado)
           if (nFin(n.tasaExc) !== nFin(cx[k].tasaExc) || nFin(n.tope) !== nFin(cx[k].tope)) qd.push('banda cambiada');
           if (nFin(n.ret) !== nFin(cx[k].ret)) qd.push('retención ' + pc(nFin(cx[k].ret)) + ' → ' + pc(nFin(n.ret)));
           if (n.on !== cx[k].on) qd.push(n.on ? 'encendida' : 'apagada');
@@ -9493,6 +9931,8 @@ async function txDinero(plan) {
           const base = cxCambios[k] || cx[k];
           const d = nFin(fxD[k]);
           // una cajita parte de su saldo de HOY (con su interes) y se reancla a hoy
+          // (10-dic-2026) OJO: en una inversion a plazo (interes SIMPLE, saldoPlazo) esto cristaliza lo ganado y desde hoy el
+          // interes se calcula sobre ese saldo ya con interes: cada movimiento la vuelve, en la practica, compuesta. Conocido; no cambia
           const nuevo = c2((abs[k] !== undefined ? c2(abs[k]) : saldoX(base, ahora)) + d);
           // solo una SALIDA puede quedar bloqueada (mismo criterio que las cuentas en pesos)
           if (d < 0 && plan.permitirNegativo !== true && cent(nuevo) < 0) return {error:'saldo insuficiente en ' + base.nombre};
@@ -9614,6 +10054,8 @@ async function txDinero(plan) {
           if (!x) return 'esa cuenta ya no existe — recarga la app';
           if (x.moneda !== 'MXN') return 'el fondo solo se aparta en cuentas en pesos';
           if (mete && !x.on) return 'la cuenta ' + x.nombre + ' está apagada: enciéndela en perfil';
+          // (10-dic-2026) su interes es simple y se congela al vencer; el del fondo se estima compuesto: no se mezclan. Sacar si se puede
+          if (mete && x.plazo) return 'una inversión a plazo no se puede usar para tu fondo';
           return ''; };
         // los pesos que el plan mueve en una cuenta del fondo: las fijas en plan.deltas, las agregadas en plan.fx.deltas
         const fxDeltasPlan = (fxPlan && fxPlan.deltas) || {};
@@ -9827,7 +10269,7 @@ async function txDinero(plan) {
           const p = data[plan.persona.key];
           if (!p) return {error:'esa persona ya no existe — recarga la app'};
           // (23-nov-2026) una persona quitada no recibe ni pierde movimientos: su saldo ya no cuenta y se descuadraria al regresarla
-          if (p.quitada && typeof p.quitada === 'object' && !Array.isArray(p.quitada)) return {error:'a esa persona la quitaste: regrésala desde Deudas para anotarle algo'};
+          if (p.quitada && typeof p.quitada === 'object' && !Array.isArray(p.quitada)) return {error:'a esa persona la quitaste: regrésala desde Lo que debes para anotarle algo'};
           let movs = Array.isArray(p.movimientos) ? p.movimientos : [];
           if (plan.persona.movDelId) {
             const srv = movs.find(m => m && m.id === plan.persona.movDelId);
@@ -10469,6 +10911,7 @@ function susAsegurarCarga() {
     renderAvisosSus();
     if (typeof movSubActual !== 'undefined' && movSubActual === 'sus') renderSuscripciones();
     if (calVisible()) renderCalendario();
+    refrescar(renderVieneInicio, renderViene);   // (10-dic-2026) lo que viene cuenta las suscripciones
   })();
   return susCargando;
 }
@@ -11453,6 +11896,8 @@ window.showPage = function(p, arriba) {
   if(p==='calendario'){ calOffset=0; calDia=null; try{ renderCalendario(); }catch(e){ console.error('calendario',e); } } else calVaciar();
   if(p==='movimientos'){ renderMovimientos(); if(movSubActual==='cats') renderCategorias(); if(movSubActual==='sus') renderSuscripciones(); }
   if(p==='deudas') renderDeudas();
+  // (10-dic-2026) lo que tienes: se pinta al entrar y se vacia al salir (no deja montos en el DOM)
+  try { renderTienes(); } catch(e) { console.error('lo que tienes',e); }
   if(CASA&&p==='papa'){ renderPestanaPapa(); if(Date.now()-ingresosLeidosEn>60000||ingresosPorRelear) releerIngresosPapa(false); }
   if(p==='noticias') abrirNoticias(); // carga perezosa: cache primero, refresco si esta viejo
   if(p==='perfil'){ candadoPintarPerfil(); renderPerfil(); renderScore(); renderDecisiones(); if(CASA) renderAporte(true); if(perfilSubActual!=='perfil') perfilSub(perfilSubActual); }
@@ -12383,9 +12828,11 @@ function render() {
   refrescarGananciaMes();
   // (28-oct-2026) una cartera recien creada abre sola el asistente, una vez por sesion (nunca con datos de la cache)
   if(!asisAuto&&datosCargados&&!cargaDesdeCache&&esCarteraNueva()&&!asisYaHecho()){ asisAuto=true; refrescar(()=>abrirAsistente()); }
-  totalesInicio={fisico:totalFisico, tuyo:total, neto, tdc:tdcInicio, listo:true, bolsaPend, bolsaParcial:bolsaPend&&stocksConPrecio>0};
+  totalesInicio={fisico:totalFisico, tuyo:total, neto, tdc:tdcInicio, listo:true, bolsaPend, bolsaParcial:bolsaPend&&stocksConPrecio>0, bolsa:nvdaVal};
+  try { renderBalanceInicio(); renderTienes(); } catch(e) { console.error('lo que tienes',e); }
   try { renderDebes(); } catch(e) { console.error('lo que debes',e); }
   try { renderSalud(); } catch(e) { console.error('salud',e); }
+  try { renderVieneInicio(); } catch(e) { console.error('lo que viene',e); }
   refrescar(aplicarVisibilidadFondo);
   // lo apartado se resta POR CUENTA: en Savings reduce 'ahorro', en MXN reduce 'disponible'
   renderDistribucion(sumaGrupo('ahorro',true)+cxTot.ahorro-cxTot.fondoAhorro, nvdaVal, sumaGrupo('disponible',true)+(cxTot.mxn-cxTot.fondo)-(cxTot.ahorro-cxTot.fondoAhorro), tdcDep, posAbiertas.length>0&&!stocksCompleto);
@@ -12782,7 +13229,8 @@ function xDeCtaFondo(k) { return esFkX(k) ? ((state.cuentasX || {})[xDeFk(k)] ||
 // las cuentas que pueden tener fondo: las fijas y las agregadas en pesos, mas toda clave 'cx' que tenga algo apartado (nunca se esconde dinero)
 function ctasFondo() {
   const out = [...CTAS_FONDO];
-  for (const [id, x] of Object.entries(state.cuentasX || {})) if (x.moneda === 'MXN') out.push(fkDeX(id));
+  // (10-dic-2026) una inversion a plazo no se usa para el fondo: solo entra aqui si ya tiene algo apartado (lo toma el ciclo de abajo)
+  for (const [id, x] of Object.entries(state.cuentasX || {})) if (x.moneda === 'MXN' && !x.plazo) out.push(fkDeX(id));
   const sp = (state.fondo && state.fondo.saldosPorCuenta) || {};
   for (const k of Object.keys(sp)) if (esFkX(k) && !out.includes(k)) out.push(k);
   return out;
@@ -12792,13 +13240,14 @@ function ctasFondo() {
 function ctasFondoOfrecer() {
   const sinUso = typeof sinUsoFV !== 'undefined' ? sinUsoFV : new Set();
   const fijas = CTAS_FONDO.filter(c => !sinUso.has(c) || apartadoDe(c) > 0);
-  const xs = cuentasXActivas().filter(([, x]) => x.moneda === 'MXN').map(([id]) => fkDeX(id));
+  const xs = cuentasXActivas().filter(([, x]) => x.moneda === 'MXN' && !x.plazo).map(([id]) => fkDeX(id));
   const conAp = ctasFondo().filter(k => esFkX(k) && apartadoDe(k) > 0 && !xs.includes(k));
   return [...fijas, ...xs, ...conAp];
 }
 const nomCtaFondo = k => esFkX(k) ? ((xDeCtaFondo(k) || {}).nombre || 'cuenta que ya no está') : (CUENTAS[k] || k);
 // una cuenta que le genera interes al fondo: las cajitas fijas y las cajitas agregadas
-const ctaFondoGana = k => !!CAMPO_COMP[k] || (xDeCtaFondo(k) || {}).tipo === 'cajita';
+// (10-dic-2026) una inversion a plazo no: su interes es simple y se congela al vencer, no compuesto
+const ctaFondoGana = k => !!CAMPO_COMP[k] || ((xDeCtaFondo(k) || {}).tipo === 'cajita' && !(xDeCtaFondo(k) || {}).plazo);
 // lo tuyo de una cuenta agregada: su saldo sin lo del fondo (la misma regla de saldoTuyo)
 function saldoTuyoX(id) { const x = (state.cuentasX || {})[id]; if (!x) return 0; const s = saldoX(x); if (x.moneda !== 'MXN') return s; const k = fkDeX(id); return apartadoDe(k) > 0 ? Math.max(0, s - fondoEnCuenta(k)) : s; }
 function apartadoDe(c) { const sp = state.fondo && state.fondo.saldosPorCuenta; const v = sp ? sp[c] : 0; return Number.isFinite(v) ? v : 0; }
@@ -13656,7 +14105,7 @@ function renderCuentasXSinCuidar() {
       // (30-nov-2026) con dinero de un fondo: la tarjeta dice lo tuyo, como las fijas ("sin el fondo"); abierta, cuanto es del fondo
       const apX = mxn ? apartadoDe(fkDeX(id)) : 0, tuyoX = apX > 0 ? saldoTuyoX(id) : sx;
       // (28-oct-2026) en pesos no hay conversion; una cajita dice su tasa y lo que gano desde su fecha base
-      const icono = caj ? '%' : (mxn ? '$' : x.moneda);
+      const icono = x.plazo ? 'CT' : caj ? '%' : (mxn ? '$' : x.moneda);
       const sub = (caj ? descCajitaX(x) : (mxn ? TIPOS_CX[x.tipo] : MONEDAS_X[x.moneda].nom)) + (caj && !mxn ? ' · ' + MONEDAS_X[x.moneda].nom : '');
       const cambio = caj ? (cent(sx - x.saldo) > 0 ? '+' + fmtX(c2(sx - x.saldo), x.moneda) + ' desde el ' + parseFechaLocal(x.fecha).toLocaleDateString('es-MX', {day:'numeric', month:'short'}) : '')
                          + (!mxn && tc ? (caj ? ' · ' : '') + '≈ ' + fmt(c2(sx * tc)) : '') : (mxn ? '' : (tc ? '≈ ' + fmt(c2(sx * tc)) : 'sin tipo de cambio'));
@@ -13668,6 +14117,10 @@ function renderCuentasXSinCuidar() {
             <input type="number" id="cx-saldo-${id}" step="0.01" inputmode="decimal" placeholder="ej. ${sx || 500}"></div>
           <div class="field"><label for="cx-razon-${id}">¿por qué cambia?</label><select id="cx-razon-${id}">${opcionesRazon(x.tipo === 'efectivo')}</select></div>
           <button type="button" class="btn btn-purple" style="margin-top:4px" onclick="guardarSaldoX('${id}')">guardar saldo</button>
+          ${x.plazo ? `<div class="cx-renovar" style="margin-top:14px"><div class="item-meta" style="margin-bottom:6px">¿la renovaste? Pon la tasa y la fecha nuevas (lo ganado hasta hoy se queda).</div>
+            <div class="row2"><div class="field"><label for="cx-ren-tasa-${id}">tasa anual nueva %</label><input type="number" id="cx-ren-tasa-${id}" step="0.01" inputmode="decimal" placeholder="hoy ${x.tasa}%"></div>
+            <div class="field"><label for="cx-ren-vence-${id}">vence el</label><input type="date" id="cx-ren-vence-${id}"></div></div>
+            <button type="button" class="btn" onclick="renovarPlazoX('${id}')">renovar</button></div>` : ''}
           ${mxn ? '' : '<div class="item-meta" style="margin-top:8px">' + escapeHtml(textoFx()) + '</div>'}
         </div>` : '';
       return `<div class="card"${CFG.multi ? ` id="cx-card-${id}"` : ''} onclick="toggleCuentaX('${id}')">
@@ -13700,8 +14153,9 @@ function renderCuentasXSinCuidar() {
 }
 window.agregarCuentaX = async function() {
   const nombre = (document.getElementById('cx-nuevo-nombre').value || '').trim();
-  const moneda = document.getElementById('cx-nuevo-moneda').value;
-  const tipo = document.getElementById('cx-nuevo-tipo').value;
+  const tipoSel = document.getElementById('cx-nuevo-tipo').value, plazo = tipoSel === 'plazo';
+  const tipo = plazo ? 'cajita' : tipoSel;
+  const moneda = plazo ? 'MXN' : document.getElementById('cx-nuevo-moneda').value;
   const saldoTxt = document.getElementById('cx-nuevo-saldo').value;
   const saldo = saldoTxt === '' ? 0 : c2(parseFloat(saldoTxt));
   if (!nombre) { showToast('ponle un nombre a la cuenta (por ejemplo, el de tu banco)'); return; }
@@ -13710,7 +14164,17 @@ window.agregarCuentaX = async function() {
   if (Object.keys(state.cuentasX).length >= CX_MAX) { showToast('máximo ' + CX_MAX + ' cuentas agregadas'); return; }
   // (28-oct-2026) una cajita lleva su tasa anual (obligatoria) y, si su banco la topa, el tope y la tasa de arriba
   let extra = {};
-  if (tipo === 'cajita') {
+  if (plazo) {
+    const tasa = parseFloat((document.getElementById('cx-nuevo-ptasa') || {}).value);
+    const vence = (document.getElementById('cx-nuevo-vence') || {}).value || '', dEl = document.getElementById('cx-nuevo-desde');
+    if (dEl && dEl.validity && dEl.validity.badInput) { showToast('la fecha de «desde cuándo» está a medias: complétala o déjala vacía'); return; }
+    const desde = (dEl && dEl.value) || hoyLocal();
+    if (!(Number.isFinite(tasa) && tasa > 0 && tasa < 100)) { showToast('escribe la tasa anual de tu inversión, por ejemplo 7.25'); return; }
+    if (!tnFechaReal(desde) || desde > hoyLocal()) { showToast('«desde cuándo» tiene que ser una fecha real, de hoy o antes'); return; }
+    if (!tnFechaReal(vence) || vence <= desde) { showToast('escribe cuándo vence: una fecha real, después del día en que invertiste'); return; }   // (9-dic, qa) la misma regla que saneaCX: si no, el plazo se perdía en silencio
+    if (!(saldo > 0)) { showToast('escribe cuánto invertiste en «saldo de hoy»'); return; }
+    extra = {tasa, tope:0, tasaExc:0, fecha:desde, plazo:true, vence};
+  } else if (tipo === 'cajita') {
     const num = id => { const v = (document.getElementById(id) || {}).value; return v === undefined || v === '' ? null : parseFloat(v); };
     const tasa = num('cx-nuevo-tasa'), tope = num('cx-nuevo-tope'), tasaExc = num('cx-nuevo-tasa-exc'), ret = num('cx-nuevo-ret');
     if (!(Number.isFinite(tasa) && tasa > 0 && tasa < 100)) { showToast('escribe la tasa anual que te paga, por ejemplo 12.5'); return; }
@@ -13736,7 +14200,7 @@ window.agregarCuentaX = async function() {
   if (err) { console.error('agregarCuentaX', err); showToast(msgFalloDinero()); return; }
   if (res.error && res.codigo !== 'ya-existe') { showToast(res.error); return; }
   if (res.cx) aplicarRes(res);
-  ['cx-nuevo-nombre','cx-nuevo-saldo','cx-nuevo-tasa','cx-nuevo-tope','cx-nuevo-tasa-exc','cx-nuevo-ret'].forEach(i => { const e = document.getElementById(i); if (e) e.value = ''; });
+  ['cx-nuevo-nombre','cx-nuevo-saldo','cx-nuevo-tasa','cx-nuevo-tope','cx-nuevo-tasa-exc','cx-nuevo-ret','cx-nuevo-ptasa','cx-nuevo-vence','cx-nuevo-desde'].forEach(i => { const e = document.getElementById(i); if (e) e.value = ''; });
   refrescar(render, renderCuentasX, pintarFuentesX);
   showToast('cuenta agregada: ' + nombre + (moneda === 'MXN' ? '' : ' · ' + moneda) + (sinTc ? ' · aún sin tipo de cambio: su equivalente en pesos aparece en cuanto se baje' : ''));
 };
@@ -13759,6 +14223,15 @@ window.cambiarTasaX = id => {
   const x = state.cuentasX[id]; if (!x) return;
   if (!(Number.isFinite(t) && t >= 0 && t < 100)) { showToast('escribe la tasa anual, por ejemplo 12.5'); return; }
   cambiarCuentaX(id, {tasa:t}, 'tasa de ' + x.nombre + ': ' + t + '% anual');
+};
+// (10-dic-2026) renovar una inversion a plazo: la transaccion cristaliza lo ganado y pone la tasa y el vencimiento nuevos
+window.renovarPlazoX = id => {
+  const x = state.cuentasX[id]; if (!x || !x.plazo) return;
+  const tEl = document.getElementById('cx-ren-tasa-' + id), vEl = document.getElementById('cx-ren-vence-' + id);
+  const t = tEl && tEl.value !== '' ? parseFloat(tEl.value) : x.tasa, v = (vEl && vEl.value) || '';
+  if (!(Number.isFinite(t) && t > 0 && t < 100)) { showToast('escribe la tasa anual nueva, por ejemplo 7.25'); return; }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || v <= hoyLocal()) { showToast('escribe cuándo vence: después de hoy'); return; }
+  cambiarCuentaX(id, {tasa:t, vence:v}, 'renovaste ' + x.nombre + ' al ' + t + '% hasta el ' + diaCorto(v));
 };
 // (4-nov-2026) cambiar la retencion de una cajita agregada: la transaccion cristaliza lo ganado con la anterior
 fvGlobal.cambiarRetX = id => {
@@ -15247,7 +15720,8 @@ const montoCopia=mv=>mv.moneda&&mv.moneda!=='MXN'&&Number.isFinite(mv.montoOrig)
 function metaCambio(c) {
   const mv=c.mov&&typeof c.mov==='object'?c.mov:{}, pv=c.previo&&typeof c.previo==='object'?c.previo:{};
   const f=v=>c.moneda?fmtX(nFin(v),c.moneda):fmt(nFin(v));
-  if(c.clase==='cuenta'){ const al=altaDeCuenta(c); if(al) return [al.tarjeta&&al.corte?'con corte el '+al.corte:'', 'no mueve dinero']; return [c.nota||'', 'no mueve dinero']; }
+  // (10-dic-2026, revision) la nota de una cuenta trae montos escritos ("pago mínimo $600.00 → $700.00"): en privado se tapan al leer; las tasas en % se quedan
+  if(c.clase==='cuenta'){ const al=altaDeCuenta(c); if(al) return [al.tarjeta&&al.corte?'con corte el '+al.corte:'', 'no mueve dinero']; return [modoPrivado?String(c.nota||'').replace(/\$[\d,]+(\.\d+)?/g,fmt(0)):(c.nota||''), 'no mueve dinero']; }
   // (23-nov-2026) quitar o regresar a una persona y cerrar o reabrir un prestamo: no movieron ninguna cuenta
   if(c.t==='ajuste'&&c.clase==='persona'&&(c.razon==='quitada'||c.razon==='regresada')){
     const v=c.razon==='quitada'?nFin(c.antes):nFin(c.despues);
@@ -15556,9 +16030,9 @@ function calRenglonAgenda(x,k) {
     +'<div class="item-meta cal-ag-meta">aquí cierra tu estado de cuenta, aún no pagas · '+(x.deuda!==null?'hoy debes '+fmt(x.deuda)+' · ':'')
     +(x.mesesN?'entran '+fmt(x.meses)+' de '+(x.mesesN>1?x.mesesN+' compras':'tu compra')+' a meses · ':'')+escapeHtml(f)+'</div></div></div>';
   if(x.tipo==='cierre') return '<div class="item-row cal-ag cal-ag-cierre"><div><div class="item-cat">'+escapeHtml(x.nombre)+'</div>'
-    +'<div class="item-meta cal-ag-meta">te falta cerrar este préstamo: ya hiciste todos los pagos y según lo que anotaste debes '+fmt(x.monto)+'. Anota el pago que falta o ciérralo como ajustado en Deudas</div></div></div>';
+    +'<div class="item-meta cal-ag-meta">te falta cerrar este préstamo: ya hiciste todos los pagos y según lo que anotaste debes '+fmt(x.monto)+'. Anota el pago que falta o ciérralo como ajustado en Lo que debes</div></div></div>';
   if(x.tipo==='credito') return '<div class="item-row cal-ag"><div><div class="item-cat">'+escapeHtml(x.nombre)+'</div>'
-    +'<div class="item-meta cal-ag-meta">'+(x.atrasado?'se te pasó el pago '+x.num+' de '+x.n+' (tocaba el '+escapeHtml(parseFechaLocal(x.atrasado).toLocaleDateString('es-MX',{day:'numeric',month:'short'}))+')'+(x.mas>0?' y '+x.mas+' más'+' después':'')+', ¿ya lo hiciste? regístralo en Deudas':x.estado==='pendiente'?(k===hoyLocal()?'te toca hoy':'te tocaba')+' el pago '+x.num+' de '+x.n+', ¿ya lo hiciste? regístralo en Deudas':'pago '+x.num+' de '+x.n+' de tu préstamo')+' · '+escapeHtml(f)+'</div></div>'
+    +'<div class="item-meta cal-ag-meta">'+(x.atrasado?'se te pasó el pago '+x.num+' de '+x.n+' (tocaba el '+escapeHtml(parseFechaLocal(x.atrasado).toLocaleDateString('es-MX',{day:'numeric',month:'short'}))+')'+(x.mas>0?' y '+x.mas+' más'+' después':'')+', ¿ya lo hiciste? regístralo en Lo que debes':x.estado==='pendiente'?(k===hoyLocal()?'te toca hoy':'te tocaba')+' el pago '+x.num+' de '+x.n+', ¿ya lo hiciste? regístralo en Lo que debes':'pago '+x.num+' de '+x.n+' de tu préstamo')+' · '+escapeHtml(f)+'</div></div>'
     +'<div class="cal-ag-m">'+fmt(x.monto)+'</div></div>';
   // 'luego' la saca del aviso de Inicio: ahi ya no se le puede mandar
   const enInicio=Object.assign({},susLuegoMap(),susLuegoMem)[x.s.id]!==k.slice(0,7);
@@ -16250,7 +16724,7 @@ window.confirmarNuevaPersona = async function() {
   const existente=Object.keys(state.personas).find(k=>k.toLowerCase()===key.toLowerCase());
   // (23-nov-2026) con el mismo nombre que una persona quitada: se regresa, no se crea otra (la clave es la misma)
   if(existente&&personaQuitada(state.personas[existente])){
-    showToast('ya tenías a esa persona y la quitaste: regrésala desde «personas que quitaste», en Deudas');
+    showToast('ya tenías a esa persona y la quitaste: regrésala desde «personas que quitaste», en Lo que debes');
     window.cerrarModalPersona();
     const q=document.querySelector('.g-quitadas'); if(q){ q.open=true; try{ q.scrollIntoView({block:'center'}); }catch(e){} }
     return;
@@ -16432,6 +16906,7 @@ window.registrarDeuda = async function() {
 
 function renderDeudas() {
   if (CASA) { try { renderPapaDeuda(); } catch(e) { console.error('papa deuda', e); } }
+  try { gdMontar(); renderGestor(); } catch(e) { console.error('gestor de deudas', e); }   // (10-dic-2026)
   pintarSubcatsDeuda();
   try { pintarAMano(); } catch(e) { console.error('a mano',e); }   // (7-dic-2026) lo que se debe pudo cambiar en otro aparato
   try { renderCreditos(); } catch(e) { console.error('creditos',e); }
@@ -18378,13 +18853,13 @@ const AYUDA_BASE = [
   {id:'meses', g:'anotar', p:'¿Cómo van las mensualidades a meses?', donde:'Movimientos › Registrar › Gasto', ir:'gasto', boton:'ir a registrar un gasto',
     r:['Anótala como gasto: en "Pagado con" elige tu tarjeta y marca "La compré a meses". Pon los meses y, si tiene intereses, la mensualidad; antes de registrar te dice cuánto te cuesta.', 'Cuenta como gasto completo ese día y tu tarjeta sube en cada corte. Si la traías de antes, usa "Anotar una compra a meses que ya traías", salvo que el saldo que pusiste de tu tarjeta ya incluya lo que falta: se contaría dos veces.'],
     claves:'meses msi mensualidad mensualidades diferido diferida'},
-  {id:'prestamo', g:'anotar', p:'¿Cómo anoto un préstamo o un crédito?', donde:'Deudas', ir:'deudas', boton:'ir a deudas', soloCreditos:true,
-    r:['En Deudas, en préstamos y créditos: cuánto te prestaron, el pago, cada cuándo y la tasa (con tres datos la app saca el cuarto).', 'De cada pago, el interés es gasto y el resto baja lo que debes (en una compra a plazos de tienda, todo es gasto). Lo que debes hoy sale ahí y en el Resumen. Tu siguiente pago sale en tu préstamo y en el calendario, en su día.'],
+  {id:'prestamo', g:'anotar', p:'¿Cómo anoto un préstamo o un crédito?', donde:'Lo que debes', ir:'deudas', boton:'ir a deudas', soloCreditos:true,
+    r:['En Lo que debes, en préstamos y créditos: cuánto te prestaron, el pago, cada cuándo y la tasa (con tres datos la app saca el cuarto).', 'De cada pago, el interés es gasto y el resto baja lo que debes (en una compra a plazos de tienda, todo es gasto). Lo que debes hoy sale ahí y en el Resumen. Tu siguiente pago sale en tu préstamo y en el calendario, en su día.'],
     claves:'prestamo prestamos credito creditos hipoteca hipotecario financiamiento'},
-  {id:'prestamo-pago', g:'anotar', p:'¿Cómo anoto que ya pagué una mensualidad de mi préstamo?', donde:'Deudas', ir:'deudas', boton:'ir a deudas', soloCreditos:true,
-    r:['En Deudas, en préstamos y créditos, abre tu préstamo y toca anotar el pago: eliges de qué cuenta salió, el monto (ya viene el del plan) y la fecha.', 'De ese pago, el interés cuenta como gasto y el resto baja lo que debes. No lo anotes otra vez como gasto en Movimientos: se contaría dos veces.'],
+  {id:'prestamo-pago', g:'anotar', p:'¿Cómo anoto que ya pagué una mensualidad de mi préstamo?', donde:'Lo que debes', ir:'deudas', boton:'ir a deudas', soloCreditos:true,
+    r:['En Lo que debes, en préstamos y créditos, abre tu préstamo y toca anotar el pago: eliges de qué cuenta salió, el monto (ya viene el del plan) y la fecha.', 'De ese pago, el interés cuenta como gasto y el resto baja lo que debes. No lo anotes otra vez como gasto en Movimientos: se contaría dos veces.'],
     claves:'mensualidad mensualidades abono abonar pague pagar pago prestamo credito hipoteca'},
-  {id:'pago-distinto', g:'anotar', p:'Pagué distinto a lo pactado en mi préstamo', donde:'Deudas', ir:'deudas', boton:'ir a deudas', soloCreditos:true,
+  {id:'pago-distinto', g:'anotar', p:'Pagué distinto a lo pactado en mi préstamo', donde:'Lo que debes', ir:'deudas', boton:'ir a deudas', soloCreditos:true,
     r:['Anota lo que de verdad pagaste: la app lo acepta y te avisa que fue distinto a lo pactado. En tu préstamo salen los pagos que no fueron lo del plan.', 'Cuando termines los pagos, si quedó algo por pagar o pagaste de más, la app te lo dice y lo cierras anotando el pago que falta o diciendo que quedó ajustado.'],
     claves:'pactado pacto acordado distinto diferente mas incompleto adelantado'},
   {id:'cal-ingresos', g:'ver', p:'Mi quincena no sale en el calendario', donde:'Calendario', ir:'calendario', boton:'ir al calendario',
@@ -18408,14 +18883,14 @@ const AYUDA_BASE = [
   {id:'suscripciones', g:'anotar', p:'¿Cómo anoto una suscripción o un pago fijo?', donde:'Movimientos › Suscripciones', ir:'suscripciones', boton:'ir a suscripciones',
     r:['Toca "+ Agregar suscripción" y llénala. El día que toca te aparece en inicio para registrarla, y tú confirmas cada cargo: si ese mes no la pagaste, no la registras.'],
     claves:'suscripcion suscripciones pago fijo mensual renta servicio recurrente cada mes domiciliado plataforma plataformas streaming netflix spotify musica peliculas'},
-  {id:'deudas', g:'anotar', p:'¿Cómo anoto lo que me deben o lo que debo?', donde:'Deudas', ir:'deudas', boton:'ir a deudas',
+  {id:'deudas', g:'anotar', p:'¿Cómo anoto lo que me deben o lo que debo?', donde:'Lo que debes', ir:'deudas', boton:'ir a deudas',
     r:['Toca "+ Persona" para agregarla, elige "Me deben", "Me pagaron", "Yo debo" o "Le pagué", escribe el monto y toca "Registrar". Aquí se anota lo que debes o te deben entre personas.'],
     claves:'deuda deudas debo deben debe prestamo prestar preste prestaron presto amigo persona pagaron hermana hermano hijo hija mama papa familia'},
   // (24-nov-2026, Marcela) lo nuevo del 23-nov no tenia respuesta: quitar a una persona, la razon al cambiar un saldo y la calificacion del perfil
-  {id:'quitar-persona', g:'anotar', p:'¿Cómo quito a una persona de la lista?', donde:'Deudas', ir:'quitarPersona', boton:'ir a quitar a una persona',
-    r:['En Deudas, toca a la persona para abrir su tarjeta y, al final, toca "Quitar a esta persona de tus deudas". Deja de contar en lo que debes y en lo que te deben; sus movimientos se quedan, porque sí movieron tus cuentas.', 'Si te equivocaste, la regresas desde "Personas que quitaste", al final de Deudas.'],
+  {id:'quitar-persona', g:'anotar', p:'¿Cómo quito a una persona de la lista?', donde:'Lo que debes', ir:'quitarPersona', boton:'ir a quitar a una persona',
+    r:['En Lo que debes, toca a la persona para abrir su tarjeta y, al final, toca "Quitar a esta persona de tus deudas". Deja de contar en lo que debes y en lo que te deben; sus movimientos se quedan, porque sí movieron tus cuentas.', 'Si te equivocaste, la regresas desde "Personas que quitaste", al final de Lo que debes.'],
     claves:'quitar quito quitarla quitarlo borrar borro eliminar persona personas regresar quitada quitaste'},
-  {id:'a-mano', g:'anotar', p:'Me pagaron un poco más o un poco menos, ¿cómo quedamos a mano?', donde:'Deudas', ir:'aMano', boton:'ir a deudas',
+  {id:'a-mano', g:'anotar', p:'Me pagaron un poco más o un poco menos, ¿cómo quedamos a mano?', donde:'Lo que debes', ir:'aMano', boton:'ir a deudas',
     r:['Al anotar el pago en "Me pagaron" o "Le pagué", si el monto no deja la cuenta en cero exacto sale la casilla "Con este pago quedamos a mano". Márcala y lo que sobra o falta deja de contar. Tus cuentas se mueven solo con lo que de verdad se pagó.', 'Si no hubo pago, abre la tarjeta de la persona y toca "Dejar en cero". Sus movimientos se quedan; si borras ese pago, el ajuste se va con él.'],
     claves:'mano cero saldar saldamos centavos redondear quedamos'},
   {id:'tarjeta', g:'anotar', p:'¿Cómo anoto lo de mi tarjeta de crédito?', donde:'Movimientos › Registrar › Tarjeta', ir:'tarjeta', boton:'ir a mi tarjeta',
@@ -18482,6 +18957,27 @@ const AYUDA_BASE = [
   {id:'salud', g:'ver', p:'¿Qué es mi salud financiera y por qué dice que puede estar viejo?', donde:'Resumen', ir:'salud', boton:'ir a mi salud financiera',
     r:['Está en el Resumen: hechos con lo que anotaste, cada uno contra una referencia (pagos a préstamos, colchón, ahorro y lo que debes). Se miden con un mes completo.', 'Dice que puede estar viejo si hace más de un mes que no pones al día tus saldos o más de dos semanas que no anotas nada. Se arregla en Inicio, en Actualizar saldos, o guardando el saldo de una cuenta que agregaste.'],
     claves:'salud financiera viejo desactualizado colchon referencia condusef'},
+  // (10-dic-2026, la idea del papa) lo que viene el mes que viene
+  {id:'proyeccion', g:'ver', p:'¿Cuánto voy a gastar el mes que viene?', donde:'Resumen', ir:'proyeccion', boton:'ir a lo que viene',
+    r:['En el Resumen y en una línea de Inicio: lo que ya tienes comprometido el mes que viene (suscripciones, préstamos y compras a meses) y, con tu promedio de tres meses, tus gastos fijos y lo que se puede ajustar. Ves hasta tres meses adelante.', 'Lo comprometido es exacto; lo demás es una estimación. Tu tarjeta sale aparte y no se suma: lo que compraste con ella ya está en tus promedios.'],
+    claves:'proyeccion proyectar proximo siguiente futuro comprometido gastare'},
+  // (10-dic-2026, junta con Georgette) lo que tienes y las inversiones a plazo
+  {id:'lo-que-tienes', g:'ver', p:'¿Dónde veo todo lo que tengo?', donde:'Lo que tienes', ir:'tienes', boton:'ir a lo que tienes',
+    r:['En "Lo que tienes": tus cuentas y tu efectivo, tus cajitas, tus inversiones a plazo, tu bolsa y lo que te deben, cada grupo con su total. Arriba, lo que tienes en total y, si debes algo, lo que te queda de patrimonio neto.', 'En Inicio, debajo del total, ves lo que tienes, lo que debes y su resta; un toque te lleva a cada pestaña. Lo que debes está en "Lo que debes".'],
+    claves:'tengo activos activo patrimonio neto todo mi dinero bienes'},
+  {id:'cetes', g:'cuentas', p:'¿Cómo anoto una inversión a plazo o un pagaré?', donde:'Perfil › Mis cuentas › Agregar una cuenta', ir:'cetes', boton:'ir a agregar una inversión a plazo', soloPlazo:true,
+    r:['En "Agregar una cuenta" elige "Inversión a plazo": pon lo que invertiste en "Saldo de hoy", la tasa anual, desde cuándo y cuándo vence. Fundview suma el interés simple día por día hasta que vence y ahí te avisa.', 'Al renovarla, abre su tarjeta en Inicio y pon la tasa y la fecha nuevas en "Renovar". Manda lo que diga tu banco o tu casa de bolsa.'],
+    claves:'cetes cete pagare pagares plazo plazo fijo vence vencimiento inversion inversiones bonos gubernamental renovar reinvertir'},
+  // (10-dic-2026, junta con Georgette) el gestor de deudas: hechos, nunca 'te conviene'
+  {id:'gestor-deudas', g:'ver', p:'¿En qué mes termino de pagar lo que debo?', donde:'Lo que debes', ir:'gestor', boton:'ir al gestor de deudas', soloGestor:true,
+    r:['Cuando tienes deudas, arriba de Lo que debes está el gestor: junta tus tarjetas, préstamos, compras a meses y lo que le debes a otras personas, y dice cuánto vas a terminar pagando con intereses y en qué mes quedas libre.', 'En tus tarjetas escribe la tasa y el pago mínimo de tu estado de cuenta. Si pones algo de más al mes, te dice cuánto antes terminas. Es una estimación: nada se paga ni se registra solo.'],
+    claves:'gestor libre terminar termino terminare liquidar acabar minimo'},
+  {id:'bola-nieve', g:'ver', p:'¿Qué es la bola de nieve?', donde:'Lo que debes', ir:'gestorEst', boton:'ir a la estrategia de pago', soloGestor:true,
+    r:['Es una forma de ordenar tus deudas: pagas primero la más chica y, cuando la terminas, lo que pagabas en ella pasa a la siguiente, sin dejar los pagos de las demás. Ves deudas terminadas más rápido.', 'En el gestor de deudas (arriba de Lo que debes, cuando tienes deudas) eliges entre «Bola de nieve» y «Avalancha»; debajo te dice cuánto pagarías de intereses con la otra.'],
+    claves:'bola nieve chica pequena primero orden estrategia'},
+  {id:'avalancha', g:'ver', p:'¿Qué es la avalancha?', donde:'Lo que debes', ir:'gestorEst', boton:'ir a la estrategia de pago', soloGestor:true,
+    r:['Es ordenar tus deudas por su tasa: pagas primero la que cobra más intereses y, al terminarla, lo que pagabas en ella pasa a la siguiente. Así se pagan menos intereses.', 'En el gestor de deudas (arriba de Lo que debes, cuando tienes deudas) eliges entre «Bola de nieve» y «Avalancha»; debajo te dice cuánto pagarías de intereses con la otra.'],
+    claves:'avalancha tasa alta cara primero orden estrategia'},
   {id:'dos-pct', g:'ver', p:'¿Por qué salen dos porcentajes de lo que debo?', donde:'Resumen', ir:'salud', boton:'ir a mi salud financiera',
     r:['En el Resumen, lo que debes suma todo: tarjetas, compras a meses, préstamos y personas. Tu salud financiera y tu manejo del dinero miden lo que debes sin el saldo de tus tarjetas, porque una tarjeta se usa y se paga cada mes; por eso sale otro porcentaje.', 'Los dos son ciertos: el de tu salud financiera dice cuál es cuál.'],
     claves:'porcentaje porcentajes dos distinto diferente debo'},
@@ -18575,6 +19071,11 @@ function ayudaSinCreditos() {
   for (let i = AYUDA_BASE.length - 1; i >= 0; i--) if (AYUDA_BASE[i].soloCreditos) AYUDA_BASE.splice(i, 1);
   ayIndice = null;
 }
+// (10-dic-2026) sin el gestor prendido (Fundview sin CFG.gestor) sus tres respuestas no se ofrecen
+function ayudaSinGestor(plazo) {
+  for (let i = AYUDA_BASE.length - 1; i >= 0; i--) if (plazo ? AYUDA_BASE[i].soloPlazo : AYUDA_BASE[i].soloGestor) AYUDA_BASE.splice(i, 1);
+  ayIndice = null;
+}
 function ayudaSinSms() {
   for (let i = AYUDA_BASE.length - 1; i >= 0; i--) {
     const e = AYUDA_BASE[i];
@@ -18623,6 +19124,17 @@ const AYUDA_DIRECTAS = [[/^(?!.*\b(tarjeta\w*|credito\w*|banco\w*|cajita\w*|fond
   // (revision) exige "gasto" o "categoria" en la frase: "cuenta fija", "sueldo fijo", "tasa fija" o "renta fija" son otra cosa
   [/^(?!.*\b(pago|pagos|suscrip\w*|cobr\w*|mensual\w*|cuenta|cuentas|ingreso\w*|sueldo\w*|nomina|tasa|renta fija|prestamo\w*|credito\w*)\b)(?=.*\b(gasto|gastos|categoria\w*)\b).*\bfij[oa]s?\b/, 'tipo-gasto'],
   [/\bsalud financiera\b|\bpuede estar (viejo|desactualizad\w*)\b/, 'salud'],
+  // (10-dic-2026) anotar un gasto del mes que viene es anotar un gasto (con su fecha), no lo que viene
+  [/^(?=.*\b(anot|registr|apunt)\w*\b)(?=.*\bgastos?\b)(?=.*\b(mes que viene|proximo mes|siguiente mes|mes siguiente)\b)/, 'gasto'],
+  // (10-dic-2026) lo que viene: no si se quiere anotar algo o poner un limite (eso es otra respuesta)
+  // (10-dic-2026) lo que tienes y las inversiones a plazo (comprar acciones sigue en bolsa; una cajita, en cajita)
+  [/\b(cetes?|pagares?|plazo fijo|inversion(es)? a plazo)\b/, 'cetes'],
+  [/^(?!.*\b(debo|debes|deuda\w*)\b)(?=.*\b(mis activos|activos|todo lo que tengo|lo que tienes)\b)/, 'lo-que-tienes'],
+  [/^(?!.*\b(anot\w*|registr\w*|agreg\w*|limite\w*|tope|meta\w*|corte)\b)(?=.*\b(mes que viene|proximo mes|siguiente mes|mes siguiente|proyeccion\w*|lo que viene)\b)(?=.*\b(gast\w*|pag\w*|sale\w*|salir|cuanto|comprometid\w*|viene|proyeccion\w*)\b)/, 'proyeccion'],
+  // (10-dic-2026) el gestor de deudas y sus dos estrategias (preguntar QUE ES; 'cual me conviene' es consejo y escala antes)
+  [/\bbola de nieve\b/, 'bola-nieve'],
+  [/\bavalancha\b/, 'avalancha'],
+  [/\bgestor\b.*\bdeuda\w*|\b(cuando|en que mes)\b.*\b(termin\w*|acab\w*|liquid\w*|quedo libre|salgo)\b.*\b(deuda\w*|debo)\b|\bquedo libre de (mis )?deudas\b|\b(tasa|pago minimo)\b.*\b(de|en) (mi |la )?tarjeta\b.*\b(pong\w*|escrib\w*|anot\w*|cambi\w*|donde)\b|\b(pong\w*|escrib\w*|anot\w*|cambi\w*|donde)\b.*\b(tasa|pago minimo)\b.*\btarjeta\b/, 'gestor-deudas'],
   // (24-nov-2026, Marcela) quitar a una persona (no un movimiento suyo), la razon de un saldo y la calificacion del perfil
   [/^(?!.*\b(movimiento\w*|gasto\w*|pago\w*|prestamo\w*|credito\w*|cuenta|cuentas|tarjeta\w*|meta\w*|categoria\w*)\b)(?=.*\b(quit|borr|elimin|sac)\w*\b)(?=.*\b(persona|personas|deudor\w*)\b)|^(?!.*\b(movimiento\w*|gasto\w*|pago\w*|prestamo\w*|credito\w*)\b).*\b(quit|borr|elimin)\w* a (mi |una |un )?(hermano|hermana|mama|papa|amigo|amiga|primo|prima|tio|tia|hijo|hija|vecino|vecina|novio|novia|esposo|esposa|jefe)\b|\b(quit|borr|elimin|sac)\w* a \w+ de (mis |las |la lista de )?deudas\b/, 'quitar-persona'],
   [/^(?!.*\b(gasto|ingreso|movimiento)\w*\b)(?=.*\b(razon|razones|motivo)\b)(?=.*\b(saldo|saldos|pide|pregunta)\b)/, 'razon-saldo'],
@@ -18793,6 +19305,8 @@ const AYUDA_IR = {
   // (16-nov-2026) "agregar una cuenta" con el tipo "tarjeta de credito" ya elegido: solo navega y elige el tipo, no escribe nada
   ponerTarjeta: () => { ayMisCuentas(); const t = ayEl('cx-nuevo-tipo'); t.value = 'tarjeta'; t.dispatchEvent(new Event('change')); return ayEl('cx-nuevo-nombre').closest('.panel'); },
   agregar: () => { ayMisCuentas(); { const t = document.getElementById('cx-nuevo-tipo'); if (t && (t.value === 'bolsa' || t.value === 'tarjeta')) { t.value = 'banco'; t.dispatchEvent(new Event('change')); } } return ayEl('cx-nuevo-nombre').closest('.panel'); },
+  tienes: () => { showPage('tienes', true); return ayEl('tn-banda'); },
+  cetes: () => { ayMisCuentas(); const t = ayEl('cx-nuevo-tipo'); t.value = 'plazo'; t.dispatchEvent(new Event('change')); return ayEl('cx-nuevo-plazo'); },
   cajita: () => { ayMisCuentas(); const t = ayEl('cx-nuevo-tipo'); t.value = 'cajita'; t.dispatchEvent(new Event('change')); return t.closest('.field'); },
   fijas: () => { ayMisCuentas(); return document.querySelector('[data-cfg-cuentas]'); },
   calendario: () => { showPage('calendario', true); return document.getElementById('mov-cal'); },
@@ -18804,6 +19318,10 @@ const AYUDA_IR = {
   deuda: () => { showPage('inicio', true); const d = ayEl('total-deuda'); return d && !d.hidden && d.offsetParent !== null ? d : document.querySelector('.total-section'); },
   resumen: () => { showPage('resumen', true); return ayEl('res-periodo-toggle'); },
   salud: () => { showPage('resumen', true); return ayEl('res-salud'); },
+  proyeccion: () => { showPage('resumen', true); proyOffset = 1; refrescar(renderViene); return ayEl('res-proyeccion'); },
+  // (10-dic-2026) sin deudas el gestor no sale: se señala Deudas
+  gestor: () => { showPage('deudas', true); const g = ayEl('gestor-deudas'); return g && !g.hidden ? g : ayEl('creditos-title'); },
+  gestorEst: () => { showPage('deudas', true); const g = ayEl('gestor-deudas'), e = g && !g.hidden && g.querySelector('.gd-est'); return e || (g && !g.hidden ? g : ayEl('creditos-title')); },
   manejo: () => { ayPerfil(); return ayEl('score-panel'); },
   razon: () => { showPage('inicio', true); const d = ayAbrir(ayEl('manuales-btn')); return ayEl('saldos-razon') || d; },
   // (24-nov-2026) abre la tarjeta de la primera persona (como tocarla) y señala su boton; no lo aprieta. Sin personas, el panel de Deudas
@@ -18897,6 +19415,8 @@ if (CFG.multi) {
   if (pl && hueco && tabs) {
     if (!fvSmsActivo()) ayudaSinSms();
     if (!CON_CREDITOS) ayudaSinCreditos();
+    if (!CON_GESTOR) ayudaSinGestor();
+    if (CFG.multi && CFG.plazo !== true) ayudaSinGestor(true);   // (10-dic-2026) sin inversiones a plazo en esta copia
     hueco.after(pl.content.cloneNode(true));
     const b = document.createElement('button'); b.type = 'button'; b.className = 'stab'; b.id = 'ptab-ayuda'; b.textContent = 'ayuda';
     b.addEventListener('click', () => perfilSub('ayuda')); tabs.appendChild(b);
@@ -22487,7 +23007,7 @@ function textoCoach(m) {
   // (22-nov-2026, Beto: "no hay que juzgar a la gente, pero si gratificarles cuando hagan algo bueno") en un mes dificil solo hechos,
   // sin veredicto ni advertencia, y se reconoce lo que si se hizo (apartar, abonar a una deuda). Lo bueno se celebra con nombre
   const aunAsi=(m.aporte||0)>0.005?'Aun así apartaste '+fmt(m.aporte)+'. ':'';
-  if(!gMed) return (esActual?'Va saliendo':'Salió')+' más de lo que '+(esActual?'ha entrado':'entró')+' ('+gPct.toFixed(0)+'% en gastos). Hay meses así: cuando entra menos, lo fijo se paga igual. '+aunAsi+(dondeVa?'Donde más se fue: '+dondeVa+'. ':'')+'Si la diferencia salió de tu tarjeta, en Deudas ves cuánto debes.';
+  if(!gMed) return (esActual?'Va saliendo':'Salió')+' más de lo que '+(esActual?'ha entrado':'entró')+' ('+gPct.toFixed(0)+'% en gastos). Hay meses así: cuando entra menos, lo fijo se paga igual. '+aunAsi+(dondeVa?'Donde más se fue: '+dondeVa+'. ':'')+'Si la diferencia salió de tu tarjeta, en Lo que debes ves cuánto debes.';
   // (22-nov-2026, code-reviewer) el gasto puede ir bien y aun asi, con los abonos a prestamos, salir mas de lo que entra: se dice
   if((m.abonos||0)>0.005&&m.totalG+m.abonos>m.totalI+0.005) return 'Abonaste '+fmt(m.abonos)+' a tus préstamos: eso baja lo que debes, aunque con eso '+(esActual?'va saliendo':'salió')+' más de lo que '+(esActual?'ha entrado':'entró')+'. Tus gastos fueron el '+gPct.toFixed(0)+'% de lo que entró. '+aunAsi+(dondeVa?'Donde más se fue: '+dondeVa+'.':'');
   if(gOk&&aOk) return '🎉 '+(esActual?('Este '+per+' va excelente'):('Fue un gran '+per))+': gastaste el '+gPct.toFixed(0)+'% de tus ingresos y '+textoAporte(m)+' — muy buen ritmo de ahorro e inversión.'+(infl?' Un dato: '+infl.cat+' fue arriba de tu promedio.':' Sigue así y diciembre llega solo.');
@@ -22767,6 +23287,584 @@ function datosDebes() {
   return {tarjetas, tdc, mesesFalta, aPersonas, personas, creditos, credTot, teDeben, teDebenTot:teDeben.reduce((s,p)=>s+p.monto,0), total, resto:(T.tuyo||0)-total,
     seguro:!!T.listo&&datosCargados&&!cargaDesdeCache, bolsaPend:!!T.bolsaPend};
 }
+// ── GESTOR DE DEUDAS (10-dic-2026, junta con Georgette; plan del 9-dic, parte 2) ──
+// Arriba de Deudas, como el de Valori+: el gran total (lo que debes + los intereses que faltan), tus deudas, la estrategia (bola de
+// nieve o avalancha), lo que pones de mas al mes, el resumen de gestion y la corrida mes a mes de cada deuda. La corrida sale de
+// simularDeudas (<plan-deudas-puras>) y NO mueve dinero ni escribe pagos. Reglas que no se rompen: (1) una sola cuenta: el saldo de
+// cada deuda es el de datosDebes (tarjetas, compras a meses por cargar, prestamos y creditos, personas a las que debes), asi que lo
+// que debes del gestor es lo mismo que dicen Deudas, el Resumen y la linea roja de Inicio; (2) lo unico que se guarda es
+// <NS>/perfil.planDeudas = {estrategia, extra, extras:{<id>:{'AAAA-MM':monto}}, tdc:{<tarjeta>:{tasa, minimo}}}, en una transaccion
+// sobre lo del servidor y sin señal NO se escribe (nunca queda en cola); (3) cambiar la tasa o el pago minimo de una tarjeta deja
+// constancia en el registro de cambios en la misma transaccion. Tasa y minimo de la tarjeta viven en el perfil (no en <NS>/cuentas):
+// las carteras sin cuentas configurables (Roberto, Zoe) no tienen ese documento, y una version vieja que guarda "tus cuentas fijas"
+// reescribe el documento entero y los borraria
+const GD_EST = ['bola', 'avalancha'];
+const GD_ID = /^(tj|cr|ms|p):[^\u0000-\u001f]{1,80}$/;
+const GD_MES = /^\d{4}-(0[1-9]|1[0-2])$/;
+const GD_MAX_IDS = 30, GD_MAX_MESES = 120;
+// al guardar: fuera lo de deudas que ya no existen y los meses que ya pasaron (no entran a la corrida). Devuelve null si aun
+// asi no cabe: se dice y no se guarda, en vez de perder un pago de mas sin aviso.
+function gdPodar(p, vivos, mes) {
+  const o = {...(p || {})};
+  if (o.extras && typeof o.extras === 'object') {
+    const e = {};
+    Object.keys(o.extras).forEach(id => {
+      if (vivos && !vivos.has(id)) return;
+      const m = o.extras[id] || {}, mm = {};
+      Object.keys(m).forEach(k => { if (!mes || k >= mes) mm[k] = m[k]; });
+      if (Object.keys(mm).length) e[id] = mm;
+    });
+    if (Object.keys(e).length > GD_MAX_IDS || Object.values(e).some(m => Object.keys(m).length > GD_MAX_MESES)) return null;
+    if (Object.keys(e).length) o.extras = e; else delete o.extras;
+  }
+  return o;
+}
+function saneaPlanDeudas(x) {
+  if (!x || typeof x !== 'object' || Array.isArray(x)) return null;
+  const o = {};
+  if (GD_EST.includes(x.estrategia)) o.estrategia = x.estrategia;
+  if (Number.isFinite(x.extra) && x.extra > 0 && x.extra <= 1e9) o.extra = c2(x.extra);
+  if (x.extras && typeof x.extras === 'object' && !Array.isArray(x.extras)) {
+    const e = {};
+    // topes (decision de Claude): 30 deudas por 120 meses; el documento del perfil no crece sin fin (unos 100 KB como mucho).
+    // Primero se filtra lo valido y DESPUES se recorta (pentester, 10-dic): si no, restos viejos o raros llenaban el tope y lo
+    // nuevo se perdia sin aviso. De los meses se quedan los mas nuevos. guardarPlanDeudas poda y avisa antes de llegar aqui.
+    let nIds = 0;
+    Object.keys(x.extras).forEach(id => {
+      if (nIds >= GD_MAX_IDS) return;
+      const m = x.extras[id];
+      if (!GD_ID.test(id) || !m || typeof m !== 'object' || Array.isArray(m)) return;
+      const ks = Object.keys(m).filter(k => { const v = m[k]; return GD_MES.test(k) && Number.isFinite(v) && v > 0 && v <= 1e9; }).sort().slice(-GD_MAX_MESES);
+      if (!ks.length) return;
+      const mm = {}; ks.forEach(k => { mm[k] = c2(m[k]); });
+      e[id] = mm; nIds++;
+    });
+    if (Object.keys(e).length) o.extras = e;
+  }
+  if (x.tdc && typeof x.tdc === 'object' && !Array.isArray(x.tdc)) {
+    const t = {};
+    ['tarjeta', 'tarjetaRev'].forEach(k => {
+      const v = x.tdc[k]; if (!v || typeof v !== 'object' || Array.isArray(v)) return;
+      const r = {};
+      if (Number.isFinite(v.tasa) && v.tasa >= 0 && v.tasa <= 200) r.tasa = Math.round(v.tasa * 100) / 100;
+      if (Number.isFinite(v.minimo) && v.minimo >= 0 && v.minimo <= 1e9) r.minimo = c2(v.minimo);
+      if (Object.keys(r).length) t[k] = r;
+    });
+    if (Object.keys(t).length) o.tdc = t;
+  }
+  return Object.keys(o).length ? o : null;
+}
+let gdPend = null;              // lo que se esta guardando: la corrida ya lo enseña; si no se guarda, se regresa a lo de la cuenta
+let gdVer = {};                 // cuantas filas se ven de cada deuda (en memoria)
+let gdRepintar = false;         // llego algo mientras se escribia en un campo del gestor: se repinta al salir del campo
+const gdPlan = () => gdPend || (state.perfil && state.perfil.planDeudas) || {};
+const gdMesTxt = ym => MESES[+ym.slice(5, 7) - 1].slice(0, 3) + ' ' + ym.slice(0, 4);
+const gdMesLargo = ym => MESES[+ym.slice(5, 7) - 1] + ' ' + ym.slice(0, 4);
+const gdMesesTxt = n => n + (n === 1 ? ' mes' : ' meses');
+function datosGestor() {
+  const pd = gdPlan(), hoy = hoyLocal(), mes = hoy.slice(0, 7), tdcCfg = pd.tdc || {};
+  const enMes = f => { try { return mesLocalDe(f) === mes; } catch (e) { return false; } };
+  const deudas = [];
+  // tarjetas: lo que debes hoy. datosDebes suma max(0, tarjeta 1 + tarjeta 2): un saldo a favor en una baja a la otra
+  const tjs = [['tarjeta', CORTE_TJ, state.tarjetaDeuda, state.tarjetaMovimientos], ['tarjetaRev', CORTE_TJREV, state.revTdcDeuda, state.revTdcMovs]]
+    .map(([k, corte, d, movs]) => ({k, corte, d: c2(Number(d) || 0), movs: Array.isArray(movs) ? movs : []}));
+  const neg = tjs.reduce((s, t) => s + Math.min(0, t.d), 0);
+  if (neg < 0) { const pos = tjs.filter(t => t.d > 0).sort((a, b) => b.d - a.d)[0]; if (pos) pos.d = c2(Math.max(0, pos.d + neg)); }
+  tjs.forEach(t => {
+    if (!(t.d > 0.005)) return;
+    const cf = tdcCfg[t.k] || {};
+    deudas.push({id: 'tj:' + t.k, nombre: CUENTAS[t.k] || 'tarjeta', tipo: 'tarjeta', k: t.k, saldo: t.d,
+      tasa: Number.isFinite(cf.tasa) ? cf.tasa : 0, pago: Number.isFinite(cf.minimo) ? cf.minimo : 0,
+      sinTasa: !Number.isFinite(cf.tasa), sinMin: !Number.isFinite(cf.minimo), dia: t.corte,
+      pagadoMes: c2(t.movs.filter(m => m && m.tipo === 'pago' && enMes(m.fecha)).reduce((s, m) => s + nFin(m.monto), 0))});
+  });
+  // compras a meses: lo que falta por cargar, una por compra, sin intereses aparte (si los traia, ya van en la mensualidad)
+  [['tarjeta', CORTE_TJ], ['tarjetaRev', CORTE_TJREV]].forEach(([k, corte]) => (mesesDe(k) || []).forEach(it => {
+    const e = mesesEstado(it, corte, hoy);
+    if (!(e.falta > 0.005)) return;
+    deudas.push({id: 'ms:' + it.id, nombre: (it.nota || 'compra') , tipo: 'meses', tarjeta: CUENTAS[k] || 'tarjeta', n: it.n, quedan: e.quedan,
+      saldo: e.falta, tasa: 0, pago: e.proxMonto > 0 ? e.proxMonto : it.mensualidad, dia: it.corte || corte, pagadoMes: 0});
+  }));
+  // prestamos y creditos: lo que debes (estadoCredito), con la tasa y el pago de su plan llevados a un mes
+  Object.keys(state.creditos || {}).forEach(id => {
+    const e = estadoCredito(id);
+    if (!e || e.error || !(e.debe > 0.005)) return;
+    const k = e.plan.k || 12, vivo = e.k < e.plan.n;
+    deudas.push({id: 'cr:' + id, nombre: e.c.nombre || 'préstamo', tipo: 'credito', cada: e.c.cada, saldo: e.debe,
+      tasa: e.cierre && e.cierre.tipo === 'falta' ? 0 : Math.max(0, Math.round(e.plan.r * k * 10000) / 100), pago: vivo ? c2(e.plan.A * k / 12) : 0, cierre: e.cierre ? e.cierre.tipo : '',
+      dia: e.prox ? +e.prox.slice(8, 10) : null,
+      pagadoMes: c2(pagosDeCredito(id).filter(g => enMes(g.fecha)).reduce((s, g) => s + nFin(g.monto), 0))});
+  });
+  // personas a las que debes (con su interes de hoy), sin pago propio: las alcanza lo que se libera
+  Object.entries(state.personas || {}).forEach(([key, p]) => {
+    if (!p || !Number.isFinite(p.saldo) || personaQuitada(p)) return;
+    const s = saldoP(p);
+    if (!(s < -0.005)) return;
+    const t = saneaTasa(p.tasa);
+    deudas.push({id: 'p:' + key, nombre: p.nombre || 'persona', tipo: 'persona', saldo: c2(-s), tasa: t ? (t.per === 'mes' ? t.pct * 12 : t.pct) : 0, pago: 0, dia: null,
+      pagadoMes: c2((p.movimientos || []).filter(m => m && m.tipo === 'pague' && enMes(m.fecha)).reduce((a, m) => a + nFin(m.monto), 0))});
+  });
+  return {deudas, mes, seguro: datosCargados && !cargaDesdeCache};
+}
+// lo de un plan que entra a la corrida
+const gdOpts = (pl, mes, est) => ({estrategia: est || pl.estrategia || 'bola', extra: pl.extra || 0, extras: pl.extras || {}, mes});
+function gdTipoTxt(d) {
+  if (d.tipo === 'tarjeta') return d.sinTasa || d.sinMin ? 'tarjeta de crédito · pon la tasa y el pago mínimo de tu estado de cuenta' : 'tarjeta de crédito · tasa y pago mínimo de tu estado de cuenta';
+  if (d.tipo === 'meses') return 'a meses en ' + escapeHtml(d.tarjeta) + ' · te faltan ' + d.quedan + ' de ' + d.n;
+  if (d.tipo === 'credito') return (d.cierre === 'falta' ? 'préstamo con sus pagos completos: te falta cerrarlo' : 'préstamo o crédito · su tasa y su pago se cambian en su tarjeta, abajo');
+  return 'persona · sin pago fijo: la alcanza lo que se libera';
+}
+function gdPct(v) { return (Math.round(v * 100) / 100).toLocaleString('es-MX', {maximumFractionDigits: 2}) + '%'; }
+let gdUltimoHtml = null;        // lo ultimo que se pinto: si no cambio, no se repinta (no se le quita el foco a un radio o un boton)
+function renderGestor(forzar) {
+  const sec = document.getElementById('gestor-deudas'), tit = document.getElementById('gd-title');
+  if (!sec) return;
+  if (!CON_GESTOR) { sec.hidden = true; if (tit) tit.hidden = true; return; }   // Fundview sin --gestor: ni se monta ni se pinta
+  // escribiendo en un campo del gestor: no se le borra lo que escribe; se repinta al salir
+  if (sec.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') { gdRepintar = true; return; }
+  gdRepintar = false;
+  const D = datosGestor();
+  if (!D.deudas.length) { sec.hidden = true; if (tit) tit.hidden = true; sec.innerHTML = ''; gdUltimoHtml = null; return; }
+  sec.hidden = false; if (tit) tit.hidden = false;
+  const pl = gdPlan(), est = pl.estrategia === 'avalancha' ? 'avalancha' : 'bola', otraEst = est === 'bola' ? 'avalancha' : 'bola';
+  const sim = simularDeudas(D.deudas, gdOpts(pl, D.mes, est));
+  const otra = simularDeudas(D.deudas, gdOpts(pl, D.mes, otraEst));
+  const sinExtra = pl.extra ? simularDeudas(D.deudas, {...gdOpts(pl, D.mes, est), extra: 0}) : null;
+  const porId = {}; D.deudas.forEach(d => { porId[d.id] = d; });
+  const nomEst = {bola: 'bola de nieve', avalancha: 'avalancha'};
+  const bloq = !D.seguro || modoPrivado ? ' disabled' : '';
+  const privado = !!modoPrivado;
+  let h = '';
+  // 1. el resumen: lo que vas a terminar pagando
+  h += '<div class="gd-banda">'
+    + '<div class="gd-lbl gd-t">lo que vas a terminar pagando</div>'
+    + '<div class="gd-gran" id="gd-gran" aria-live="polite">' + (sim.sinProy.length ? '—' : fmt(sim.gran)) + '</div>'
+    + (sim.sinProy.length ? '<div class="gd-nota gd-t">con estos pagos alguna deuda no se termina: abajo ves cuál</div>' : '')
+    + '<div class="gd-mitades"><div><div class="gd-lbl gd-t">lo que debes</div><div class="gd-cap" id="gd-cap">' + fmt(sim.capital) + '</div></div>'
+    + '<div><div class="gd-lbl gd-t">intereses por pagar</div><div class="gd-int" id="gd-int">' + (sim.sinProy.length ? '—' : fmt(sim.intereses)) + '</div></div></div>'
+    + '<div class="gd-nota gd-t">estimado desde hoy: el interés de cada mes es lo que debes por la tasa entre 12 (el banco lo calcula con tu saldo de cada día)</div>'
+    + (D.seguro ? '' : '<div class="gd-nota gd-t">copia local, sin confirmar: cuando vuelva la señal puedes cambiar la tasa, la estrategia y lo que pones de más</div>')
+    + '</div>';
+  h += '<div class="gd-grid">';
+  // 2. lateral: estrategia, si pones mas, resumen de gestion
+  const dif = c2(otra.intereses - sim.intereses);
+  let hecho;
+  if (sim.sinProy.length || otra.sinProy.length) hecho = '';
+  else if (Math.abs(dif) < 0.5 && otra.libre === sim.libre) hecho = 'con las dos pagas lo mismo de intereses y terminas en ' + gdMesLargo(sim.libre);
+  else if (Math.abs(dif) < 0.01) hecho = 'con ' + nomEst[otraEst] + ' terminarías en ' + gdMesLargo(otra.libre);
+  else hecho = 'con ' + nomEst[otraEst] + ' pagarías ' + fmt(Math.abs(dif)) + (dif < 0 ? ' menos' : ' más') + ' de intereses y terminarías en ' + gdMesLargo(otra.libre);
+  const primera = sim.deudas.find(d => d.filas.some(f => !f.hecho));
+  let efectoExtra = '';
+  if (sinExtra && !sim.sinProy.length && !sinExtra.sinProy.length && sinExtra.meses > sim.meses)
+    efectoExtra = 'con eso terminas ' + gdMesesTxt(sinExtra.meses - sim.meses) + ' antes, en ' + gdMesLargo(sim.libre) + ', y pagas ' + fmt(c2(sinExtra.intereses - sim.intereses)) + ' menos de intereses';
+  else if (sinExtra && !sim.sinProy.length && sinExtra.sinProy.length) efectoExtra = 'con eso todas tus deudas tienen fecha para terminar';
+  h += '<aside class="gd-lado">'
+    + '<div class="panel gd-est"><div class="gd-sub gd-t" id="gd-est-tit">estrategia de pago</div>'
+    + '<div class="gd-est-ops" role="radiogroup" aria-labelledby="gd-est-tit">'
+    + ['bola', 'avalancha'].map(e => '<button type="button" role="radio" class="gd-est-op" data-gd-est="' + e + '" aria-checked="' + (e === est) + '" tabindex="' + (e === est ? 0 : -1) + '"' + (D.seguro ? '' : ' disabled') + '>'
+      + '<span class="gd-est-nom gd-t">' + nomEst[e] + '</span><span class="gd-est-des gd-t">' + (e === 'bola' ? 'paga primero la deuda más chica: ves deudas terminadas más rápido' : 'paga primero la de tasa más alta: pagas menos intereses') + '</span></button>').join('')
+    + '</div>' + (hecho ? '<div class="gd-hecho gd-t" id="gd-hecho">' + hecho + '</div>' : '') + '</div>'
+    + '<div class="panel gd-extra"><div class="field"><label for="gd-extra" class="gd-t">si pones más al mes</label>'
+    + '<input type="number" id="gd-extra" min="0" step="0.01" inputmode="decimal" placeholder="' + (privado ? '•••' : 'ej. 1000') + '" value="' + (privado || !pl.extra ? '' : pl.extra) + '"' + bloq + '></div>'
+    + '<div class="gd-nota gd-t">' + (primera ? 'se suma a la primera del orden: ' : 'se suma a la primera deuda del orden') + '</div>' + (primera ? '<div class="gd-nota gd-nom-x">' + escapeHtml(primera.nombre) + '</div>' : '')
+    + (efectoExtra ? '<div class="gd-hecho gd-t" id="gd-efecto">' + efectoExtra + '</div>' : '') + '</div>'
+    + '<div class="panel gd-gestion"><div class="gd-sub gd-t">resumen de gestión</div><dl class="gd-dl">'
+    + '<div><dt><span class="gd-t gd-b">total de cuentas</span></dt><dd id="gd-cuentas">' + sim.cuentas + '</dd></div>'
+    + '<div><dt><span class="gd-t gd-b">total de saldo</span></dt><dd>' + fmt(sim.capital) + '</dd></div>'
+    + '<div><dt><span class="gd-t gd-b">tasa promedio (según lo que debes en cada una)</span></dt><dd id="gd-tasa">' + gdPct(sim.tasa) + '</dd></div>'
+    + '<div><dt><span class="gd-t gd-b">pago mensual de todas</span></dt><dd>' + fmt(sim.pagoMensual) + '</dd></div>'
+    + '<div><dt><span class="gd-t gd-b">quedas libre en</span></dt><dd id="gd-libre"><span class="gd-t gd-b">' + (sim.libre ? gdMesLargo(sim.libre) + ' (' + gdMesesTxt(sim.meses) + ')' : 'sin fecha con estos pagos') + '</span></dd></div>'
+    + '<div><dt><span class="gd-t gd-b">última deuda pagada</span></dt><dd id="gd-ultima">' + (sim.ultima ? escapeHtml(sim.ultima) : '<span class="gd-t gd-b">sin proyección</span>') + '</dd></div>'
+    + '</dl></div></aside>';
+  // 3. tus deudas
+  h += '<div class="gd-main"><div class="gd-sub gd-t">tus deudas</div><div class="panel gd-tabla">'
+    + '<div class="gd-fila gd-cab" aria-hidden="true">' + ['deuda', 'lo que debes', 'tasa al año', 'pago al mes', 'día'].map(t => '<div><div class="gd-t">' + t + '</div></div>').join('') + '</div>';
+  sim.deudas.forEach(r => {
+    const d = porId[r.id];
+    let tasa, pago;
+    if (d.tipo === 'tarjeta') {
+      const cf = (pl.tdc || {})[d.k] || {};
+      tasa = '<input type="number" class="gd-in" id="gd-tasa-' + d.k + '" data-gd="tasa" data-k="' + d.k + '" min="0" max="200" step="0.01" inputmode="decimal" placeholder="ej. 45" aria-label="tasa al año de ' + escapeHtml(d.nombre) + '" value="' + (Number.isFinite(cf.tasa) ? cf.tasa : '') + '"' + (D.seguro ? '' : ' disabled') + '><span class="gd-pct" aria-hidden="true">%</span>';
+      pago = '<input type="number" class="gd-in" id="gd-min-' + d.k + '" data-gd="minimo" data-k="' + d.k + '" min="0" step="0.01" inputmode="decimal" placeholder="' + (privado ? '•••' : 'ej. 600') + '" aria-label="pago mínimo de ' + escapeHtml(d.nombre) + '" value="' + (privado || !Number.isFinite(cf.minimo) ? '' : cf.minimo) + '"' + bloq + '>';
+    } else {
+      tasa = gdPct(d.tasa);
+      pago = d.pago > 0 ? fmt(d.pago) : '<span class="gd-t gd-b">sin pago</span>';
+    }
+    h += '<div class="gd-fila"><div class="gd-c gd-nom"><span class="gd-nom-x">' + escapeHtml(d.nombre) + '</span><span class="gd-tipo gd-t">' + gdTipoTxt(d) + '</span></div>'
+      + '<div class="gd-c"><span class="gd-k gd-t">lo que debes</span><span class="gd-v">' + fmt(d.saldo) + '</span></div>'
+      + '<div class="gd-c"><span class="gd-k gd-t">tasa al año</span><span class="gd-v' + (d.tipo === 'tarjeta' ? ' gd-v-in' : '') + '">' + tasa + '</span></div>'
+      + '<div class="gd-c"><span class="gd-k gd-t">pago al mes</span><span class="gd-v' + (d.tipo === 'tarjeta' ? ' gd-v-in' : '') + '">' + pago + '</span></div>'
+      + '<div class="gd-c"><span class="gd-k gd-t">día</span><span class="gd-v">' + (d.dia ? (d.tipo === 'tarjeta' || d.tipo === 'meses' ? 'corte el ' : 'el ') + d.dia : '—') + '</span></div></div>';
+  });
+  h += '<div class="gd-pie gd-t">' + sim.cuentas + (sim.cuentas === 1 ? ' deuda' : ' deudas') + ' · en total debes ' + fmt(sim.capital) + '</div></div>';
+  // 4. proyecciones detalladas
+  h += '<div class="gd-sub gd-t">proyecciones detalladas</div>';
+  sim.deudas.forEach(r => {
+    const d = porId[r.id], ver = gdVer[r.id] || 4, filas = r.filas.slice(0, ver), resto = r.filas.length - filas.length;
+    let estado;
+    if (r.libre) estado = 'libre en ' + gdMesesTxt(r.meses) + ' (' + gdMesLargo(r.libre) + ')';
+    else if (r.noBaja) estado = 'con ese pago esta deuda no baja nunca';
+    else estado = 'sin proyección: con estos pagos no le llega nada';
+    const sub = r.libre && d.pago === 0 ? 'sin pago propio: se paga con lo que se libera de las demás' : (d.tipo === 'tarjeta' && d.sinTasa ? 'sin tasa no se le cobran intereses en la corrida' : '');
+    h += '<div class="panel gd-proy" data-gd-deuda="' + escapeHtml(r.id) + '"><div class="gd-proy-tit"><span class="gd-nom-x">' + escapeHtml(d.nombre) + '</span><span class="gd-proy-est"> · ' + estado + '</span></div>'
+      + (sub ? '<div class="gd-nota gd-t">' + sub + '</div>' : '')
+      + '<div class="gd-tab-wrap" tabindex="0" role="region" aria-label="mes a mes de ' + escapeHtml(d.nombre) + '"><table class="gd-tab"><thead><tr><th scope="col" class="gd-t">mes</th><th scope="col" class="gd-ini gd-t">al inicio</th><th scope="col" class="gd-t">intereses</th><th scope="col" class="gd-t">pago</th><th scope="col" class="gd-t">adicional</th><th scope="col" class="gd-t">al final</th></tr></thead><tbody>';
+    filas.forEach(f => {
+      const mio = Number((((pl.extras || {})[r.id]) || {})[f.mes]) || 0, libera = c2(f.adic - mio);
+      h += '<tr' + (f.hecho ? ' class="gd-hecho-fila"' : '') + '><th scope="row" class="gd-t">' + gdMesTxt(f.mes)
+        + (f.hecho ? ' <span class="gd-ok" role="img" aria-label="ya pagaste este mes"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' : '') + '</th>'
+        + '<td class="gd-ini">' + fmt(f.ini) + '</td><td class="gd-r">' + (f.interes === null ? '—' : fmt(f.interes)) + '</td><td>' + fmt(f.pago) + '</td>'
+        + '<td>' + (f.hecho ? '—' : '<input type="number" class="gd-in gd-adic" data-gd="adic" data-id="' + escapeHtml(r.id) + '" data-mes="' + f.mes + '" min="0" step="0.01" inputmode="decimal" aria-label="pago adicional en ' + gdMesLargo(f.mes) + '" placeholder="' + (privado ? '•••' : '0') + '" value="' + (privado || !mio ? '' : mio) + '"' + bloq + '>'
+          + (libera > 0.005 ? '<span class="gd-libera gd-t">+' + fmt(libera) + ' de la estrategia</span>' : '')) + '</td>'
+        + '<td>' + fmt(f.fin) + '</td></tr>';
+    });
+    h += '</tbody></table></div>'
+      + (resto > 0 ? '<button type="button" class="gd-mas" data-gd-mas="' + escapeHtml(r.id) + '"><span class="gd-t gd-b">ver más meses (' + resto + (resto === 1 ? ' restante' : ' restantes') + ')</span></button>' : '')
+      + '</div>';
+  });
+  h += '</div></div>';
+  if (!forzar && h === gdUltimoHtml && sec.firstChild) return;
+  gdUltimoHtml = h;
+  sec.innerHTML = h;
+}
+// guarda un cambio del plan sobre lo que HAY en el servidor. `cambio(plan)` devuelve el plan nuevo. Sin señal o con la copia local no se
+// escribe (una transaccion no se encola); mientras se guarda, la corrida ya enseña lo nuevo
+let gdVuelo = false;            // hay algo guardandose o en la cola: el escucha del perfil no pisa el plan
+let gdCola = Promise.resolve(); // los cambios se encadenan: cada uno se aplica sobre lo que dejo el anterior (el del servidor)
+let gdLista = [];               // los cambios que faltan por guardar, para que lo que se enseña los junte todos
+const gdJuntar = base => gdLista.length ? gdLista.reduce((p, f) => { try { return f(p); } catch (e) { return p; } }, base) : null;
+function guardarPlanDeudas(cambio, tdcK) {
+  if (!CON_GESTOR) return Promise.resolve(false);
+  if (!datosCargados || cargaDesdeCache || navigator.onLine === false) { showToast('sin señal no se guarda: vuelve a intentarlo cuando regrese'); renderGestor(true); return Promise.resolve(false); }
+  const GD = datosGestor(), vivos = new Set(GD.deudas.map(x => x.id)), mesHoy = GD.mes;
+  const aplicar = p => { const r = gdPodar(cambio(JSON.parse(JSON.stringify(p))), vivos, mesHoy); if (!r) throw Object.assign(new Error('no caben'), {code: 'gd-no-caben'}); return saneaPlanDeudas(r) || {}; };
+  // lo que se enseña = lo de la cuenta con TODOS los cambios en cola (el de ahora al final)
+  const baseLocal = saneaPlanDeudas(state.perfil && state.perfil.planDeudas) || {};
+  try { aplicar(gdJuntar(baseLocal) || baseLocal); }
+  catch (e) { showToast('ya no caben más pagos de más: quita alguno de otra deuda o de otro mes'); renderGestor(true); return Promise.resolve(false); }
+  gdLista.push(aplicar); gdVuelo = true;
+  gdPend = gdJuntar(baseLocal);
+  renderGestor();
+  const mia = gdCola.then(() => gdEscribir(aplicar, tdcK));
+  gdCola = mia.catch(() => false);
+  return mia;
+}
+// guarda un cambio del plan sobre lo que HAY en el servidor (dentro de la transaccion)
+async function gdEscribir(aplicar, tdcK) {
+  try {
+    const ref = doc(db, NS, 'perfil'), cbRef = doc(db, NS, 'cambios');
+    const cbId = 'cb' + Date.now().toString(36) + '_gd' + Math.random().toString(36).slice(2, 5);   // fijo fuera de la transaccion: un reintento no duplica la constancia
+    const r = await Promise.race([runTransaction(db, async tx => {
+      const s = await tx.get(ref);
+      const cbS = CON_CAMBIOS && tdcK ? await tx.get(cbRef) : null;
+      const srv = saneaPlanDeudas(s.exists() ? (s.data() || {}).planDeudas : null) || {};
+      const nuevo = aplicar(srv);
+      tx.set(ref, {planDeudas: nuevo}, {mergeFields: ['planDeudas']});
+      let lista = null;
+      if (cbS) {
+        const a = (srv.tdc || {})[tdcK] || {}, b = (nuevo.tdc || {})[tdcK] || {}, partes = [];
+        const pv = v => Number.isFinite(v) ? v : null;
+        if (pv(a.tasa) !== pv(b.tasa)) partes.push('tasa ' + (pv(a.tasa) === null ? 'sin poner' : a.tasa + '%') + ' → ' + (pv(b.tasa) === null ? 'sin poner' : b.tasa + '%'));
+        if (pv(a.minimo) !== pv(b.minimo)) partes.push('pago mínimo ' + (pv(a.minimo) === null ? 'sin poner' : '$' + a.minimo.toFixed(2)) + ' → ' + (pv(b.minimo) === null ? 'sin poner' : '$' + b.minimo.toFixed(2)));
+        if (partes.length) {
+          lista = recortaCambios([{id: cbId, en: new Date().toISOString(), t: 'edicion', clase: 'cuenta', cuenta: tdcK, nota: partes.join(' · ')}], cbS.exists() ? cbS.data() : null);
+          tx.set(cbRef, {lista});
+        }
+      }
+      return {nuevo, lista};
+    }), new Promise((_, no) => setTimeout(() => no(new Error('tiempo agotado')), 15000))]);
+    state.perfil = {...state.perfil, planDeudas: Object.keys(r.nuevo).length ? r.nuevo : null};
+    if (r.lista) state.cambios = saneaCambios({lista: r.lista});
+    setSyncDot('ok');
+    return true;
+  } catch (e) {
+    console.error('plan de deudas', e && e.code);
+    showToast(e && e.code === 'gd-no-caben' ? 'ya no caben más pagos de más: quita alguno de otra deuda o de otro mes'
+      : e && e.message === 'tiempo agotado' ? 'no supe si se guardó: tu plan se pone al día solo cuando conteste el servidor'
+      : 'no se guardó: revisa tu señal e inténtalo otra vez');
+    return false;
+  } finally {
+    gdLista.shift();   // este cambio ya terminó (bien o mal); lo que sigue en cola se enseña sobre lo de la cuenta
+    gdPend = gdJuntar(saneaPlanDeudas(state.perfil && state.perfil.planDeudas) || {});
+    if (!gdLista.length) gdVuelo = false;
+    renderGestor();
+    if (tdcK) try { refrescar(renderMovimientos); } catch (e) {}
+  }
+}
+// un monto escrito: vacio o 0 = quitarlo; negativo, raro o enorme = no se acepta (se dice, no se guarda)
+function gdNum(v, max) {
+  const t = String(v || '').trim();
+  if (t === '') return {vacio: true};
+  const n = Number(t);
+  if (!Number.isFinite(n) || n < 0 || n > max) return {error: true};
+  return {n: Math.round(n * 100) / 100};
+}
+// un solo escucha para todo el gestor (se pinta con innerHTML): sin funciones globales nuevas
+function gdMontar() {
+  const sec = document.getElementById('gestor-deudas');
+  if (!sec || sec.dataset.listo || !CON_GESTOR) return;
+  sec.dataset.listo = '1';
+  sec.addEventListener('click', ev => {
+    const op = ev.target.closest('[data-gd-est]');
+    if (op && !op.disabled) {
+      const e = op.dataset.gdEst;
+      if (e === (gdPlan().estrategia || 'bola')) return;
+      guardarPlanDeudas(p => ({...p, estrategia: e})).then(() => { const b = document.querySelector('#gestor-deudas [data-gd-est="' + e + '"]'); if (b) b.focus(); });
+      return;
+    }
+    const mas = ev.target.closest('[data-gd-mas]');
+    if (mas) {
+      const id = mas.dataset.gdMas; gdVer[id] = (gdVer[id] || 4) + 12; renderGestor();
+      const card = [...document.querySelectorAll('#gestor-deudas .gd-proy')].find(c => c.dataset.gdDeuda === id);
+      const b = card && card.querySelector('[data-gd-mas]'); if (b) b.focus(); else if (card) { const t = card.querySelector('tbody tr:last-child th'); if (t) { t.tabIndex = -1; t.focus(); } }
+    }
+  });
+  // flechas en la estrategia (radiogroup)
+  sec.addEventListener('keydown', ev => {
+    const op = ev.target.closest('[data-gd-est]');
+    if (!op || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(ev.key)) return;
+    ev.preventDefault();
+    const otra = op.dataset.gdEst === 'bola' ? 'avalancha' : 'bola';
+    const b = sec.querySelector('[data-gd-est="' + otra + '"]'); if (b && !b.disabled) b.click();
+  });
+  sec.addEventListener('change', ev => {
+    const el = ev.target;
+    if (el.id === 'gd-extra') {
+      const v = gdNum(el.value, 1e9);
+      if (v.error) { showToast('escribe un monto válido'); return; }
+      guardarPlanDeudas(p => { const o = {...p}; if (v.vacio || !v.n) delete o.extra; else o.extra = v.n; return o; });
+      return;
+    }
+    const que = el.dataset && el.dataset.gd;
+    if (que === 'tasa' || que === 'minimo') {
+      const k = el.dataset.k, v = gdNum(el.value, que === 'tasa' ? 200 : 1e9);
+      if (v.error) { showToast(que === 'tasa' ? 'la tasa va de 0 a 200% al año' : 'escribe un monto válido'); return; }
+      guardarPlanDeudas(p => { const o = {...p, tdc: {...(p.tdc || {})}}; const t = {...(o.tdc[k] || {})};
+        if (v.vacio) delete t[que]; else t[que] = v.n;
+        if (Object.keys(t).length) o.tdc[k] = t; else delete o.tdc[k];
+        return o; }, k);
+      return;
+    }
+    if (que === 'adic') {
+      const id = el.dataset.id, mes = el.dataset.mes, v = gdNum(el.value, 1e9);
+      if (!GD_ID.test(id) || !GD_MES.test(mes)) return;
+      if (v.error) { showToast('escribe un monto válido'); return; }
+      guardarPlanDeudas(p => { const o = {...p, extras: {...(p.extras || {})}}; const m = {...(o.extras[id] || {})};
+        if (v.vacio || !v.n) delete m[mes]; else m[mes] = v.n;
+        if (Object.keys(m).length) o.extras[id] = m; else delete o.extras[id];
+        return o; });
+    }
+  });
+  // lo que llego mientras se escribia se pinta al salir del campo
+  sec.addEventListener('focusout', () => { setTimeout(() => { if (gdRepintar && !(sec.contains(document.activeElement) && document.activeElement.tagName === 'INPUT')) renderGestor(); }, 0); });
+}
+// ── fin GESTOR DE DEUDAS ──
+// ── LO QUE TIENES (10-dic-2026, junta con Georgette) ──
+// Solo lectura. Cada grupo sale de las mismas funciones que Inicio, y su suma se compara contra patrimonioFisico (cuadraActivos):
+// si algo no cae en ningun grupo, sale como "otros" en vez de perderse. Lo que tienes = tus cuentas CON tus fondos + lo que te deben
+// (+ un saldo a favor en tus tarjetas). Lo que debes = datosDebes().total (Resumen, Deudas e Inicio). La resta = el patrimonio neto con
+// tus fondos del desglose de Inicio (el algebra cuadra: el saldo a favor de una tarjeta que datosDebes topa a cero va aqui como activo).
+function datosTienes() {
+  const t = totalesInicio, hoy = hoyLocal(), mes = hoy.slice(0, 7);
+  // solo lo que tiene dinero: una cuenta en cero sigue en Inicio, pero aqui seria ruido (dice lo que TIENES)
+  const fijas = g => ctasGrupo(g).map(c => ({id: c, nombre: CUENTAS[c] || c, monto: c2(getSaldoCuenta(c))})).filter(r => cent(r.monto) !== 0);
+  const xs = Object.entries(state.cuentasX || {}).filter(([, x]) => cent(saldoX(x)) !== 0).sort(porCreadaX).map(([id, x]) => {
+    const sx = saldoX(x), tc = tcDe(x.moneda);
+    return {id, x, nombre: x.nombre, monto: tc ? c2(sx * tc) : null, orig: x.moneda === 'MXN' ? null : fmtX(sx, x.moneda)};
+  });
+  const sumar = l => c2(l.reduce((a, r) => a + (Number(r.monto) || 0), 0));
+  const cuentas = fijas('disponible').concat(xs.filter(r => r.x.tipo !== 'cajita'));
+  const dep = depositoTdc(); if (cent(dep) !== 0) cuentas.push({id: 'revTdcDep', nombre: 'depósito de tu tarjeta garantizada', monto: c2(dep)});
+  const cajitas = fijas('ahorro').concat(xs.filter(r => r.x.tipo === 'cajita' && !r.x.plazo));
+  const plazo = xs.filter(r => r.x.plazo);
+  const bolsa = c2(t.bolsa || 0);
+  const grupos = [
+    {k: 'cuentas', t: 'cuentas y efectivo', filas: cuentas, monto: sumar(cuentas)},
+    {k: 'cajitas', t: 'cajitas y savings', filas: cajitas, monto: sumar(cajitas)},
+    {k: 'plazo', t: 'inversiones a plazo', filas: plazo, monto: sumar(plazo)},
+    {k: 'bolsa', t: 'inversiones en bolsa', filas: [], monto: bolsa, pend: !!t.bolsaPend},
+  ];
+  const cuad = cuadraActivos(grupos, c2(t.fisico || 0));
+  // lo que te deben: personas con saldo a tu favor (con su interes), y a que ritmo te pagan (ultimos 3 meses completos)
+  const mesesAtras = [1, 2, 3].map(n => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); });
+  const teDeben = Object.entries(state.personas || {}).filter(([, p]) => p && !personaQuitada(p) && saldoP(p) > 0.005).map(([k, p]) => {
+    // fechas como el resto de la app (diaLocalMov); los meses completos de historia salen del primer movimiento con esa persona
+    const movs = (p.movimientos || []).filter(v => v), dias = movs.map(v => diaLocalMov(v.fecha)).filter(Boolean).sort();
+    const nMes = s => Number(s.slice(0, 4)) * 12 + Number(s.slice(5, 7));
+    const hist = dias.length ? nMes(mes) - nMes(dias[0]) : 0;
+    const pagos = mesesAtras.map(m => movs.filter(v => v.tipo === 'pago' && !v.saldar && diaLocalMov(v.fecha).slice(0, 7) === m).reduce((a, v) => a + nFin(v.monto), 0));
+    const ts = saneaTasa(p.tasa);
+    return {id: k, nombre: p.nombre || 'persona', monto: c2(saldoP(p)), tasa: ts, ritmo: ritmoCobro(saldoP(p), pagos, mes, hist)};
+  }).sort((a, b) => b.monto - a.monto);
+  const tdc = (state.tarjetaDeuda || 0) + (state.revTdcDeuda || 0);
+  const aFavor = tdc < -0.005 ? c2(-tdc) : 0;
+  const fondos = c2(fondoTotal() + fondoGenerado());
+  const tienes = c2((t.fisico || 0) + sumar(teDeben) + aFavor);
+  let debes = 0; try { debes = c2(datosDebes().total); } catch (e) { debes = 0; }
+  return {grupos, otros: cuad.otros, teDeben, teDebenTot: sumar(teDeben), aFavor, fondos, tienes, debes, neto: c2(tienes - debes),
+    seguro: datosCargados && !cargaDesdeCache, bolsaPend: !!t.bolsaPend, listo: !!t.listo, cxPend: xs.some(r => r.monto === null)};
+}
+function tnFilaCuenta(r) {
+  const x = r.x, sub = x ? (x.tipo === 'cajita' ? descCajitaX(x) : (x.moneda === 'MXN' ? '' : r.orig + (r.monto === null ? '' : ' al tipo de cambio de hoy'))) : '';
+  const venc = x && x.plazo ? estadoPlazo(x.vence, hoyLocal()) : null;
+  return '<div class="tn-fila"><div class="tn-n"><div class="item-cat">' + escapeHtml(r.nombre) + '</div>'
+    + (sub ? '<div class="item-meta' + (venc && venc.est !== 'corre' ? ' tn-aviso' : '') + '"><span class="tn-t">' + escapeHtml(sub) + '</span></div>' : '')
+    + '</div><div class="tn-v">' + (r.monto === null ? '<span class="tn-t">sin tipo de cambio</span>' : fmt(r.monto)) + '</div></div>';
+}
+function renderTienes() {
+  const banda = document.getElementById('tn-banda'), cont = document.getElementById('tn-grupos');
+  if (!banda || !cont) return;
+  // un solo escucha (sin funciones globales nuevas): "agregar una inversion a plazo" lleva a agregar una cuenta con ese tipo elegido
+  if (!cont.dataset.listo) { cont.dataset.listo = '1'; cont.addEventListener('click', ev => { const b = ev.target.closest('[data-tn-ir="plazo"]'); if (!b) return; irAAgregarCuenta(); cxElegirTipo('plazo'); }); }
+  if (!document.getElementById('page-tienes').classList.contains('active')) { banda.innerHTML = ''; cont.innerHTML = ''; return; }   // fuera de su pestaña no deja montos en el DOM
+  if (!totalesInicio.listo) { banda.innerHTML = '<div class="item-meta">calculando…</div>'; cont.innerHTML = ''; return; }
+  const D = datosTienes();
+  banda.innerHTML = '<div class="section-title" style="margin-top:0">lo que tienes</div><div class="tn-gran">' + fmt(D.tienes) + '</div>'
+    + '<div class="tn-sub"><span class="tn-t">' + (D.bolsaPend ? 'Sin el precio de tu bolsa: cuando llegue, se suma. ' : '')
+    + (D.cxPend ? 'Falta el tipo de cambio de una cuenta: cuando llegue, se suma. ' : '')
+    + (D.fondos > 0.005 ? 'Incluye ' + fmt(D.fondos) + ' apartado en tus fondos. ' : '')
+    + (D.debes > 0.005 ? 'Lo que debes son ' + fmt(D.debes) + ': te quedan ' + fmt(D.neto) + ' de patrimonio neto.' : 'No debes nada: todo esto es tuyo.')
+    + (D.seguro ? '' : ' Copia local, sin confirmar.') + '</span></div>';
+  const g = (titulo, cuerpo, pie) => '<section class="tn-grupo"><div class="section-title"><span class="tn-t">' + titulo + '</span></div><div class="panel">' + cuerpo + (pie || '') + '</div></section>';
+  const pieTot = v => '<div class="tn-pie"><span><span class="tn-t">en total</span></span><span>' + fmt(v) + '</span></div>';
+  let h = '';
+  for (const gr of D.grupos) {
+    if (gr.k === 'bolsa') {
+      if (!(gr.monto > 0.005) && !gr.pend) continue;
+      h += g(gr.t, '<div class="tn-fila"><div class="tn-n"><div class="item-cat"><span class="tn-t">tus acciones</span></div>' + (gr.pend ? '<div class="item-meta"><span class="tn-t">falta el precio de parte de tu bolsa</span></div>' : '') + '</div><div class="tn-v">' + fmt(gr.monto) + '</div></div>',
+        ctaApagada('stocks') ? '' : '<button type="button" class="volver-btn tn-ir" onclick="showPage(\'' + (document.getElementById('tab-dashboard') && !document.getElementById('tab-dashboard').hidden ? 'dashboard' : 'resumen') + '\', true)">ver tu bolsa</button>');
+      continue;
+    }
+    if (!gr.filas.length) {
+      if (gr.k === 'plazo' && document.querySelector('#cx-nuevo-tipo option[value="plazo"]')) h += g(gr.t, '<div class="item-meta" style="padding:10px 0"><span class="tn-t">¿Tienes CETES o un pagaré? Agrégalo como «inversión a plazo»: la app suma su interés hasta que vence y te avisa.</span></div>',
+        '<button type="button" class="volver-btn tn-ir" data-tn-ir="plazo">agregar una inversión a plazo</button>');
+      continue;
+    }
+    const otroPlazo = gr.k === 'plazo' && document.querySelector('#cx-nuevo-tipo option[value="plazo"]') ? '<button type="button" class="volver-btn tn-ir" data-tn-ir="plazo">agregar otra inversión a plazo</button>' : '';
+    h += g(gr.t, gr.filas.map(tnFilaCuenta).join(''), (gr.filas.length > 1 ? pieTot(gr.monto) : '') + otroPlazo);
+  }
+  if (Math.abs(D.otros) >= 0.01) h += g('otros', '<div class="tn-fila"><div class="tn-n"><div class="item-cat"><span class="tn-t">lo que no cae en un grupo</span></div></div><div class="tn-v">' + fmt(D.otros) + '</div></div>');
+  if (D.aFavor > 0.005) h += g('saldo a favor', '<div class="tn-fila"><div class="tn-n"><div class="item-cat"><span class="tn-t">en tus tarjetas de crédito</span></div></div><div class="tn-v">' + fmt(D.aFavor) + '</div></div>');
+  if (D.fondos > 0.005) h += g('tus fondos', '<div class="tn-fila"><div class="tn-n"><div class="item-cat"><span class="tn-t">apartado dentro de tus cuentas</span></div><div class="item-meta"><span class="tn-t">ya va dentro de los grupos de arriba: no se suma dos veces</span></div></div><div class="tn-v">' + fmt(D.fondos) + '</div></div>',
+    !document.getElementById('tab-fondo') || document.getElementById('tab-fondo').hidden ? '' : '<button type="button" class="volver-btn tn-ir" onclick="showPage(\'fondo\', true)">ver tus fondos</button>');
+  // lo que te deben: cuentas por cobrar, con su tasa y a que ritmo te pagan (hechos, sin juzgar)
+  const filaDeben = r => '<div class="tn-fila"><div class="tn-n"><div class="item-cat">' + escapeHtml(r.nombre) + '</div><div class="item-meta"><span class="tn-t">'
+    + (r.tasa ? 'con ' + r.tasa.pct + '% ' + (r.tasa.per === 'mes' ? 'al mes' : 'anual') + ' · ' : '')
+    + (r.ritmo && r.ritmo.mes ? 'a ese ritmo (unos ' + fmt(r.ritmo.ritmo) + ' al mes) te termina de pagar en ' + gdMesLargo(r.ritmo.mes) : r.ritmo ? 'te paga unos ' + fmt(r.ritmo.ritmo) + ' al mes' : 'sin pagos en los últimos meses')
+    + '</span></div></div><div class="tn-v">' + fmt(r.monto) + '</div></div>';
+  h += g('lo que te deben', D.teDeben.length ? D.teDeben.map(filaDeben).join('') + (D.teDeben.length > 1 ? pieTot(D.teDebenTot) : '')
+      : '<div class="item-meta" style="padding:10px 0"><span class="tn-t">Nadie te debe nada.</span></div>',
+    '<button type="button" class="volver-btn tn-ir" onclick="showPage(\'deudas\', true)">anotar un préstamo a alguien</button>');
+  cont.innerHTML = h;
+}
+// Inicio: lo que tienes, lo que debes y la resta (un toque lleva a cada pestaña). Con la copia local o la bolsa sin precio, lo dice
+function renderBalanceInicio() {
+  const el = document.getElementById('inicio-balance'); if (!el) return;
+  if (!totalesInicio.listo) { el.hidden = true; el.innerHTML = ''; return; }
+  const D = datosTienes();
+  const fila = (cls, t, v, ir) => '<' + (ir ? 'button type="button" onclick="showPage(\'' + ir + '\', true)"' : 'div') + ' class="tn-ini-fila ' + cls + '"><span><span class="tn-t">' + t + '</span></span><span><span class="tn-v">' + v + '</span>' + (ir ? '<span class="tn-ini-chev" aria-hidden="true">›</span>' : '') + '</span></' + (ir ? 'button' : 'div') + '>';
+  el.innerHTML = fila('tn-tienes', 'lo que tienes', fmt(D.tienes), 'tienes') + fila('tn-debes', 'lo que debes', D.debes > 0.005 ? '−' + fmt(D.debes) : fmt(0), 'deudas')
+    + fila('tn-neto', (D.fondos > 0.005 ? 'patrimonio neto con tus fondos' : 'patrimonio neto') + (D.bolsaPend ? ', sin el precio de tu bolsa' : '') + (D.cxPend ? ', sin una cuenta en otra moneda' : '') + (D.seguro ? '' : ' · copia local, sin confirmar'), fmt(D.neto));
+  el.hidden = false;
+}
+
+// ── LO QUE VIENE (10-dic-2026, la idea del papa; plan del 9-dic, parte 1) ──
+// Panel #res-proyeccion en el Resumen (arriba de "a donde se va tu ingreso") y una linea #inicio-proy en Inicio. Cero escrituras.
+// Lo que sale de proyectarMes (<proyeccion-puras>); aqui solo se junta lo de state y se pinta. Mes que se ve: proyOffset (1 = el que
+// viene, hasta PROY_MAX), en memoria
+let proyOffset = 1;
+function proyMesKey(off) { const n = new Date(), d = new Date(n.getFullYear(), n.getMonth() + off, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+function datosProyeccion() {
+  const hoy = hoyLocal();
+  const movs = [...(state.gastos || []), ...(state.ingresos || [])].filter(movValido).map(m => diaLocalMov(m.fecha)).filter(k => k && k <= hoy).sort();
+  const tarjetas = [['tarjeta', CORTE_TJ, state.tarjetaDeuda], ['tarjetaRev', CORTE_TJREV, state.revTdcDeuda]]
+    .filter(([id, , dd]) => !ctaApagada(id) || Math.abs(Number(dd) || 0) > 0.005 || (mesesDe(id) || []).length)
+    .map(([id, corte, dd]) => ({nombre: CUENTAS[id] || 'tarjeta', corte, proxCorte: proxCorteKey(corte), deuda: Number(dd) || 0, meses: mesesDe(id) || []}));
+  return {hoy, primerDia: movs[0] || '', tipos: (state.clasif || {}).tiposCat || {},
+    gastos: (state.gastos || []).filter(movValido).map(g => ({mes: mesLocalDe(g.fecha), cat: g.cat, consumo: montoConsumo(g), credito: g.credito || '',
+      suscripcion: typeof g.suscripcion === 'string' ? g.suscripcion : '', meses: g.meses || '', nota: g.nota || ''})),
+    ingresos: (state.ingresos || []).filter(movValido).map(i => ({mes: mesLocalDe(i.fecha), monto: i.monto})),
+    subs: (state.suscripciones || []).map(s => ({nombre: s.nombre, monto: s.monto, dia: s.dia, activa: s.activa})),
+    creditos: Object.keys(state.creditos || {}).map(id => { const e = estadoCredito(id); return e && !e.error ? {nombre: e.c.nombre, primero: e.c.primero, cada: e.c.cada, n: e.plan.n, k: e.k, A: e.plan.A, r: e.plan.r, debe: e.debe} : null; }).filter(Boolean),
+    tarjetas};
+}
+// con la copia local (o sin datos del servidor) lo comprometido si, los promedios no: pueden faltar meses enteros
+function proyeccionDe(off) {
+  const d = datosProyeccion(), seguro = datosCargados && !cargaDesdeCache;
+  if (!seguro) { d.gastos = []; d.ingresos = []; d.primerDia = ''; }
+  return Object.assign(proyectarMes(d, proyMesKey(off)), {seguro});
+}
+const proyMesTxt = ym => MESES[+ym.slice(5, 7) - 1] + (ym.slice(0, 4) !== String(new Date().getFullYear()) ? ' ' + ym.slice(0, 4) : '');
+const proyMesesTxt = l => { const n = l.map(ym => MESES[+ym.slice(5, 7) - 1]); return n.length > 1 ? n.slice(0, -1).join(', ') + ' y ' + n[n.length - 1] : (n[0] || ''); };
+function renderViene() {
+  const el = document.getElementById('res-proyeccion'); if (!el) return;
+  if (!datosCargados) { el.innerHTML = '<div class="empty-state">cargando…</div>'; return; }
+  const p = proyeccionDe(proyOffset), mesT = proyMesTxt(p.mes);
+  const fila = (cat, meta, monto, cls) => '<div class="item-row proy-fila' + (cls ? ' ' + cls : '') + '"><div>' + cat + (meta ? '<div class="item-meta proy-t">' + meta + '</div>' : '') + '</div><div class="proy-m">' + monto + '</div></div>';
+  let h = '<div class="month-selector proy-nav"><button type="button" class="month-nav" aria-label="mes anterior" id="proy-prev" onclick="cambiarProyMes(-1)"' + (proyOffset <= 1 ? ' disabled' : '') + '>&#8249;</button>'
+    + '<div class="month-label" id="proy-label" tabindex="-1" aria-live="polite">' + escapeHtml(MESES[+p.mes.slice(5, 7) - 1] + ' ' + p.mes.slice(0, 4)) + '</div>'
+    + '<button type="button" class="month-nav" aria-label="mes siguiente" id="proy-next" onclick="cambiarProyMes(1)"' + (proyOffset >= PROY_MAX ? ' disabled' : '') + '>&#8250;</button></div>';
+  if (!p.seguro) h += '<div class="item-meta proy-t proy-aviso">copia local, sin confirmar: los promedios salen cuando vuelva la señal</div>';
+  const conProm = p.fijo !== null;
+  h += '<div class="proy-total"><div class="s-label proy-t">' + (conProm ? 'en ' + escapeHtml(mesT) + ' vas a gastar unos' : 'en ' + escapeHtml(mesT) + ' ya tienes comprometidos') + '</div>'
+    + '<div class="proy-num" id="proy-total">' + fmt(p.total) + '</div>'
+    + '<div class="item-meta proy-t">' + (conProm ? 'lo comprometido es exacto; lo demás es tu promedio de ' + escapeHtml(proyMesesTxt(p.mesesProm)) + ', así que es una estimación' : (p.seguro ? 'aún no hay meses completos para promediar: por ahora solo cuenta lo comprometido' : '')) + '</div></div>';
+  // 1. ya comprometido
+  h += '<div class="proy-sec"><div class="item-row proy-cab"><div><div class="item-cat proy-t">ya comprometido</div></div><div class="proy-m">' + fmt(p.comprometidoTot) + '</div></div>';
+  if (!susCargadas) h += '<div class="item-meta proy-t">' + (susAsegurarCarga() ? 'cargando tus suscripciones…' : 'no pude cargar tus suscripciones: puede faltar lo que toca de ellas') + '</div>';
+  if (!p.comprometido.length) h += '<div class="item-meta proy-t proy-vacio">nada anotado que toque este mes: ni suscripciones, ni pagos de préstamos, ni compras a meses</div>';
+  p.comprometido.forEach(x => {
+    const dia = diaCorto(x.fecha);
+    if (x.tipo === 'sus') h += fila('<div class="item-cat">' + escapeHtml(x.nombre) + '</div>', 'suscripción · ' + escapeHtml(dia), fmt(x.monto));
+    else if (x.tipo === 'credito') h += fila('<div class="item-cat">' + escapeHtml(x.nombre) + '</div>', (x.ultimo ? 'último pago' : 'pago ' + x.num + ' de ' + x.n) + ' de tu préstamo · ' + escapeHtml(dia), fmt(x.monto));
+    else h += fila('<div class="item-cat">' + escapeHtml(x.nombre || 'compra a meses') + '</div>', 'a meses con ' + escapeHtml(x.tarjeta) + ' · ' + x.num + ' de ' + x.n + ' · entra en el corte del ' + escapeHtml(dia), fmt(x.monto));
+  });
+  h += '</div>';
+  // 2 y 3. por tu promedio
+  if (conProm) {
+    h += '<div class="proy-sec">' + fila('<div class="item-cat proy-t">gastos fijos, por tu promedio</div>', 'lo que marcaste como fijo: renta, colegiaturas, salud… · estimado', fmt(p.fijo))
+      + fila('<div class="item-cat proy-t">lo que se puede ajustar, si gastas como siempre</div>', 'comida, transporte, salidas… · estimado', fmt(p.ajustable)) + '</div>';
+    // 4. lo que suele entrar
+    const ya = c2(p.comprometidoTot + p.fijo);
+    let res;
+    if (!(p.ingreso > 0.005)) res = 'no anotaste ingresos en ' + escapeHtml(proyMesesTxt(p.mesesProm)) + ': no hay con qué comparar';
+    else if (p.queda >= -0.005) res = 'si gastas como siempre, te quedarían unos ' + fmt(p.queda);
+    else if (p.ingreso >= ya - 0.005) res = 'lo comprometido y lo fijo son ' + fmt(ya) + ' y lo que suele entrar, ' + fmt(p.ingreso) + ': te quedan unos ' + fmt(c2(p.ingreso - ya)) + ' para lo que se puede ajustar, que suele ser ' + fmt(p.ajustable);
+    else res = 'lo comprometido y lo fijo son ' + fmt(ya) + '; lo que suele entrar, ' + fmt(p.ingreso) + '. Lo que se puede ajustar (' + fmt(p.ajustable) + ' si gastas como siempre) es donde tienes margen';
+    h += '<div class="proy-sec proy-entra">' + fila('<div class="item-cat proy-t">lo que suele entrar</div>', 'tu promedio de ' + escapeHtml(proyMesesTxt(p.mesesProm)) + ' · estimado', fmt(p.ingreso))
+      + '<p class="proy-res proy-t" id="proy-res">' + res + '</p></div>';
+  }
+  // la tarjeta, aparte
+  p.tarjetas.forEach(t => { h += '<div class="proy-tdc proy-t">aparte: el ' + escapeHtml(diaCorto(t.fecha)) + ' cierra tu ' + escapeHtml(t.nombre) + ' y hoy debes ' + fmt(t.monto)
+    + '. No se suma arriba: lo que compraste con ella ya está en tus promedios</div>'; });
+  h += '<div class="item-meta proy-t proy-pie">es una estimación con lo que anotaste: nada se registra solo</div>';
+  el.innerHTML = h;
+}
+function renderVieneInicio() {
+  const el = document.getElementById('inicio-proy'); if (!el) return;
+  if (!datosCargados || cargaDesdeCache) { el.hidden = true; return; }
+  if (!susCargadas) { susAsegurarCarga(); el.hidden = true; return; }   // sin las suscripciones la cifra saldria baja y parecería firme
+  const p = proyeccionDe(1);
+  if (!(p.total > 0.005)) { el.hidden = true; return; }
+  el.hidden = false;
+  el.innerHTML = '<span class="proy-ini-t"><span class="proy-t">' + (p.fijo !== null ? 'el mes que viene vas a gastar unos ' + fmt(p.total) : 'el mes que viene ya tienes comprometidos ' + fmt(p.total)) + '</span>'
+    + (p.fijo !== null && p.comprometidoTot > 0.005 ? '<span class="item-meta proy-t">' + fmt(p.comprometidoTot) + ' ya comprometidos · toca para ver de dónde sale</span>' : '<span class="item-meta proy-t">toca para ver de dónde sale</span>') + '</span>'
+    + '<span class="proy-ini-chev" aria-hidden="true">&#8250;</span>';
+}
+window.cambiarProyMes = function(dlt) { proyOffset = Math.min(PROY_MAX, Math.max(1, proyOffset + dlt)); renderViene();
+  // el panel se repinta entero y el foco cae a body: va al boton de la misma direccion o, si quedo apagado, a la etiqueta del mes
+  const b = document.getElementById(dlt < 0 ? 'proy-prev' : 'proy-next'), t = (b && !b.disabled) ? b : document.getElementById('proy-label');
+  if (t) try { t.focus({preventScroll: true}); } catch (e) {}
+};
+window.irProyeccion = function() {
+  proyOffset = 1; showPage('resumen', true);
+  refrescar(renderViene);
+  const t = document.getElementById('proy-title'); if (!t || t.offsetParent === null) return;
+  // justo debajo de las barras fijas (nav y pestañas), como inicioAnotar
+  const barras = (document.querySelector('nav')?.offsetHeight || 0) + (document.querySelector('.tabs')?.offsetHeight || 0);
+  window.scrollBy(0, t.getBoundingClientRect().top - barras - 8);
+  try { t.focus({preventScroll: true}); } catch (e) {}   // el titulo lleva tabindex=-1: el lector de pantalla empieza ahi
+};
 // ── TU SALUD FINANCIERA (20-nov-2026, tanda 5) ──
 // Solo hechos con lo que la app sabe, cada uno contra una referencia que se nombra; ninguna orden y ningun numero unico que
 // esconda de donde sale. Y lo mas importante: que tan al dia esta, porque si la persona no anota o no pone al dia sus saldos,
@@ -22934,6 +24032,7 @@ function renderResumen() {
   document.getElementById('res-pie-ingresos').innerHTML=pieChart(sortedI);
   document.getElementById('resumen-ingresos-cats').innerHTML=sortedI.length?sortedI.map(([cat,amt])=>`<div class="resumen-bar${catsAbiertas.has('i|'+cat)?' abierta':''}" data-k="i|${escapeHtml(cat)}" onclick="toggleCatDesglose(this,event)" title="ver los movimientos de esta categoría"><div class="bar-header" role="button" tabindex="0"><span class="bar-label">${escapeHtml(cat)} <span class="bar-n">${ingresos.filter(i=>i.cat===cat).length}</span></span><span class="bar-amt pos">${fmt(amt)}<span class="bar-chev">&#9662;</span></span></div><div class="bar-track"><div class="bar-fill bar-fill-green" style="width:${(amt/maxI*100).toFixed(1)}%"></div></div>${desgloseCatHTML(ingresos.filter(i=>i.cat===cat),'pos',catsAbiertas.has('i|'+cat))}</div>`).join(''):'<div class="empty-state">sin ingresos en este periodo</div>';
 
+  try { renderViene(); } catch (e) { console.error('lo que viene', e); }
   try { renderRecortar(start, end, state.resPeriodo); } catch (e) { console.error('recortar', e); }
   renderRendimientos(start, end, balance, abonos);
   renderUtilidades(start, end);
