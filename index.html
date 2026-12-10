@@ -588,6 +588,7 @@ html[data-tema='grafito'] .tabs{--sombra-scroll:rgba(255,255,255,.16)}
    en grafito va --accent (el --accent-dark es menta y grita) con texto oscuro (6.2:1) */
 .btn.inicio-accion{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:0;min-height:56px;padding:12px 16px;font-size:16px;font-weight:600;line-height:1.25;background:var(--accent-dark);border-color:var(--accent-dark);color:#fff;box-shadow:var(--sombra-acc-s)}
 .btn.inicio-accion svg{width:18px;height:18px;flex-shrink:0}
+.btn.inicio-accion .ia-txt{display:flex;flex-direction:column;align-items:flex-start;text-align:left}.btn.inicio-accion .ia-sub{font-size:12.5px;font-weight:500;opacity:.92}
 .btn.inicio-accion:hover{filter:brightness(1.08)}
 html[data-tema='grafito'] .btn.inicio-accion{background:var(--accent);border-color:var(--accent);color:#14171a}
 /* (18-nov-2026) "lo que debes" del Resumen: --red-txt por lo mismo que #total-deuda; lo que te deben va en --text (aparte, sin color) */
@@ -622,6 +623,18 @@ button.deuda-tj:last-child{border-bottom:none}button.deuda-tj>.dtj-txt{display:b
 #res-proyeccion .proy-res{margin:8px 0 2px;font-size:14px;line-height:1.45}
 #res-proyeccion .proy-tdc{margin-top:12px;padding:10px 12px;border-radius:var(--rs);background:var(--bg3);font-size:13px;line-height:1.45}
 #res-proyeccion .proy-pie{margin-top:10px}
+#res-proyeccion .proy-num{font-size:34px}
+.proy-barra{position:relative;display:flex;height:14px;border-radius:7px;background:var(--bg3);margin:12px 0 10px;overflow:visible}
+.proy-barra>span:not(.pb-ing):first-child{border-radius:7px 0 0 7px}
+.pb-c{background:var(--accent-dark)}.pb-f{background:var(--accent)}.pb-a{background:color-mix(in srgb,var(--accent) 45%,var(--bg3))}
+.proy-barra .pb-ing{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--text);border-radius:1px}
+.proy-ley{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin-bottom:8px}
+.proy-ley>span{display:inline-flex;align-items:center;gap:6px}.proy-ley b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+.proy-ley i{display:inline-block;width:10px;height:10px;border-radius:3px}.proy-ley i.pb-ing{width:2px;height:14px;background:var(--text);border-radius:1px}
+.proy-det{border-top:1px solid var(--border2);margin-top:8px}
+.proy-det>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600;color:var(--accent-dark);list-style:none}
+.proy-det>summary::-webkit-details-marker{display:none}.proy-det>summary::after{content:'›' / '';margin-left:8px;transition:transform .2s}.proy-det[open]>summary::after{transform:rotate(90deg)}
+html[data-tema='grafito'] .proy-det>summary{color:var(--accent)}
 .proy-ini{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:-10px 0 20px;min-height:48px;padding:10px 14px;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--rs);color:var(--text);font:inherit;font-size:14px;font-weight:500;text-align:left;cursor:pointer}
 .proy-ini[hidden]{display:none}
 .proy-ini-t{display:block;min-width:0}.proy-ini-t>span{display:block}
@@ -687,6 +700,9 @@ button.deuda-tj:last-child{border-bottom:none}button.deuda-tj>.dtj-txt{display:b
 .gd-pie{font-size:13px;color:var(--muted);padding:10px 0 6px}
 .gd-proy{padding:12px 14px}
 .gd-proy-tit{font-size:14px;font-weight:600;line-height:1.4;overflow-wrap:anywhere}
+summary.gd-proy-tit{cursor:pointer;list-style:none;min-height:44px;display:flex;align-items:center;flex-wrap:wrap;column-gap:4px;padding-right:22px;position:relative}summary.gd-proy-tit::-webkit-details-marker{display:none}
+summary.gd-proy-tit::after{content:'›' / '';position:absolute;right:2px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:18px;transition:transform .2s}details.gd-proy[open]>summary.gd-proy-tit::after{transform:translateY(-50%) rotate(90deg)}
+details.gd-proy[open]>summary.gd-proy-tit{margin-bottom:6px}
 .gd-proy-tit .gd-proy-est{font-weight:400;color:var(--muted)}
 .gd-tab-wrap{overflow-x:auto;margin-top:8px}
 .gd-tab-wrap:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -1242,6 +1258,7 @@ html[data-tema='grafito'] .mov-mas-n{background:var(--accent);color:#0f1a14}
 .deu-grid{display:flex;flex-direction:column}
 .deu-lado{min-width:0}
 .deu-lado:not(:has(>:not([hidden]))){display:none}
+.deu-pila>.deu-lado+.deu-lado{margin-top:6px}
 #deu-sub-gestor[hidden],#deu-sub-personas[hidden]{display:none}
 /* las cinco subpestañas de activos no caben en un renglon a 390: van en dos, todas a la vista (deslizandose, "te deben" quedaba
    escondida sin que se notara) */
@@ -2078,7 +2095,7 @@ html[data-tema='grafito'] #cal-filtro .type-opt.active>span{color:#14171a}
          otra pestaña y "actualizar saldos" cerrado debajo de todas las tarjetas. Solo llevan al lugar de siempre; no escriben nada -->
     <!-- (17-nov-2026, pedido de Pico) solo "anotar un gasto": "poner al día mis saldos" salió, "actualizar saldos" sigue más abajo en Inicio -->
     <div class="inicio-acciones">
-      <button type="button" class="btn inicio-accion" id="inicio-anotar"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>anotar un gasto</button>
+      <button type="button" class="btn inicio-accion" id="inicio-anotar"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg><span class="ia-txt">anotar movimiento<span class="ia-sub">gasto o ingreso</span></span></button>
     </div>
     <!-- (20-nov-2026, tanda 4, Georgette y Beto) sin metas, una invitacion con preguntas guia: solo abre el dialogo de siempre, no escribe nada -->
     <div class="panel meta-invita" id="meta-invita" hidden>
@@ -2323,8 +2340,8 @@ html[data-tema='grafito'] #cal-filtro .type-opt.active>span{color:#14171a}
     </div>
     <!-- (20-nov-2026, lo pidio Georgette: no encontro donde meter sus inversiones) solo lleva: aqui no se anota nada -->
     <div id="form-inversion-wrap" class="panel" hidden>
-      <div class="item-meta inv-nota" id="inv-nota-on">tus compras y ventas de acciones se anotan en Activos, en «largo plazo», en «bolsa · registrar operación». Ahí ves cuánto vale cada una y cuánto le has ganado.</div>
-      <div class="item-meta inv-nota" id="inv-nota-off" hidden>para anotar compras y ventas de acciones hay que encender el tablero de inversiones (Activos, «largo plazo»). Ahí ves cuánto vale cada una y cuánto le has ganado.</div>
+      <div class="item-meta inv-nota" id="inv-nota-on">tus compras y ventas de acciones se anotan en Activos, en «mis inversiones», en «bolsa · registrar operación». Ahí ves cuánto vale cada una y cuánto le has ganado.</div>
+      <div class="item-meta inv-nota" id="inv-nota-off" hidden>para anotar compras y ventas de acciones hay que encender el tablero de inversiones (Activos, «mis inversiones»). Ahí ves cuánto vale cada una y cuánto le has ganado.</div>
       <button type="button" class="btn btn-green" id="inv-ir">registrar una compra o venta</button>
       <div class="item-meta inv-nota inv-cajita">¿es una cajita, savings o una cuenta que te paga intereses? Esa se agrega como cuenta y la app calcula lo que gana.</div>
       <button type="button" class="btn" id="inv-cajita">agregar una cajita</button>
@@ -2728,7 +2745,7 @@ html[data-tema='grafito'] #cal-filtro .type-opt.active>span{color:#14171a}
     <div class="section-title mt">qué pestañas ves</div>
     <div class="panel">
       <div class="item-meta" data-cuenta="stocks" style="line-height:1.5;margin-bottom:10px">
-        Enciéndelo si compras acciones y quieres el detalle en Activos, en «largo plazo»: cuánto llevas
+        Enciéndelo si compras acciones y quieres el detalle en Activos, en «mis inversiones»: cuánto llevas
         invertido, cuánto vale hoy, cómo va cada posición y a qué le estás apostando.
         Si no inviertes, déjalo apagado.
       </div>
@@ -2863,8 +2880,8 @@ html[data-tema='grafito'] #cal-filtro .type-opt.active>span{color:#14171a}
   <div class="mt"><div class="subtabs act-tabs">
     <button type="button" class="stab active" data-act="general" onclick="activosSub('general')" aria-current="page">general</button>
     <button type="button" class="stab" data-act="bancos" onclick="activosSub('bancos')">bancos con rendimiento</button>
-    <button type="button" class="stab" data-act="inversiones" onclick="activosSub('inversiones')">inversiones</button>
-    <button type="button" class="stab" data-act="largo" data-cuenta="stocks" onclick="activosSub('largo')">largo plazo</button>
+    <button type="button" class="stab" data-act="largo" data-cuenta="stocks" onclick="activosSub('largo')">mis inversiones</button>
+    <button type="button" class="stab" data-act="inversiones" onclick="activosSub('inversiones')">a plazo</button>
     <button type="button" class="stab" data-act="deben" onclick="activosSub('deben')">te deben</button>
   </div></div>
   <div class="tn-banda" id="tn-banda"></div>
@@ -2872,7 +2889,7 @@ html[data-tema='grafito'] #cal-filtro .type-opt.active>span{color:#14171a}
 </div>
 
 <div class="page" id="page-deudas">
-  <!-- (10-dic-2026) cada subpestaña de Deudas es una .deu-grid: en el telefono una columna; desde 720 px dos (tarjetas | prestamos; personas | registrar) -->
+  <!-- (10-dic-2026) Deudas: el gestor con sus prestamos y tarjetas uno debajo del otro (.deu-pila); con personas en dos columnas desde 720 px (.deu-grid) -->
   <!-- (10-dic-2026, Beto) dos subpestañas: el gestor de deudas, con tus tarjetas y tus préstamos y créditos, y las deudas con personas
        (en las dos direcciones). El balance neto va arriba de las dos. deudasSub; la que se ve se recuerda solo en memoria -->
   <div class="mt">
@@ -2890,11 +2907,9 @@ html[data-tema='grafito'] #cal-filtro .type-opt.active>span{color:#14171a}
   <!-- (10-dic-2026) gestor de deudas (lo pinta renderGestor; solo sale con alguna deuda) -->
   <div class="section-title sr-only" id="gd-title" tabindex="-1" hidden>gestor de deudas</div>
   <section class="gd" id="gestor-deudas" aria-labelledby="gd-title" hidden></section>
-  <div class="deu-grid">
-    <div class="deu-lado deu-cuentas">
-    <div class="section-title" id="deudas-tj-title" hidden>tus tarjetas de crédito</div>
-    <div class="panel" id="deudas-tarjetas" hidden></div>
-    </div>
+  <!-- (10-dic-2026, Beto: "prestamos y creditos esta mal acomodado") uno debajo del otro, a todo lo ancho: primero tus prestamos y
+       creditos (lo que mas se anota), despues tus tarjetas -->
+  <div class="deu-pila">
     <div class="deu-lado deu-creditos">
     <div class="section-title" id="creditos-title">préstamos y créditos</div>
     <div class="panel" id="creditos-panel">
@@ -2914,6 +2929,10 @@ html[data-tema='grafito'] #cal-filtro .type-opt.active>span{color:#14171a}
         <button type="button" class="btn btn-purple" onclick="agregarCredito(this)">agregar</button>
       </div></details>
     </div>
+    </div>
+    <div class="deu-lado deu-cuentas">
+    <div class="section-title" id="deudas-tj-title" hidden>tus tarjetas de crédito</div>
+    <div class="panel" id="deudas-tarjetas" hidden></div>
     </div>
   </div>
   </div>
@@ -2976,8 +2995,8 @@ html[data-tema='grafito'] #cal-filtro .type-opt.active>span{color:#14171a}
   <div class="mt"><div class="subtabs act-tabs">
     <button type="button" class="stab active" data-act="general" onclick="activosSub('general')" aria-current="page">general</button>
     <button type="button" class="stab" data-act="bancos" onclick="activosSub('bancos')">bancos con rendimiento</button>
-    <button type="button" class="stab" data-act="inversiones" onclick="activosSub('inversiones')">inversiones</button>
-    <button type="button" class="stab" data-act="largo" data-cuenta="stocks" onclick="activosSub('largo')">largo plazo</button>
+    <button type="button" class="stab" data-act="largo" data-cuenta="stocks" onclick="activosSub('largo')">mis inversiones</button>
+    <button type="button" class="stab" data-act="inversiones" onclick="activosSub('inversiones')">a plazo</button>
     <button type="button" class="stab" data-act="deben" onclick="activosSub('deben')">te deben</button>
   </div></div>
   <div class="dhead"><h2>Tablero de inversiones</h2><div class="daviso" id="dash-aviso"></div></div>
@@ -4177,8 +4196,8 @@ function cxTipoTdc() {
     if (bolsa) {
       const on = dashboardEncendido();
       document.getElementById('cx-nuevo-bolsa-nota').textContent = on
-        ? 'Tus acciones no se agregan aquí: van en Activos, en «largo plazo», donde ya tienes el tablero de inversiones. Ahí anotas lo que compras y vendes.'
-        : 'Tus acciones no se agregan aquí: van en el tablero de inversiones, en Activos, en «largo plazo». Al encenderlo ahí anotas lo que compras y vendes. Lo apagas cuando quieras en "qué pestañas ves".';
+        ? 'Tus acciones no se agregan aquí: van en Activos, en «mis inversiones», donde ya tienes el tablero de inversiones. Ahí anotas lo que compras y vendes.'
+        : 'Tus acciones no se agregan aquí: van en el tablero de inversiones, en Activos, en «mis inversiones». Al encenderlo ahí anotas lo que compras y vendes. Lo apagas cuando quieras en "qué pestañas ves".';
       document.getElementById('cx-nuevo-bolsa-btn').textContent = on ? 'ir a inversiones' : 'encender inversiones';
     }
   }
@@ -8128,7 +8147,7 @@ function renderCreditos() {
   // (30-nov-2026, Marcela) la cuenta del pago va con botones, como "Pagado con"; lo elegido no se pierde al repintar
   const ctaAntes = (document.getElementById('g-cr-cta') || {}).value || '';
   el.innerHTML = ids.length ? ids.map(creditoTarjetaHTML).join('')
-    : '<div class="item-meta g-nota">aquí van tus préstamos del banco, tu hipoteca, tu crédito de auto y lo que compraste a plazos en una tienda. Lo que compraste a meses con tu tarjeta se anota como gasto, con tu tarjeta en «pagado con» y la casilla «la compré a meses»: tu tarjeta lo carga mes a mes.</div>';
+    : '<div class="item-meta g-nota">todavía no tienes préstamos ni créditos. Aquí van los del banco, tu hipoteca, tu auto o lo que compraste a plazos en una tienda (lo de meses con tu tarjeta se anota en el gasto, con «la compré a meses»).</div>';
   const sCta = document.getElementById('g-cr-cta');
   if (sCta) { if (ctaAntes && [...sCta.options].some(o => o.value === ctaAntes)) sCta.value = ctaAntes; ctaBotonesMontar(sCta); }
   pintarCatsCredito();
@@ -17500,7 +17519,7 @@ function enfocarFormStock() {
   const p=document.getElementById('stock-form-panel');
   if(!p) return;
   // con el tablero apagado no hay a donde ir: se enciende en Activos › largo plazo
-  if(!dashboardEncendido()){ showToast('enciende el tablero de inversiones en Activos, en «largo plazo», para registrar operaciones de bolsa'); return; }
+  if(!dashboardEncendido()){ showToast('enciende el tablero de inversiones en Activos, en «mis inversiones», para registrar operaciones de bolsa'); return; }
   // el formulario vive en el tablero de inversiones (30-sep): primero se va a esa pestaña
   if(typeof showPage==='function') showPage('dashboard',true);
   const det=p.closest('details'); if(det) det.open=true; // el acordeon puede estar cerrado
@@ -18981,8 +19000,8 @@ const AYUDA_BASE = [
   {id:'inversiones', g:'cuentas', p:'¿Dónde anoto mis inversiones?', donde:'Movimientos › Registrar › Inversión', ir:'inversion', boton:'ir a inversión',
     r:['Depende de qué sea. Si son acciones o fondos de la bolsa, en Registrar toca "Inversión": te lleva a "Bolsa · registrar operación", donde anotas lo que "Compré" o "Vendí" y ves cuánto ha subido. Si es una cajita, savings o algo que te paga intereses, agrégala como cuenta tipo "Cajita" con su tasa. Fundview solo lleva la cuenta: no compra ni vende nada.'],
     claves:'inversion inversiones invertido inverti pongo poner anoto registro donde cetes pagare fondo fondos savings cajita porcentaje porcentajes rendimiento rendimientos ganancia'},
-  {id:'bolsa', g:'cuentas', p:'¿Cómo anoto mis acciones?', donde:'Activos › Largo plazo', ir:'bolsa', boton:'ir a mis acciones',
-    r:['En Activos, en "Largo plazo", enciende el tablero de inversiones. Ahí, en "Bolsa · registrar operación", anotas lo que "Compré" o "Vendí". Fundview solo lleva la cuenta: no compra ni vende nada.'],
+  {id:'bolsa', g:'cuentas', p:'¿Cómo anoto mis acciones?', donde:'Activos › Mis inversiones', ir:'bolsa', boton:'ir a mis acciones',
+    r:['En Activos, en "Mis inversiones", enciende el tablero de inversiones. Ahí, en "Bolsa · registrar operación", anotas lo que "Compré" o "Vendí". Fundview solo lleva la cuenta: no compra ni vende nada.'],
     claves:'accion acciones bolsa inversion inversiones invertido inverti tablero compre vendi posicion portafolio dividendo'},
 
   {id:'total', g:'ver', p:'¿Dónde veo cuánto tengo en total?', donde:'Inicio', ir:'inicio', boton:'ir a inicio',
@@ -19008,7 +19027,7 @@ const AYUDA_BASE = [
     claves:'proyeccion proyectar proximo siguiente futuro comprometido gastare'},
   // (10-dic-2026, junta con Georgette) lo que tienes y las inversiones a plazo
   {id:'lo-que-tienes', g:'ver', p:'¿Dónde veo todo lo que tengo?', donde:'Activos', ir:'tienes', boton:'ir a activos',
-    r:['En Activos, en "General", está todo junto: tus cuentas, tus cajitas, tus inversiones, tu bolsa y lo que te deben, con tu total arriba.', 'Las otras subpestañas separan cada cosa: bancos con rendimiento, inversiones a plazo, largo plazo (tu bolsa) y te deben. Lo que debes está en Deudas.'],
+    r:['En Activos, en "General", está todo junto: tus cuentas, tus cajitas, tus inversiones, tu bolsa y lo que te deben, con tu total arriba.', 'Las otras subpestañas separan cada cosa: bancos con rendimiento, mis inversiones (tu bolsa), a plazo y te deben. Lo que debes está en Deudas.'],
     claves:'tengo activos activo patrimonio neto todo mi dinero bienes'},
   {id:'cetes', g:'cuentas', p:'¿Cómo anoto una inversión a plazo o un pagaré?', donde:'Perfil › Mis cuentas › Agregar una cuenta', ir:'cetes', boton:'ir a agregar una inversión a plazo', soloPlazo:true,
     r:['En "Agregar una cuenta" elige "Inversión a plazo": pon lo que invertiste en "Saldo de hoy", la tasa anual, desde cuándo y cuándo vence. Fundview suma el interés simple día por día hasta que vence y ahí te avisa.', 'Al renovarla, abre su tarjeta en Inicio y pon la tasa y la fecha nuevas en "Renovar". Manda lo que diga tu banco o tu casa de bolsa.'],
@@ -23461,6 +23480,7 @@ function gdTipoTxt(d) {
 }
 function gdPct(v) { return (Math.round(v * 100) / 100).toLocaleString('es-MX', {maximumFractionDigits: 2}) + '%'; }
 let gdUltimoHtml = null;        // lo ultimo que se pinto: si no cambio, no se repinta (no se le quita el foco a un radio o un boton)
+const gdAbiertas = new Set();
 function renderGestor(forzar) {
   const sec = document.getElementById('gestor-deudas'), tit = document.getElementById('gd-title');
   if (!sec) return;
@@ -23481,13 +23501,24 @@ function renderGestor(forzar) {
   const privado = !!modoPrivado;
   let h = '';
   // 1. el resumen: lo que vas a terminar pagando
+  // (10-dic-2026, Beto) sin intereses que pagar "lo que vas a terminar pagando" es lo mismo que lo que debes: no se repite
+  const conInt = !sim.sinProy.length && sim.intereses > 0.005;
+  const tdcSinTasa = D.deudas.filter(d => d.tipo === 'tarjeta' && d.sinTasa);
+  const tdcs = D.deudas.filter(d => d.tipo === 'tarjeta');
   h += '<div class="gd-banda">'
-    + '<div class="gd-lbl gd-t">lo que vas a terminar pagando</div>'
-    + '<div class="gd-gran" id="gd-gran" aria-live="polite">' + (sim.sinProy.length ? '—' : fmt(sim.gran)) + '</div>'
-    + (sim.sinProy.length ? '<div class="gd-nota gd-t">con estos pagos alguna deuda no se termina: abajo ves cuál</div>' : '')
-    + '<div class="gd-mitades"><div><div class="gd-lbl gd-t">lo que debes</div><div class="gd-cap" id="gd-cap">' + fmt(sim.capital) + '</div></div>'
-    + '<div><div class="gd-lbl gd-t">intereses por pagar</div><div class="gd-int" id="gd-int">' + (sim.sinProy.length ? '—' : fmt(sim.intereses)) + '</div></div></div>'
-    + '<div class="gd-nota gd-t">estimado desde hoy: el interés de cada mes es lo que debes por la tasa entre 12 (el banco lo calcula con tu saldo de cada día)</div>'
+    + (conInt ? '<div class="gd-lbl gd-t">lo que vas a terminar pagando</div>'
+      + '<div class="gd-gran" id="gd-gran" aria-live="polite">' + fmt(sim.gran) + '</div>'
+      + '<div class="gd-mitades"><div><div class="gd-lbl gd-t">lo que debes</div><div class="gd-cap" id="gd-cap">' + fmt(sim.capital) + '</div></div>'
+      + '<div><div class="gd-lbl gd-t">intereses por pagar</div><div class="gd-int" id="gd-int">' + fmt(sim.intereses) + '</div></div></div>'
+      + '<div class="gd-nota gd-t">estimado desde hoy: el interés de cada mes es lo que debes por la tasa entre 12 (el banco lo calcula con tu saldo de cada día)</div>'
+      + (tdcSinTasa.length ? '<div class="gd-nota gd-t">sin contar los intereses de ' + (tdcSinTasa.length > 1 ? 'tus tarjetas' : 'tu tarjeta') + ': pon su tasa abajo</div>' : '')
+    : '<div class="gd-lbl gd-t">lo que debes</div>'
+      + '<div class="gd-gran" id="gd-gran" aria-live="polite">' + fmt(sim.capital) + '</div>'
+      + '<div class="gd-nota gd-t" id="gd-int">' + (tdcSinTasa.length   // (10-dic-2026, revision) una tarjeta sin tasa se simula al 0%: nunca decir 'no pagas intereses' por eso
+        ? 'para saber cuándo terminas y cuánto pagarías de intereses, pon la tasa y el pago mínimo de ' + (tdcSinTasa.length > 1 ? 'tus tarjetas' : 'tu tarjeta') + ' abajo (vienen en tu estado de cuenta)'
+        : sim.sinProy.length ? 'con estos pagos alguna deuda no se termina: abajo ves cuál'
+        : 'con lo que anotaste no pagas intereses') + '</div>')
+    + (tdcs.length ? '<div class="gd-nota gd-t gd-tdc-nota">una tarjeta no te cobra intereses si pagas todo lo del corte antes de tu fecha límite de pago; la fecha viene en tu estado de cuenta (en México el banco te da al menos 20 días después del corte). Si pagas solo una parte, desde ahí corre la tasa</div>' : '')
     + (D.seguro ? '' : '<div class="gd-nota gd-t">copia local, sin confirmar: cuando vuelva la señal puedes cambiar la tasa, la estrategia y lo que pones de más</div>')
     + '</div>';
   h += '<div class="gd-grid">';
@@ -23551,7 +23582,9 @@ function renderGestor(forzar) {
     else if (r.noBaja) estado = 'con ese pago esta deuda no baja nunca';
     else estado = 'sin proyección: con estos pagos no le llega nada';
     const sub = r.libre && d.pago === 0 ? 'sin pago propio: se paga con lo que se libera de las demás' : (d.tipo === 'tarjeta' && d.sinTasa ? 'sin tasa no se le cobran intereses en la corrida' : '');
-    h += '<div class="panel gd-proy" data-gd-deuda="' + escapeHtml(r.id) + '"><div class="gd-proy-tit"><span class="gd-nom-x">' + escapeHtml(d.nombre) + '</span><span class="gd-proy-est"> · ' + estado + '</span></div>'
+    // (10-dic-2026, Beto) plegadas: el mes a mes de cada deuda empujaba prestamos y creditos hasta el fondo. Se ve el renglon con su
+    // estado; un toque abre la tabla (abierta se queda abierta al repintar, en memoria)
+    h += '<details class="panel gd-proy" data-gd-deuda="' + escapeHtml(r.id) + '"' + (gdAbiertas.has(r.id) ? ' open' : '') + '><summary class="gd-proy-tit"><span class="gd-nom-x">' + escapeHtml(d.nombre) + '</span><span class="gd-proy-est"> · ' + estado + '</span></summary>'
       + (sub ? '<div class="gd-nota gd-t">' + sub + '</div>' : '')
       + '<div class="gd-tab-wrap" tabindex="0" role="region" aria-label="mes a mes de ' + escapeHtml(d.nombre) + '"><table class="gd-tab"><thead><tr><th scope="col" class="gd-t">mes</th><th scope="col" class="gd-ini gd-t">al inicio</th><th scope="col" class="gd-t">intereses</th><th scope="col" class="gd-t">pago</th><th scope="col" class="gd-t">adicional</th><th scope="col" class="gd-t">al final</th></tr></thead><tbody>';
     filas.forEach(f => {
@@ -23565,11 +23598,12 @@ function renderGestor(forzar) {
     });
     h += '</tbody></table></div>'
       + (resto > 0 ? '<button type="button" class="gd-mas" data-gd-mas="' + escapeHtml(r.id) + '"><span class="gd-t gd-b">ver más meses (' + resto + (resto === 1 ? ' restante' : ' restantes') + ')</span></button>' : '')
-      + '</div>';
+      + '</details>';
   });
   h += '</div></div>';
-  if (!forzar && h === gdUltimoHtml && sec.firstChild) return;
-  gdUltimoHtml = h;
+  const gdClave = h.replace(/" open><summary class="gd-proy-tit"/g, '"><summary class="gd-proy-tit"');   // abrir o cerrar una proyeccion no es razon para repintar (perderia el foco y el scroll)
+  if (!forzar && gdClave === gdUltimoHtml && sec.firstChild) return;
+  gdUltimoHtml = gdClave;
   sec.innerHTML = h;
 }
 // guarda un cambio del plan sobre lo que HAY en el servidor. `cambio(plan)` devuelve el plan nuevo. Sin señal o con la copia local no se
@@ -23665,6 +23699,7 @@ function gdMontar() {
     }
   });
   // flechas en la estrategia (radiogroup)
+  sec.addEventListener('toggle', ev => { const d = ev.target; if (!d.matches || !d.matches('details.gd-proy')) return; if (d.open) gdAbiertas.add(d.dataset.gdDeuda); else gdAbiertas.delete(d.dataset.gdDeuda); }, true);
   sec.addEventListener('keydown', ev => {
     const op = ev.target.closest('[data-gd-est]');
     if (!op || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(ev.key)) return;
@@ -23758,7 +23793,7 @@ function tnFilaCuenta(r) {
 }
 // (10-dic-2026, reacomodo de Beto) subpestañas de Activos y de Deudas, en memoria (cada carga abre en general y en el gestor)
 let actSubActual = 'general', deuSubActual = 'gestor';
-const ACT_SUBS = ['general', 'bancos', 'inversiones', 'largo', 'deben'];
+const ACT_SUBS = ['general', 'bancos', 'largo', 'inversiones', 'deben'];   // 'largo' = mis inversiones (la bolsa y su tablero); 'inversiones' = a plazo (CETES, pagarés)
 function pintarActTabs() {
   document.querySelectorAll('.act-tabs .stab').forEach(b => { const es = b.dataset.act === actSubActual; b.classList.toggle('active', es); if (es) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
 }
@@ -23790,7 +23825,7 @@ function renderTienes() {
   if (!totalesInicio.listo) { banda.innerHTML = '<div class="item-meta">calculando…</div>'; cont.innerHTML = ''; return; }
   const D = datosTienes(), sub = actSubActual;
   const gk = k => D.grupos.find(x => x.k === k);
-  const SUB_TIT = {bancos: ['bancos con rendimiento', gk('cajitas').monto], inversiones: ['inversiones', gk('plazo').monto], largo: ['inversiones a largo plazo', gk('bolsa').monto], deben: ['lo que te deben', D.teDebenTot]};
+  const SUB_TIT = {bancos: ['bancos con rendimiento', gk('cajitas').monto], inversiones: ['inversiones a plazo', gk('plazo').monto], largo: ['mis inversiones', gk('bolsa').monto], deben: ['lo que te deben', D.teDebenTot]};
   if (sub === 'general') banda.innerHTML = '<div class="section-title" style="margin-top:0">tus activos</div><div class="tn-gran">' + fmt(D.tienes) + '</div>'
     + '<div class="tn-sub"><span class="tn-t">' + (D.bolsaPend ? 'Sin el precio de tu bolsa: cuando llegue, se suma. ' : '')
     + (D.cxPend ? 'Falta el tipo de cambio de una cuenta: cuando llegue, se suma. ' : '')
@@ -23868,6 +23903,8 @@ function proyeccionDe(off) {
 }
 const proyMesTxt = ym => MESES[+ym.slice(5, 7) - 1] + (ym.slice(0, 4) !== String(new Date().getFullYear()) ? ' ' + ym.slice(0, 4) : '');
 const proyMesesTxt = l => { const n = l.map(ym => MESES[+ym.slice(5, 7) - 1]); return n.length > 1 ? n.slice(0, -1).join(', ') + ' y ' + n[n.length - 1] : (n[0] || ''); };
+// el detalle de 'lo que viene' va plegado; si lo abres, se queda abierto al cambiar de mes (en memoria)
+let proyDetAbierto = false;
 function renderViene() {
   const el = document.getElementById('res-proyeccion'); if (!el) return;
   if (!datosCargados) { el.innerHTML = '<div class="empty-state">cargando…</div>'; return; }
@@ -23878,9 +23915,27 @@ function renderViene() {
     + '<button type="button" class="month-nav" aria-label="mes siguiente" id="proy-next" onclick="cambiarProyMes(1)"' + (proyOffset >= PROY_MAX ? ' disabled' : '') + '>&#8250;</button></div>';
   if (!p.seguro) h += '<div class="item-meta proy-t proy-aviso">copia local, sin confirmar: los promedios salen cuando vuelva la señal</div>';
   const conProm = p.fijo !== null;
-  h += '<div class="proy-total"><div class="s-label proy-t">' + (conProm ? 'en ' + escapeHtml(mesT) + ' vas a gastar unos' : 'en ' + escapeHtml(mesT) + ' ya tienes comprometidos') + '</div>'
-    + '<div class="proy-num" id="proy-total">' + fmt(p.total) + '</div>'
-    + '<div class="item-meta proy-t">' + (conProm ? 'lo comprometido es exacto; lo demás es tu promedio de ' + escapeHtml(proyMesesTxt(p.mesesProm)) + ', así que es una estimación' : (p.seguro ? 'aún no hay meses completos para promediar: por ahora solo cuenta lo comprometido' : '')) + '</div></div>';
+  // (10-dic-2026, Beto: "no llama mucho la atencion", "ya se ve desordenado") arriba la conclusion en grande y una barra de lo que
+  // sale contra lo que suele entrar; el detalle, plegado. Mismas cifras que antes (proyeccionDe), solo cambia como se presentan
+  const conIng = conProm && p.ingreso > 0.005;
+  let lbl, gran;
+  if (conIng && p.queda >= -0.005) { lbl = 'si gastas como siempre, en ' + escapeHtml(mesT) + ' te quedarían unos'; gran = fmt(p.queda); }
+  else if (conIng) { lbl = 'si gastas como siempre, en ' + escapeHtml(mesT) + ' gastarías más de lo que suele entrar, unos'; gran = fmt(-p.queda); }
+  else if (conProm) { lbl = 'en ' + escapeHtml(mesT) + ' vas a gastar unos'; gran = fmt(p.total); }
+  else { lbl = 'en ' + escapeHtml(mesT) + ' ya tienes comprometidos'; gran = fmt(p.total); }
+  h += '<div class="proy-total"><div class="s-label proy-t">' + lbl + '</div><div class="proy-num" id="proy-gran">' + gran + '</div>';
+  if (conProm) {
+    const tope = Math.max(p.total, conIng ? p.ingreso : 0) || 1, w = v => Math.max(0, Math.min(100, v / tope * 100)).toFixed(2) + '%';
+    h += '<div class="proy-barra" aria-hidden="true"><span class="pb-c" style="width:' + w(p.comprometidoTot) + '"></span><span class="pb-f" style="width:' + w(p.fijo) + '"></span><span class="pb-a" style="width:' + w(p.ajustable) + '"></span>'
+      + (conIng ? '<span class="pb-ing" style="left:' + w(p.ingreso) + '"></span>' : '') + '</div>'
+      + '<div class="proy-ley">'
+      + '<span><i class="pb-c"></i><span class="proy-t">ya comprometido</span> <b>' + fmt(p.comprometidoTot) + '</b></span>'
+      + '<span><i class="pb-f"></i><span class="proy-t">fijos</span> <b>' + fmt(p.fijo) + '</b></span>'
+      + '<span><i class="pb-a"></i><span class="proy-t">lo que se puede ajustar</span> <b>' + fmt(p.ajustable) + '</b></span>'
+      + (conIng ? '<span><i class="pb-ing"></i><span class="proy-t">suele entrar</span> <b>' + fmt(p.ingreso) + '</b></span>' : '') + '</div>';
+  }
+  h += '<div class="item-meta proy-t">' + (conProm ? 'en total vas a gastar unos <b id="proy-total">' + fmt(p.total) + '</b>. Lo comprometido es exacto; lo demás es tu promedio de ' + escapeHtml(proyMesesTxt(p.mesesProm)) + ', así que es una estimación' : (p.seguro ? 'aún no hay meses completos para promediar: por ahora solo cuenta lo comprometido' : '')) + '</div></div>';
+  h += '<details class="proy-det" id="proy-det"' + (proyDetAbierto ? ' open' : '') + '><summary class="proy-t">ver de dónde sale</summary>';
   // 1. ya comprometido
   h += '<div class="proy-sec"><div class="item-row proy-cab"><div><div class="item-cat proy-t">ya comprometido</div></div><div class="proy-m">' + fmt(p.comprometidoTot) + '</div></div>';
   if (!susCargadas) h += '<div class="item-meta proy-t">' + (susAsegurarCarga() ? 'cargando tus suscripciones…' : 'no pude cargar tus suscripciones: puede faltar lo que toca de ellas') + '</div>';
@@ -23906,11 +23961,13 @@ function renderViene() {
     h += '<div class="proy-sec proy-entra">' + fila('<div class="item-cat proy-t">lo que suele entrar</div>', 'tu promedio de ' + escapeHtml(proyMesesTxt(p.mesesProm)) + ' · estimado', fmt(p.ingreso))
       + '<p class="proy-res proy-t" id="proy-res">' + res + '</p></div>';
   }
-  // la tarjeta, aparte
+  h += '</details>';
+  // la tarjeta, aparte y a la vista (10-dic-2026, revision): el corte no se pliega
   p.tarjetas.forEach(t => { h += '<div class="proy-tdc proy-t">aparte: el ' + escapeHtml(diaCorto(t.fecha)) + ' cierra tu ' + escapeHtml(t.nombre) + ' y hoy debes ' + fmt(t.monto)
     + '. No se suma arriba: lo que compraste con ella ya está en tus promedios</div>'; });
   h += '<div class="item-meta proy-t proy-pie">es una estimación con lo que anotaste: nada se registra solo</div>';
   el.innerHTML = h;
+  const det = document.getElementById('proy-det'); if (det) det.addEventListener('toggle', () => { proyDetAbierto = det.open; });
 }
 function renderVieneInicio() {
   const el = document.getElementById('inicio-proy'); if (!el) return;
