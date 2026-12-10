@@ -625,15 +625,7 @@ button.deuda-tj:last-child{border-bottom:none}button.deuda-tj>.dtj-txt{display:b
 .proy-ini{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:-10px 0 20px;min-height:48px;padding:10px 14px;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--rs);color:var(--text);font:inherit;font-size:14px;font-weight:500;text-align:left;cursor:pointer}
 .proy-ini[hidden]{display:none}
 .proy-ini-t{display:block;min-width:0}.proy-ini-t>span{display:block}
-/* (10-dic-2026) lo que tienes y el resumen de Inicio: renglones de una cifra; nada de color salvo lo que debes (--red-txt) */
-.tn-ini{margin:12px 0 4px;border:1px solid var(--border2);border-radius:var(--rs);background:var(--bg2);overflow:hidden}
-.tn-ini-fila{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:10px 14px;background:none;border:0;border-bottom:1px solid var(--border2);color:var(--text);font:inherit;font-size:14px;text-align:left;cursor:pointer;font-variant-numeric:tabular-nums}
-.tn-ini-fila:last-child{border-bottom:0;cursor:default}
-.tn-ini-fila .tn-v{font-weight:600;white-space:nowrap}
-.tn-ini-fila.tn-debes .tn-v{color:var(--red-txt)}
-.tn-ini-fila.tn-neto{background:var(--bg3)}
-.tn-ini-fila.tn-neto .tn-v{font-size:16px}
-.tn-ini-chev{color:var(--muted);margin-left:6px}
+/* (10-dic-2026) activos: renglones de una cifra; nada de color */
 .tn-banda{padding:18px 0 6px}
 .tn-banda .tn-gran{font-size:34px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
 .tn-banda .tn-sub{color:var(--muted);font-size:14px;margin-top:6px;line-height:1.5;max-width:65ch}
@@ -1245,13 +1237,17 @@ html[data-tema='grafito'] .mov-mas-n{background:var(--accent);color:#0f1a14}
 
 /* (28-nov-2026) la forma de Movimientos pegada solo si cabe entera (lo decide pegarFormaMov) */
 #mov-reg-sec.pegada{position:sticky;top:var(--pega-arriba,120px)}
-/* (28-nov-2026) Deudas: en el telefono una sola columna en el orden de siempre (lo que debes, tarjetas, personas, prestamos,
-   registrar). Las dos .deu-lado no cuentan (display:contents) y el orden lo pone `order`, como #mov-cal */
+/* (10-dic-2026, Beto) Deudas en dos subpestañas: en el telefono cada una es una columna en su orden (tarjetas, prestamos; personas,
+   registrar). Una columna sin nada que enseñar (sin tarjetas) no ocupa lugar: la otra toma todo el ancho */
 .deu-grid{display:flex;flex-direction:column}
-.deu-lado{display:contents}
-.deu-lado>*{min-width:0}
-#page-deudas .grand-total-deuda{order:1}#deudas-tj-title{order:2}#deudas-tarjetas{order:3}#personas-title{order:4}#personas-container{order:5}
-#creditos-title{order:6}#creditos-panel{order:7}.deu-personas>.section-title:not([id]){order:8}.deu-personas>.panel{order:9}
+.deu-lado{min-width:0}
+.deu-lado:not(:has(>:not([hidden]))){display:none}
+#deu-sub-gestor[hidden],#deu-sub-personas[hidden]{display:none}
+/* las cinco subpestañas de activos no caben en un renglon a 390: van en dos, todas a la vista (deslizandose, "te deben" quedaba
+   escondida sin que se notara) */
+.act-tabs,#deu-subtabs{flex-wrap:wrap;column-gap:18px;row-gap:0}
+.act-tabs .stab,#deu-subtabs .stab{flex:0 0 auto;white-space:nowrap}
+#page-dashboard>.mt{margin-bottom:6px}
 
 /* ESCRITORIO: layout ancho tipo portafolio (inicio y resumen); formularios se mantienen angostos */
 /* (25-nov-2026, auditoria por aparato) desde 720 px y no 900: iPad mini (744) y iPad vertical (820) usaban una columna de 430 px */
@@ -1265,9 +1261,9 @@ html[data-tema='grafito'] .mov-mas-n{background:var(--accent);color:#0f1a14}
   .page{max-width:var(--pagina-ancho)}
   #page-noticias{max-width:560px}
   .bandas-conexion{max-width:var(--pagina-ancho)}
-  /* Deudas en dos columnas: lo que debes, tarjetas y prestamos a la izquierda; personas y registrar a la derecha */
-  .deu-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 20px;align-items:start}
-  .deu-lado{display:block;min-width:0}
+  /* Deudas en dos columnas dentro de cada subpestaña: tarjetas | prestamos; personas | registrar */
+  .deu-grid{flex-direction:row;gap:0 20px;align-items:flex-start}
+  .deu-lado{flex:1 1 0}
   /* las dos columnas arrancan a la misma altura: el primer titulo de cada una no lleva el margen superior */
   .summary-grid>.sec>.section-title.mt:first-child,.inicio-grid>.sec>.section-title.mt:first-child{margin-top:0}
   nav,.tabs{padding-left:32px;padding-right:32px}
@@ -2042,13 +2038,12 @@ html[data-tema='grafito'] #cal-filtro .type-opt.active>span{color:#14171a}
   <button type="button" class="tab active" data-page="inicio" onclick="showPage('inicio')" aria-current="page">inicio</button>
   <button type="button" class="tab" data-page="movimientos" onclick="showPage('movimientos')">movimientos</button>
   <button type="button" class="tab" data-page="calendario" onclick="showPage('calendario')">calendario</button>
-  <!-- (10-dic-2026, junta con Georgette) activos y pasivos: "lo que tienes" (cuentas, cajitas, inversiones a plazo, bolsa, fondos y lo que
-       te deben) y "lo que debes" (la pestaña de deudas de siempre: su data-page sigue siendo 'deudas'; showPage('deudas') no cambia) -->
-  <button type="button" class="tab" data-page="tienes" onclick="showPage('tienes')">lo que tienes</button>
+  <!-- (10-dic-2026, junta con Georgette; reacomodo de Beto esa mañana) activos y deudas. Activos (data-page 'tienes') tiene subpestañas:
+       general, bancos con rendimiento, inversiones (CETES, pagarés), largo plazo (la bolsa: el tablero de inversiones vive ahí, ya no es
+       pestaña propia) y te deben. Deudas (data-page 'deudas', showPage('deudas') no cambia): gestor de deudas y con personas -->
+  <button type="button" class="tab" data-page="tienes" onclick="showPage('tienes')">activos</button>
   <!-- (24-nov-2026) deudas con pestaña propia: Marcela buscó su préstamo arriba y no lo vio dentro de movimientos -->
-  <button type="button" class="tab" data-page="deudas" onclick="showPage('deudas')">lo que debes</button>
-  <!-- solo se ve si esta encendido en el perfil (ver aplicarVisibilidadDashboard) -->
-  <button type="button" class="tab" data-page="dashboard" id="tab-dashboard" hidden onclick="showPage('dashboard')">inversiones</button>
+  <button type="button" class="tab" data-page="deudas" onclick="showPage('deudas')">deudas</button>
   <button type="button" class="tab" data-page="fondo" id="tab-fondo" hidden onclick="showPage('fondo')">fondo</button>
   <button type="button" class="tab" data-page="metas" onclick="showPage('metas')">metas</button>
   <button type="button" class="tab" data-page="resumen" onclick="showPage('resumen')">resumen</button>
@@ -2078,8 +2073,6 @@ html[data-tema='grafito'] #cal-filtro .type-opt.active>span{color:#14171a}
     <button type="button" class="ganancia-mes" id="ganancia-mes" hidden onclick="verGananciaMes()"></button>
     <button type="button" class="desglose-btn" id="desglose-btn" aria-expanded="false" aria-controls="neto-display" onclick="toggleDesglose()">ver desglose</button>
     <div class="desglose" id="neto-display" hidden></div>
-    <!-- (10-dic-2026, junta con Georgette) las dos listas resumidas y su resta: un toque lleva a cada pestaña. Mismas cifras que el desglose -->
-    <div class="tn-ini" id="inicio-balance" hidden></div>
     <div class="total-sub" id="last-update">—</div>
     <!-- (8-nov-2026, revision de producto) las dos acciones de una app sin banco, a un toque desde Inicio: antes anotar vivia en
          otra pestaña y "actualizar saldos" cerrado debajo de todas las tarjetas. Solo llevan al lugar de siempre; no escriben nada -->
@@ -2330,8 +2323,8 @@ html[data-tema='grafito'] #cal-filtro .type-opt.active>span{color:#14171a}
     </div>
     <!-- (20-nov-2026, lo pidio Georgette: no encontro donde meter sus inversiones) solo lleva: aqui no se anota nada -->
     <div id="form-inversion-wrap" class="panel" hidden>
-      <div class="item-meta inv-nota" id="inv-nota-on">tus compras y ventas de acciones se anotan en la pestaña Inversiones, en «bolsa · registrar operación». Ahí ves cuánto vale cada una y cuánto le has ganado.</div>
-      <div class="item-meta inv-nota" id="inv-nota-off" hidden>para anotar compras y ventas de acciones hay que encender la pestaña Inversiones. Ahí ves cuánto vale cada una y cuánto le has ganado.</div>
+      <div class="item-meta inv-nota" id="inv-nota-on">tus compras y ventas de acciones se anotan en Activos, en «largo plazo», en «bolsa · registrar operación». Ahí ves cuánto vale cada una y cuánto le has ganado.</div>
+      <div class="item-meta inv-nota" id="inv-nota-off" hidden>para anotar compras y ventas de acciones hay que encender el tablero de inversiones (Activos, «largo plazo»). Ahí ves cuánto vale cada una y cuánto le has ganado.</div>
       <button type="button" class="btn btn-green" id="inv-ir">registrar una compra o venta</button>
       <div class="item-meta inv-nota inv-cajita">¿es una cajita, savings o una cuenta que te paga intereses? Esa se agrega como cuenta y la app calcula lo que gana.</div>
       <button type="button" class="btn" id="inv-cajita">agregar una cajita</button>
@@ -2735,9 +2728,9 @@ html[data-tema='grafito'] #cal-filtro .type-opt.active>span{color:#14171a}
     <div class="section-title mt">qué pestañas ves</div>
     <div class="panel">
       <div class="item-meta" data-cuenta="stocks" style="line-height:1.5;margin-bottom:10px">
-        Enciéndelo si compras acciones y quieres una pestaña con el detalle: cuánto llevas
+        Enciéndelo si compras acciones y quieres el detalle en Activos, en «largo plazo»: cuánto llevas
         invertido, cuánto vale hoy, cómo va cada posición y a qué le estás apostando.
-        Si no inviertes, déjalo apagado y la pestaña ni aparece.
+        Si no inviertes, déjalo apagado.
       </div>
       <div class="type-toggle" id="dashboard-toggle" data-cuenta="stocks">
         <div class="type-opt" id="dash-off" onclick="setDashboard(false)">apagado</div>
@@ -2865,27 +2858,44 @@ html[data-tema='grafito'] #cal-filtro .type-opt.active>span{color:#14171a}
 
 <!-- DEUDAS -->
 <div class="page" id="page-tienes">
-  <!-- (10-dic-2026) lo que tienes: solo lectura. Cada cifra sale de las mismas funciones que Inicio (patrimonioFisico, saldoX, saldoP):
-       su suma es la de Inicio con tus fondos mas lo que te deben. renderTienes -->
+  <!-- (10-dic-2026) activos: solo lectura. Cada cifra sale de las mismas funciones que Inicio (patrimonioFisico, saldoX, saldoP):
+       su suma es la de Inicio con tus fondos mas lo que te deben. renderTienes; la subpestaña la pone activosSub -->
+  <div class="mt"><div class="subtabs act-tabs">
+    <button type="button" class="stab active" data-act="general" onclick="activosSub('general')" aria-current="page">general</button>
+    <button type="button" class="stab" data-act="bancos" onclick="activosSub('bancos')">bancos con rendimiento</button>
+    <button type="button" class="stab" data-act="inversiones" onclick="activosSub('inversiones')">inversiones</button>
+    <button type="button" class="stab" data-act="largo" data-cuenta="stocks" onclick="activosSub('largo')">largo plazo</button>
+    <button type="button" class="stab" data-act="deben" onclick="activosSub('deben')">te deben</button>
+  </div></div>
   <div class="tn-banda" id="tn-banda"></div>
   <div id="tn-grupos"></div>
 </div>
 
 <div class="page" id="page-deudas">
-  <!-- (28-nov-2026, auditoria por aparato) desde 720 px dos columnas: lo que debes, tarjetas y prestamos a un lado; personas y
-       registrar al otro. En el telefono .deu-lado no cuenta (display:contents) y `order` deja el orden de siempre -->
-  <!-- (10-dic-2026) gestor de deudas (lo pinta renderGestor; solo sale con alguna deuda) -->
-  <div class="section-title mt" id="gd-title" tabindex="-1" hidden>gestor de deudas</div>
-  <section class="gd" id="gestor-deudas" aria-labelledby="gd-title" hidden></section>
-  <div class="mt deu-grid">
-    <div class="deu-lado deu-cuentas">
+  <!-- (10-dic-2026) cada subpestaña de Deudas es una .deu-grid: en el telefono una columna; desde 720 px dos (tarjetas | prestamos; personas | registrar) -->
+  <!-- (10-dic-2026, Beto) dos subpestañas: el gestor de deudas, con tus tarjetas y tus préstamos y créditos, y las deudas con personas
+       (en las dos direcciones). El balance neto va arriba de las dos. deudasSub; la que se ve se recuerda solo en memoria -->
+  <div class="mt">
     <div class="grand-total-deuda">
       <div class="label">balance neto de deudas</div>
       <div class="amount" id="deuda-grand-total">$—</div>
       <div style="font-size:12px;color:var(--muted);margin-top:4px" id="deuda-grand-sub">—</div>
     </div>
+    <div class="subtabs" id="deu-subtabs">
+      <button type="button" class="stab active" id="deutab-gestor" onclick="deudasSub('gestor')" aria-current="page">gestor de deudas</button>
+      <button type="button" class="stab" id="deutab-personas" onclick="deudasSub('personas')">con personas</button>
+    </div>
+  </div>
+  <div id="deu-sub-gestor">
+  <!-- (10-dic-2026) gestor de deudas (lo pinta renderGestor; solo sale con alguna deuda) -->
+  <div class="section-title sr-only" id="gd-title" tabindex="-1" hidden>gestor de deudas</div>
+  <section class="gd" id="gestor-deudas" aria-labelledby="gd-title" hidden></section>
+  <div class="deu-grid">
+    <div class="deu-lado deu-cuentas">
     <div class="section-title" id="deudas-tj-title" hidden>tus tarjetas de crédito</div>
     <div class="panel" id="deudas-tarjetas" hidden></div>
+    </div>
+    <div class="deu-lado deu-creditos">
     <div class="section-title" id="creditos-title">préstamos y créditos</div>
     <div class="panel" id="creditos-panel">
       <div id="creditos-lista"></div>
@@ -2905,10 +2915,16 @@ html[data-tema='grafito'] #cal-filtro .type-opt.active>span{color:#14171a}
       </div></details>
     </div>
     </div>
+  </div>
+  </div>
+  <div id="deu-sub-personas" hidden>
+  <div class="deu-grid">
     <div class="deu-lado deu-personas">
     <!-- (22-nov-2026, Marcela) sin titulo propio, las personas quedaban bajo "tus tarjetas de credito" -->
     <div class="section-title" id="personas-title" hidden>personas</div>
     <div id="personas-container"></div>
+    </div>
+    <div class="deu-lado deu-registrar">
     <div class="section-title">registrar movimiento</div>
     <div class="panel">
       <div class="field"><label>persona</label>
@@ -2948,6 +2964,7 @@ html[data-tema='grafito'] #cal-filtro .type-opt.active>span{color:#14171a}
     </div>
     </div>
   </div>
+  </div>
 </div>
 
 <!-- RESUMEN -->
@@ -2955,6 +2972,14 @@ html[data-tema='grafito'] #cal-filtro .type-opt.active>span{color:#14171a}
 <!-- 14-sep-2026: colores del tema, una fila de cifras (.dkpis) y tarjetas que se acomodan
      solas al ancho (.dgrid). En el telefono se apilan en el orden de lo que mas se consulta. -->
 <div class="page" id="page-dashboard">
+  <!-- (10-dic-2026, Beto) el tablero es la subpestaña "largo plazo" de Activos: la misma fila de subpestañas arriba -->
+  <div class="mt"><div class="subtabs act-tabs">
+    <button type="button" class="stab active" data-act="general" onclick="activosSub('general')" aria-current="page">general</button>
+    <button type="button" class="stab" data-act="bancos" onclick="activosSub('bancos')">bancos con rendimiento</button>
+    <button type="button" class="stab" data-act="inversiones" onclick="activosSub('inversiones')">inversiones</button>
+    <button type="button" class="stab" data-act="largo" data-cuenta="stocks" onclick="activosSub('largo')">largo plazo</button>
+    <button type="button" class="stab" data-act="deben" onclick="activosSub('deben')">te deben</button>
+  </div></div>
   <div class="dhead"><h2>Tablero de inversiones</h2><div class="daviso" id="dash-aviso"></div></div>
   <div class="dkpis" id="dash-kpis"><div class="empty-state">calculando...</div></div>
   <div class="dop" data-cuenta="stocks">
@@ -4094,6 +4119,22 @@ async function irARegistrarInversion() {
     if (acc) { acc.open = true; acc.scrollIntoView({block: 'center'}); const s = acc.querySelector('summary'); if (s) s.focus({preventScroll: true}); }
   } finally { if (btn) btn.disabled = false; }
 }
+// (10-dic-2026, revision) desde Activos › largo plazo: encender el tablero y quedarse en el (que ahora es esa subpestaña)
+async function encenderTableroLargo(btn) {
+  if (btn && btn.disabled) return;
+  if (!dashboardEncendido() && (navigator.onLine === false || cargaDesdeCache)) { showToast('para encender inversiones necesitas señal'); return; }
+  if (btn) btn.disabled = true;
+  try {
+    if (!dashboardEncendido()) {
+      let plazo; const vencio = new Promise(r => { plazo = setTimeout(() => r('plazo'), 12000); });
+      const r = await Promise.race([window.setDashboard(true), vencio]); clearTimeout(plazo);
+      if (r === 'plazo') { showToast('para encender inversiones necesitas señal'); return; }
+      if (!dashboardEncendido()) return;
+    }
+    const pt = document.getElementById('page-tienes');
+    if (pt && pt.classList.contains('active') && actSubActual === 'largo') showPage('dashboard', true);
+  } finally { if (btn) btn.disabled = false; }
+}
 // ...o, si lo que tiene es una cajita o savings, a "agregar una cuenta" con el tipo cajita ya elegido
 function irAAgregarCajita() {
   irAAgregarCuenta();
@@ -4136,8 +4177,8 @@ function cxTipoTdc() {
     if (bolsa) {
       const on = dashboardEncendido();
       document.getElementById('cx-nuevo-bolsa-nota').textContent = on
-        ? 'Tus acciones no se agregan aquí: van en la pestaña Inversiones, que ya tienes encendida. Ahí anotas lo que compras y vendes.'
-        : 'Tus acciones no se agregan aquí: van en la pestaña Inversiones. Al encenderla aparece en la barra de arriba, y ahí anotas lo que compras y vendes. La apagas cuando quieras en "qué pestañas ves".';
+        ? 'Tus acciones no se agregan aquí: van en Activos, en «largo plazo», donde ya tienes el tablero de inversiones. Ahí anotas lo que compras y vendes.'
+        : 'Tus acciones no se agregan aquí: van en el tablero de inversiones, en Activos, en «largo plazo». Al encenderlo ahí anotas lo que compras y vendes. Lo apagas cuando quieras en "qué pestañas ves".';
       document.getElementById('cx-nuevo-bolsa-btn').textContent = on ? 'ir a inversiones' : 'encender inversiones';
     }
   }
@@ -10269,7 +10310,7 @@ async function txDinero(plan) {
           const p = data[plan.persona.key];
           if (!p) return {error:'esa persona ya no existe — recarga la app'};
           // (23-nov-2026) una persona quitada no recibe ni pierde movimientos: su saldo ya no cuenta y se descuadraria al regresarla
-          if (p.quitada && typeof p.quitada === 'object' && !Array.isArray(p.quitada)) return {error:'a esa persona la quitaste: regrésala desde Lo que debes para anotarle algo'};
+          if (p.quitada && typeof p.quitada === 'object' && !Array.isArray(p.quitada)) return {error:'a esa persona la quitaste: regrésala desde Deudas, en «con personas», para anotarle algo'};
           let movs = Array.isArray(p.movimientos) ? p.movimientos : [];
           if (plan.persona.movDelId) {
             const srv = movs.find(m => m && m.id === plan.persona.movDelId);
@@ -11327,7 +11368,7 @@ window.susQuitar = async function(btn) {
 // cada pestaña recuerda hasta dónde bajaste (solo en esta sesión); `arriba` la abre desde el principio
 const scrollPorPagina = {};
 // paginas sin pestaña propia: se marca la pestaña desde donde se abren
-const PADRE_PAGINA = {noticias:'resumen'};
+const PADRE_PAGINA = {noticias:'resumen', dashboard:'tienes'};   // (10-dic-2026) el tablero de inversiones es la subpestaña 'largo plazo' de Activos
 // <casa-papa>   (armar.mjs lo quita en Fundview, junto con <casa> del CSS y las plantillas)
 // ── LA CASA: LA CUENTA DE PAPA (5-dic-2026, traida tal cual de la app vieja de la casa) ──
 // Todo es solo lectura salvo guardarAporte y cambiarInicioAporte (<NS>/metas, con merge). Solo corre con CFG.casa.
@@ -11887,6 +11928,10 @@ window.showPage = function(p, arriba) {
   { const act=document.querySelector('.tab.active'), bar=act&&act.parentElement;
     if(bar&&bar.scrollWidth>bar.clientWidth){ const l=act.offsetLeft, d=l+act.offsetWidth;
       if(l<bar.scrollLeft) bar.scrollLeft=Math.max(0,l-24); else if(d>bar.scrollLeft+bar.clientWidth) bar.scrollLeft=d-bar.clientWidth+24; } }
+  // (10-dic-2026) Activos › largo plazo con el tablero encendido ES el tablero; el tablero es esa subpestaña
+  if(p==='tienes' && actSubActual==='largo' && dashboardEncendido()) p='dashboard';
+  if(p==='dashboard') actSubActual='largo';
+  pintarActTabs();
   document.getElementById('page-'+p).classList.add('active');
   if(p==='dashboard') renderDashboard();
   if(p==='inicio') refrescarGananciaMes();
@@ -11895,8 +11940,8 @@ window.showPage = function(p, arriba) {
   // el calendario abre en el mes en curso cada vez que se entra; fuera de su pestaña no deja montos en el DOM
   if(p==='calendario'){ calOffset=0; calDia=null; try{ renderCalendario(); }catch(e){ console.error('calendario',e); } } else calVaciar();
   if(p==='movimientos'){ renderMovimientos(); if(movSubActual==='cats') renderCategorias(); if(movSubActual==='sus') renderSuscripciones(); }
-  if(p==='deudas') renderDeudas();
-  // (10-dic-2026) lo que tienes: se pinta al entrar y se vacia al salir (no deja montos en el DOM)
+  if(p==='deudas') { pintarDeuTabs(); renderDeudas(); }
+  // (10-dic-2026) activos: se pinta al entrar y se vacia al salir (no deja montos en el DOM)
   try { renderTienes(); } catch(e) { console.error('lo que tienes',e); }
   if(CASA&&p==='papa'){ renderPestanaPapa(); if(Date.now()-ingresosLeidosEn>60000||ingresosPorRelear) releerIngresosPapa(false); }
   if(p==='noticias') abrirNoticias(); // carga perezosa: cache primero, refresco si esta viejo
@@ -12829,7 +12874,7 @@ function render() {
   // (28-oct-2026) una cartera recien creada abre sola el asistente, una vez por sesion (nunca con datos de la cache)
   if(!asisAuto&&datosCargados&&!cargaDesdeCache&&esCarteraNueva()&&!asisYaHecho()){ asisAuto=true; refrescar(()=>abrirAsistente()); }
   totalesInicio={fisico:totalFisico, tuyo:total, neto, tdc:tdcInicio, listo:true, bolsaPend, bolsaParcial:bolsaPend&&stocksConPrecio>0, bolsa:nvdaVal};
-  try { renderBalanceInicio(); renderTienes(); } catch(e) { console.error('lo que tienes',e); }
+  try { renderTienes(); } catch(e) { console.error('activos',e); }
   try { renderDebes(); } catch(e) { console.error('lo que debes',e); }
   try { renderSalud(); } catch(e) { console.error('salud',e); }
   try { renderVieneInicio(); } catch(e) { console.error('lo que viene',e); }
@@ -16030,9 +16075,9 @@ function calRenglonAgenda(x,k) {
     +'<div class="item-meta cal-ag-meta">aquí cierra tu estado de cuenta, aún no pagas · '+(x.deuda!==null?'hoy debes '+fmt(x.deuda)+' · ':'')
     +(x.mesesN?'entran '+fmt(x.meses)+' de '+(x.mesesN>1?x.mesesN+' compras':'tu compra')+' a meses · ':'')+escapeHtml(f)+'</div></div></div>';
   if(x.tipo==='cierre') return '<div class="item-row cal-ag cal-ag-cierre"><div><div class="item-cat">'+escapeHtml(x.nombre)+'</div>'
-    +'<div class="item-meta cal-ag-meta">te falta cerrar este préstamo: ya hiciste todos los pagos y según lo que anotaste debes '+fmt(x.monto)+'. Anota el pago que falta o ciérralo como ajustado en Lo que debes</div></div></div>';
+    +'<div class="item-meta cal-ag-meta">te falta cerrar este préstamo: ya hiciste todos los pagos y según lo que anotaste debes '+fmt(x.monto)+'. Anota el pago que falta o ciérralo como ajustado en Deudas</div></div></div>';
   if(x.tipo==='credito') return '<div class="item-row cal-ag"><div><div class="item-cat">'+escapeHtml(x.nombre)+'</div>'
-    +'<div class="item-meta cal-ag-meta">'+(x.atrasado?'se te pasó el pago '+x.num+' de '+x.n+' (tocaba el '+escapeHtml(parseFechaLocal(x.atrasado).toLocaleDateString('es-MX',{day:'numeric',month:'short'}))+')'+(x.mas>0?' y '+x.mas+' más'+' después':'')+', ¿ya lo hiciste? regístralo en Lo que debes':x.estado==='pendiente'?(k===hoyLocal()?'te toca hoy':'te tocaba')+' el pago '+x.num+' de '+x.n+', ¿ya lo hiciste? regístralo en Lo que debes':'pago '+x.num+' de '+x.n+' de tu préstamo')+' · '+escapeHtml(f)+'</div></div>'
+    +'<div class="item-meta cal-ag-meta">'+(x.atrasado?'se te pasó el pago '+x.num+' de '+x.n+' (tocaba el '+escapeHtml(parseFechaLocal(x.atrasado).toLocaleDateString('es-MX',{day:'numeric',month:'short'}))+')'+(x.mas>0?' y '+x.mas+' más'+' después':'')+', ¿ya lo hiciste? regístralo en Deudas':x.estado==='pendiente'?(k===hoyLocal()?'te toca hoy':'te tocaba')+' el pago '+x.num+' de '+x.n+', ¿ya lo hiciste? regístralo en Deudas':'pago '+x.num+' de '+x.n+' de tu préstamo')+' · '+escapeHtml(f)+'</div></div>'
     +'<div class="cal-ag-m">'+fmt(x.monto)+'</div></div>';
   // 'luego' la saca del aviso de Inicio: ahi ya no se le puede mandar
   const enInicio=Object.assign({},susLuegoMap(),susLuegoMem)[x.s.id]!==k.slice(0,7);
@@ -16724,7 +16769,7 @@ window.confirmarNuevaPersona = async function() {
   const existente=Object.keys(state.personas).find(k=>k.toLowerCase()===key.toLowerCase());
   // (23-nov-2026) con el mismo nombre que una persona quitada: se regresa, no se crea otra (la clave es la misma)
   if(existente&&personaQuitada(state.personas[existente])){
-    showToast('ya tenías a esa persona y la quitaste: regrésala desde «personas que quitaste», en Lo que debes');
+    showToast('ya tenías a esa persona y la quitaste: regrésala desde «personas que quitaste», en Deudas');
     window.cerrarModalPersona();
     const q=document.querySelector('.g-quitadas'); if(q){ q.open=true; try{ q.scrollIntoView({block:'center'}); }catch(e){} }
     return;
@@ -17454,8 +17499,8 @@ window.deshacerOpStock = async function(opId) {
 function enfocarFormStock() {
   const p=document.getElementById('stock-form-panel');
   if(!p) return;
-  // con el tablero apagado su pestaña queda oculta: navegar ahi rebotaria a Inicio
-  if(!dashboardEncendido()){ showToast('enciende «inversiones» en tu perfil para registrar operaciones de bolsa'); return; }
+  // con el tablero apagado no hay a donde ir: se enciende en Activos › largo plazo
+  if(!dashboardEncendido()){ showToast('enciende el tablero de inversiones en Activos, en «largo plazo», para registrar operaciones de bolsa'); return; }
   // el formulario vive en el tablero de inversiones (30-sep): primero se va a esa pestaña
   if(typeof showPage==='function') showPage('dashboard',true);
   const det=p.closest('details'); if(det) det.open=true; // el acordeon puede estar cerrado
@@ -18853,13 +18898,13 @@ const AYUDA_BASE = [
   {id:'meses', g:'anotar', p:'¿Cómo van las mensualidades a meses?', donde:'Movimientos › Registrar › Gasto', ir:'gasto', boton:'ir a registrar un gasto',
     r:['Anótala como gasto: en "Pagado con" elige tu tarjeta y marca "La compré a meses". Pon los meses y, si tiene intereses, la mensualidad; antes de registrar te dice cuánto te cuesta.', 'Cuenta como gasto completo ese día y tu tarjeta sube en cada corte. Si la traías de antes, usa "Anotar una compra a meses que ya traías", salvo que el saldo que pusiste de tu tarjeta ya incluya lo que falta: se contaría dos veces.'],
     claves:'meses msi mensualidad mensualidades diferido diferida'},
-  {id:'prestamo', g:'anotar', p:'¿Cómo anoto un préstamo o un crédito?', donde:'Lo que debes', ir:'deudas', boton:'ir a deudas', soloCreditos:true,
-    r:['En Lo que debes, en préstamos y créditos: cuánto te prestaron, el pago, cada cuándo y la tasa (con tres datos la app saca el cuarto).', 'De cada pago, el interés es gasto y el resto baja lo que debes (en una compra a plazos de tienda, todo es gasto). Lo que debes hoy sale ahí y en el Resumen. Tu siguiente pago sale en tu préstamo y en el calendario, en su día.'],
+  {id:'prestamo', g:'anotar', p:'¿Cómo anoto un préstamo o un crédito?', donde:'Deudas', ir:'creditos', boton:'ir a deudas', soloCreditos:true,
+    r:['En Deudas, en préstamos y créditos: cuánto te prestaron, el pago, cada cuándo y la tasa (con tres datos la app saca el cuarto).', 'De cada pago, el interés es gasto y el resto baja lo que debes (en una compra a plazos de tienda, todo es gasto). Lo que debes hoy sale ahí y en el Resumen. Tu siguiente pago sale en tu préstamo y en el calendario, en su día.'],
     claves:'prestamo prestamos credito creditos hipoteca hipotecario financiamiento'},
-  {id:'prestamo-pago', g:'anotar', p:'¿Cómo anoto que ya pagué una mensualidad de mi préstamo?', donde:'Lo que debes', ir:'deudas', boton:'ir a deudas', soloCreditos:true,
-    r:['En Lo que debes, en préstamos y créditos, abre tu préstamo y toca anotar el pago: eliges de qué cuenta salió, el monto (ya viene el del plan) y la fecha.', 'De ese pago, el interés cuenta como gasto y el resto baja lo que debes. No lo anotes otra vez como gasto en Movimientos: se contaría dos veces.'],
+  {id:'prestamo-pago', g:'anotar', p:'¿Cómo anoto que ya pagué una mensualidad de mi préstamo?', donde:'Deudas', ir:'creditos', boton:'ir a deudas', soloCreditos:true,
+    r:['En Deudas, en préstamos y créditos, abre tu préstamo y toca anotar el pago: eliges de qué cuenta salió, el monto (ya viene el del plan) y la fecha.', 'De ese pago, el interés cuenta como gasto y el resto baja lo que debes. No lo anotes otra vez como gasto en Movimientos: se contaría dos veces.'],
     claves:'mensualidad mensualidades abono abonar pague pagar pago prestamo credito hipoteca'},
-  {id:'pago-distinto', g:'anotar', p:'Pagué distinto a lo pactado en mi préstamo', donde:'Lo que debes', ir:'deudas', boton:'ir a deudas', soloCreditos:true,
+  {id:'pago-distinto', g:'anotar', p:'Pagué distinto a lo pactado en mi préstamo', donde:'Deudas', ir:'creditos', boton:'ir a deudas', soloCreditos:true,
     r:['Anota lo que de verdad pagaste: la app lo acepta y te avisa que fue distinto a lo pactado. En tu préstamo salen los pagos que no fueron lo del plan.', 'Cuando termines los pagos, si quedó algo por pagar o pagaste de más, la app te lo dice y lo cierras anotando el pago que falta o diciendo que quedó ajustado.'],
     claves:'pactado pacto acordado distinto diferente mas incompleto adelantado'},
   {id:'cal-ingresos', g:'ver', p:'Mi quincena no sale en el calendario', donde:'Calendario', ir:'calendario', boton:'ir al calendario',
@@ -18883,14 +18928,14 @@ const AYUDA_BASE = [
   {id:'suscripciones', g:'anotar', p:'¿Cómo anoto una suscripción o un pago fijo?', donde:'Movimientos › Suscripciones', ir:'suscripciones', boton:'ir a suscripciones',
     r:['Toca "+ Agregar suscripción" y llénala. El día que toca te aparece en inicio para registrarla, y tú confirmas cada cargo: si ese mes no la pagaste, no la registras.'],
     claves:'suscripcion suscripciones pago fijo mensual renta servicio recurrente cada mes domiciliado plataforma plataformas streaming netflix spotify musica peliculas'},
-  {id:'deudas', g:'anotar', p:'¿Cómo anoto lo que me deben o lo que debo?', donde:'Lo que debes', ir:'deudas', boton:'ir a deudas',
+  {id:'deudas', g:'anotar', p:'¿Cómo anoto lo que me deben o lo que debo?', donde:'Deudas › Con personas', ir:'deudas', boton:'ir a deudas',
     r:['Toca "+ Persona" para agregarla, elige "Me deben", "Me pagaron", "Yo debo" o "Le pagué", escribe el monto y toca "Registrar". Aquí se anota lo que debes o te deben entre personas.'],
     claves:'deuda deudas debo deben debe prestamo prestar preste prestaron presto amigo persona pagaron hermana hermano hijo hija mama papa familia'},
   // (24-nov-2026, Marcela) lo nuevo del 23-nov no tenia respuesta: quitar a una persona, la razon al cambiar un saldo y la calificacion del perfil
-  {id:'quitar-persona', g:'anotar', p:'¿Cómo quito a una persona de la lista?', donde:'Lo que debes', ir:'quitarPersona', boton:'ir a quitar a una persona',
-    r:['En Lo que debes, toca a la persona para abrir su tarjeta y, al final, toca "Quitar a esta persona de tus deudas". Deja de contar en lo que debes y en lo que te deben; sus movimientos se quedan, porque sí movieron tus cuentas.', 'Si te equivocaste, la regresas desde "Personas que quitaste", al final de Lo que debes.'],
+  {id:'quitar-persona', g:'anotar', p:'¿Cómo quito a una persona de la lista?', donde:'Deudas › Con personas', ir:'quitarPersona', boton:'ir a quitar a una persona',
+    r:['En Deudas, en «con personas», toca a la persona para abrir su tarjeta y, al final, toca "Quitar a esta persona de tus deudas". Deja de contar en lo que debes y en lo que te deben; sus movimientos se quedan, porque sí movieron tus cuentas.', 'Si te equivocaste, la regresas desde "Personas que quitaste", al final de «con personas».'],
     claves:'quitar quito quitarla quitarlo borrar borro eliminar persona personas regresar quitada quitaste'},
-  {id:'a-mano', g:'anotar', p:'Me pagaron un poco más o un poco menos, ¿cómo quedamos a mano?', donde:'Lo que debes', ir:'aMano', boton:'ir a deudas',
+  {id:'a-mano', g:'anotar', p:'Me pagaron un poco más o un poco menos, ¿cómo quedamos a mano?', donde:'Deudas › Con personas', ir:'aMano', boton:'ir a deudas',
     r:['Al anotar el pago en "Me pagaron" o "Le pagué", si el monto no deja la cuenta en cero exacto sale la casilla "Con este pago quedamos a mano". Márcala y lo que sobra o falta deja de contar. Tus cuentas se mueven solo con lo que de verdad se pagó.', 'Si no hubo pago, abre la tarjeta de la persona y toca "Dejar en cero". Sus movimientos se quedan; si borras ese pago, el ajuste se va con él.'],
     claves:'mano cero saldar saldamos centavos redondear quedamos'},
   {id:'tarjeta', g:'anotar', p:'¿Cómo anoto lo de mi tarjeta de crédito?', donde:'Movimientos › Registrar › Tarjeta', ir:'tarjeta', boton:'ir a mi tarjeta',
@@ -18936,8 +18981,8 @@ const AYUDA_BASE = [
   {id:'inversiones', g:'cuentas', p:'¿Dónde anoto mis inversiones?', donde:'Movimientos › Registrar › Inversión', ir:'inversion', boton:'ir a inversión',
     r:['Depende de qué sea. Si son acciones o fondos de la bolsa, en Registrar toca "Inversión": te lleva a "Bolsa · registrar operación", donde anotas lo que "Compré" o "Vendí" y ves cuánto ha subido. Si es una cajita, savings o algo que te paga intereses, agrégala como cuenta tipo "Cajita" con su tasa. Fundview solo lleva la cuenta: no compra ni vende nada.'],
     claves:'inversion inversiones invertido inverti pongo poner anoto registro donde cetes pagare fondo fondos savings cajita porcentaje porcentajes rendimiento rendimientos ganancia'},
-  {id:'bolsa', g:'cuentas', p:'¿Cómo anoto mis acciones?', donde:'Perfil › Mis cuentas › Qué pestañas ves', ir:'bolsa', boton:'ir a mis acciones',
-    r:['Enciende el tablero en "Qué pestañas ves". Sale la pestaña "Inversiones", y ahí, en "Bolsa · registrar operación", anotas lo que "Compré" o "Vendí". Fundview solo lleva la cuenta: no compra ni vende nada.'],
+  {id:'bolsa', g:'cuentas', p:'¿Cómo anoto mis acciones?', donde:'Activos › Largo plazo', ir:'bolsa', boton:'ir a mis acciones',
+    r:['En Activos, en "Largo plazo", enciende el tablero de inversiones. Ahí, en "Bolsa · registrar operación", anotas lo que "Compré" o "Vendí". Fundview solo lleva la cuenta: no compra ni vende nada.'],
     claves:'accion acciones bolsa inversion inversiones invertido inverti tablero compre vendi posicion portafolio dividendo'},
 
   {id:'total', g:'ver', p:'¿Dónde veo cuánto tengo en total?', donde:'Inicio', ir:'inicio', boton:'ir a inicio',
@@ -18962,21 +19007,21 @@ const AYUDA_BASE = [
     r:['En el Resumen y en una línea de Inicio: lo que ya tienes comprometido el mes que viene (suscripciones, préstamos y compras a meses) y, con tu promedio de tres meses, tus gastos fijos y lo que se puede ajustar. Ves hasta tres meses adelante.', 'Lo comprometido es exacto; lo demás es una estimación. Tu tarjeta sale aparte y no se suma: lo que compraste con ella ya está en tus promedios.'],
     claves:'proyeccion proyectar proximo siguiente futuro comprometido gastare'},
   // (10-dic-2026, junta con Georgette) lo que tienes y las inversiones a plazo
-  {id:'lo-que-tienes', g:'ver', p:'¿Dónde veo todo lo que tengo?', donde:'Lo que tienes', ir:'tienes', boton:'ir a lo que tienes',
-    r:['En "Lo que tienes": tus cuentas y tu efectivo, tus cajitas, tus inversiones a plazo, tu bolsa y lo que te deben, cada grupo con su total. Arriba, lo que tienes en total y, si debes algo, lo que te queda de patrimonio neto.', 'En Inicio, debajo del total, ves lo que tienes, lo que debes y su resta; un toque te lleva a cada pestaña. Lo que debes está en "Lo que debes".'],
+  {id:'lo-que-tienes', g:'ver', p:'¿Dónde veo todo lo que tengo?', donde:'Activos', ir:'tienes', boton:'ir a activos',
+    r:['En Activos, en "General", está todo junto: tus cuentas, tus cajitas, tus inversiones, tu bolsa y lo que te deben, con tu total arriba.', 'Las otras subpestañas separan cada cosa: bancos con rendimiento, inversiones a plazo, largo plazo (tu bolsa) y te deben. Lo que debes está en Deudas.'],
     claves:'tengo activos activo patrimonio neto todo mi dinero bienes'},
   {id:'cetes', g:'cuentas', p:'¿Cómo anoto una inversión a plazo o un pagaré?', donde:'Perfil › Mis cuentas › Agregar una cuenta', ir:'cetes', boton:'ir a agregar una inversión a plazo', soloPlazo:true,
     r:['En "Agregar una cuenta" elige "Inversión a plazo": pon lo que invertiste en "Saldo de hoy", la tasa anual, desde cuándo y cuándo vence. Fundview suma el interés simple día por día hasta que vence y ahí te avisa.', 'Al renovarla, abre su tarjeta en Inicio y pon la tasa y la fecha nuevas en "Renovar". Manda lo que diga tu banco o tu casa de bolsa.'],
     claves:'cetes cete pagare pagares plazo plazo fijo vence vencimiento inversion inversiones bonos gubernamental renovar reinvertir'},
   // (10-dic-2026, junta con Georgette) el gestor de deudas: hechos, nunca 'te conviene'
-  {id:'gestor-deudas', g:'ver', p:'¿En qué mes termino de pagar lo que debo?', donde:'Lo que debes', ir:'gestor', boton:'ir al gestor de deudas', soloGestor:true,
-    r:['Cuando tienes deudas, arriba de Lo que debes está el gestor: junta tus tarjetas, préstamos, compras a meses y lo que le debes a otras personas, y dice cuánto vas a terminar pagando con intereses y en qué mes quedas libre.', 'En tus tarjetas escribe la tasa y el pago mínimo de tu estado de cuenta. Si pones algo de más al mes, te dice cuánto antes terminas. Es una estimación: nada se paga ni se registra solo.'],
+  {id:'gestor-deudas', g:'ver', p:'¿En qué mes termino de pagar lo que debo?', donde:'Deudas › Gestor de deudas', ir:'gestor', boton:'ir al gestor de deudas', soloGestor:true,
+    r:['Cuando tienes deudas, en Deudas, en «gestor de deudas», está el gestor: junta tus tarjetas, préstamos, compras a meses y lo que le debes a otras personas, y dice cuánto vas a terminar pagando con intereses y en qué mes quedas libre.', 'En tus tarjetas escribe la tasa y el pago mínimo de tu estado de cuenta. Si pones algo de más al mes, te dice cuánto antes terminas. Es una estimación: nada se paga ni se registra solo.'],
     claves:'gestor libre terminar termino terminare liquidar acabar minimo'},
-  {id:'bola-nieve', g:'ver', p:'¿Qué es la bola de nieve?', donde:'Lo que debes', ir:'gestorEst', boton:'ir a la estrategia de pago', soloGestor:true,
-    r:['Es una forma de ordenar tus deudas: pagas primero la más chica y, cuando la terminas, lo que pagabas en ella pasa a la siguiente, sin dejar los pagos de las demás. Ves deudas terminadas más rápido.', 'En el gestor de deudas (arriba de Lo que debes, cuando tienes deudas) eliges entre «Bola de nieve» y «Avalancha»; debajo te dice cuánto pagarías de intereses con la otra.'],
+  {id:'bola-nieve', g:'ver', p:'¿Qué es la bola de nieve?', donde:'Deudas › Gestor de deudas', ir:'gestorEst', boton:'ir a la estrategia de pago', soloGestor:true,
+    r:['Es una forma de ordenar tus deudas: pagas primero la más chica y, cuando la terminas, lo que pagabas en ella pasa a la siguiente, sin dejar los pagos de las demás. Ves deudas terminadas más rápido.', 'En el gestor de deudas (en Deudas, cuando tienes deudas) eliges entre «Bola de nieve» y «Avalancha»; debajo te dice cuánto pagarías de intereses con la otra.'],
     claves:'bola nieve chica pequena primero orden estrategia'},
-  {id:'avalancha', g:'ver', p:'¿Qué es la avalancha?', donde:'Lo que debes', ir:'gestorEst', boton:'ir a la estrategia de pago', soloGestor:true,
-    r:['Es ordenar tus deudas por su tasa: pagas primero la que cobra más intereses y, al terminarla, lo que pagabas en ella pasa a la siguiente. Así se pagan menos intereses.', 'En el gestor de deudas (arriba de Lo que debes, cuando tienes deudas) eliges entre «Bola de nieve» y «Avalancha»; debajo te dice cuánto pagarías de intereses con la otra.'],
+  {id:'avalancha', g:'ver', p:'¿Qué es la avalancha?', donde:'Deudas › Gestor de deudas', ir:'gestorEst', boton:'ir a la estrategia de pago', soloGestor:true,
+    r:['Es ordenar tus deudas por su tasa: pagas primero la que cobra más intereses y, al terminarla, lo que pagabas en ella pasa a la siguiente. Así se pagan menos intereses.', 'En el gestor de deudas (en Deudas, cuando tienes deudas) eliges entre «Bola de nieve» y «Avalancha»; debajo te dice cuánto pagarías de intereses con la otra.'],
     claves:'avalancha tasa alta cara primero orden estrategia'},
   {id:'dos-pct', g:'ver', p:'¿Por qué salen dos porcentajes de lo que debo?', donde:'Resumen', ir:'salud', boton:'ir a mi salud financiera',
     r:['En el Resumen, lo que debes suma todo: tarjetas, compras a meses, préstamos y personas. Tu salud financiera y tu manejo del dinero miden lo que debes sin el saldo de tus tarjetas, porque una tarjeta se usa y se paga cada mes; por eso sale otro porcentaje.', 'Los dos son ciertos: el de tu salud financiera dice cuál es cuál.'],
@@ -19299,20 +19344,20 @@ const AYUDA_IR = {
   historial: () => { ayMov(); return ayEl('movimientos-historial'); },
   categorias: () => { showPage('movimientos', true); movSub('cats'); return ayEl('cats-admin-panel'); },
   suscripciones: () => { showPage('movimientos', true); movSub('sus'); return ayEl('sus-panel'); },
-  deudas: () => { showPage('deudas', true); return ayEl('deuda-persona').closest('.panel'); },
+  deudas: () => { showPage('deudas', true); deudasSub('personas'); return ayEl('deuda-persona').closest('.panel'); },
   // sin tarjeta encendida, primero hay que encenderla
   tarjeta: () => { if (ctaApagada('tarjeta') && ctaApagada('tarjetaRev')) { showToast('primero agrega tu tarjeta aquí'); return AYUDA_IR.ponerTarjeta(); } ayMov('tarjeta'); return ayEl('form-tarjeta-wrap'); },
   // (16-nov-2026) "agregar una cuenta" con el tipo "tarjeta de credito" ya elegido: solo navega y elige el tipo, no escribe nada
   ponerTarjeta: () => { ayMisCuentas(); const t = ayEl('cx-nuevo-tipo'); t.value = 'tarjeta'; t.dispatchEvent(new Event('change')); return ayEl('cx-nuevo-nombre').closest('.panel'); },
   agregar: () => { ayMisCuentas(); { const t = document.getElementById('cx-nuevo-tipo'); if (t && (t.value === 'bolsa' || t.value === 'tarjeta')) { t.value = 'banco'; t.dispatchEvent(new Event('change')); } } return ayEl('cx-nuevo-nombre').closest('.panel'); },
-  tienes: () => { showPage('tienes', true); return ayEl('tn-banda'); },
+  tienes: () => { actSubActual = 'general'; showPage('tienes', true); return ayEl('tn-banda'); },
   cetes: () => { ayMisCuentas(); const t = ayEl('cx-nuevo-tipo'); t.value = 'plazo'; t.dispatchEvent(new Event('change')); return ayEl('cx-nuevo-plazo'); },
   cajita: () => { ayMisCuentas(); const t = ayEl('cx-nuevo-tipo'); t.value = 'cajita'; t.dispatchEvent(new Event('change')); return t.closest('.field'); },
   fijas: () => { ayMisCuentas(); return document.querySelector('[data-cfg-cuentas]'); },
   calendario: () => { showPage('calendario', true); return document.getElementById('mov-cal'); },
   fondo: () => { abrirFondoNuevo(); return ayEl('fondo-nuevo'); },
   inversion: () => { if (ctaApagada('stocks')) return AYUDA_IR.cajita(); ayMov('inversion'); return ayEl('form-inversion-wrap'); },
-  bolsa: () => { if (dashboardEncendido()) { showPage('dashboard', true); return ayAbrir(ayEl('stock-op-btn')); } ayMisCuentas(); return ayEl('dashboard-toggle').closest('.panel'); },
+  bolsa: () => { actSubActual = ctaApagada('stocks') ? 'general' : 'largo'; if (dashboardEncendido()) { showPage('dashboard', true); return ayAbrir(ayEl('stock-op-btn')); } showPage('tienes', true); return document.querySelector('#tn-grupos [data-tn-ir="tablero"]') || ayEl('tn-banda'); },
   inicio: () => { showPage('inicio', true); return document.querySelector('.total-section'); },
   // la linea roja bajo el total, si hay deuda; si no, el total
   deuda: () => { showPage('inicio', true); const d = ayEl('total-deuda'); return d && !d.hidden && d.offsetParent !== null ? d : document.querySelector('.total-section'); },
@@ -19320,13 +19365,14 @@ const AYUDA_IR = {
   salud: () => { showPage('resumen', true); return ayEl('res-salud'); },
   proyeccion: () => { showPage('resumen', true); proyOffset = 1; refrescar(renderViene); return ayEl('res-proyeccion'); },
   // (10-dic-2026) sin deudas el gestor no sale: se señala Deudas
-  gestor: () => { showPage('deudas', true); const g = ayEl('gestor-deudas'); return g && !g.hidden ? g : ayEl('creditos-title'); },
-  gestorEst: () => { showPage('deudas', true); const g = ayEl('gestor-deudas'), e = g && !g.hidden && g.querySelector('.gd-est'); return e || (g && !g.hidden ? g : ayEl('creditos-title')); },
+  creditos: () => { showPage('deudas', true); deudasSub('gestor'); return ayEl('creditos-title'); },
+  gestor: () => { showPage('deudas', true); deudasSub('gestor'); const g = ayEl('gestor-deudas'); return g && !g.hidden ? g : ayEl('creditos-title'); },
+  gestorEst: () => { showPage('deudas', true); deudasSub('gestor'); const g = ayEl('gestor-deudas'), e = g && !g.hidden && g.querySelector('.gd-est'); return e || (g && !g.hidden ? g : ayEl('creditos-title')); },
   manejo: () => { ayPerfil(); return ayEl('score-panel'); },
   razon: () => { showPage('inicio', true); const d = ayAbrir(ayEl('manuales-btn')); return ayEl('saldos-razon') || d; },
   // (24-nov-2026) abre la tarjeta de la primera persona (como tocarla) y señala su boton; no lo aprieta. Sin personas, el panel de Deudas
-  aMano: () => { showPage('deudas', true); return ayEl('deuda-persona').closest('.panel'); },
-  quitarPersona: () => { showPage('deudas', true); const b = document.querySelector('#page-deudas .g-quitar-p'); if (!b) return ayEl('deuda-persona').closest('.panel'); const d = b.closest('.deuda-detail'); if (d) d.classList.add('open'); return b; },
+  aMano: () => { showPage('deudas', true); deudasSub('personas'); return ayEl('deuda-persona').closest('.panel'); },
+  quitarPersona: () => { showPage('deudas', true); deudasSub('personas'); const b = document.querySelector('#page-deudas .g-quitar-p'); if (!b) return ayEl('deuda-persona').closest('.panel'); const d = b.closest('.deuda-detail'); if (d) d.classList.add('open'); return b; },
   ganancia: () => { showPage('resumen', true); return ayAbrir(ayEl('res-utilidades')); },
   limite: () => { ayPerfil(); return ayAbrir(ayEl('limite-input')); },
   candado: () => { ayPerfil(); const d = ayEl('candado-acc'); if (d) d.open = true; return d; },
@@ -20046,19 +20092,18 @@ function dashboardEncendido() { return !ctaApagada('stocks') && !!(state.perfil 
 function aplicarVisibilidadDashboard() {
   aplicarVisibilidadAmigos();
   const on = dashboardEncendido();
-  const tab = document.getElementById('tab-dashboard');
-  if (tab) tab.hidden = !on;
-  // si lo apagas estando parado en esa pestaña, no puedes quedarte en una pagina
-  // que ya no existe en la barra
+  // (10-dic-2026) el tablero ya no es pestaña: es Activos › largo plazo. Si lo apagas estando en él, te quedas en esa subpestaña
+  // (que entonces enseña tu bolsa y la invitación a encenderlo)
   if (!on && document.getElementById('page-dashboard') &&
       document.getElementById('page-dashboard').classList.contains('active')) {
-    showPage('inicio');
+    showPage('tienes');
   }
   const off = document.getElementById('dash-off'), onEl = document.getElementById('dash-on');
   if (off && onEl) { off.classList.toggle('active', !on); onEl.classList.toggle('active', on); }
   if (typeof cxTipoTdc === 'function' && document.getElementById('cx-nuevo-tipo')) cxTipoTdc(); // el texto de "inversiones en bolsa" depende de esto
   try { refrescarBolsa(); } catch(e) { console.error('bolsa sin uso', e); }
   try { pintarInversion(); } catch(e) { console.error('inversion', e); }
+  try { renderTienes(); } catch(e) { console.error('activos', e); }   // (10-dic-2026) Activos › largo plazo dice si el tablero está encendido
 }
 window.setDashboard = async function(valor) {
   if (dashboardEncendido() === !!valor) return;      // ya esta asi: no escribir por gusto
@@ -23007,7 +23052,7 @@ function textoCoach(m) {
   // (22-nov-2026, Beto: "no hay que juzgar a la gente, pero si gratificarles cuando hagan algo bueno") en un mes dificil solo hechos,
   // sin veredicto ni advertencia, y se reconoce lo que si se hizo (apartar, abonar a una deuda). Lo bueno se celebra con nombre
   const aunAsi=(m.aporte||0)>0.005?'Aun así apartaste '+fmt(m.aporte)+'. ':'';
-  if(!gMed) return (esActual?'Va saliendo':'Salió')+' más de lo que '+(esActual?'ha entrado':'entró')+' ('+gPct.toFixed(0)+'% en gastos). Hay meses así: cuando entra menos, lo fijo se paga igual. '+aunAsi+(dondeVa?'Donde más se fue: '+dondeVa+'. ':'')+'Si la diferencia salió de tu tarjeta, en Lo que debes ves cuánto debes.';
+  if(!gMed) return (esActual?'Va saliendo':'Salió')+' más de lo que '+(esActual?'ha entrado':'entró')+' ('+gPct.toFixed(0)+'% en gastos). Hay meses así: cuando entra menos, lo fijo se paga igual. '+aunAsi+(dondeVa?'Donde más se fue: '+dondeVa+'. ':'')+'Si la diferencia salió de tu tarjeta, en Deudas ves cuánto debes.';
   // (22-nov-2026, code-reviewer) el gasto puede ir bien y aun asi, con los abonos a prestamos, salir mas de lo que entra: se dice
   if((m.abonos||0)>0.005&&m.totalG+m.abonos>m.totalI+0.005) return 'Abonaste '+fmt(m.abonos)+' a tus préstamos: eso baja lo que debes, aunque con eso '+(esActual?'va saliendo':'salió')+' más de lo que '+(esActual?'ha entrado':'entró')+'. Tus gastos fueron el '+gPct.toFixed(0)+'% de lo que entró. '+aunAsi+(dondeVa?'Donde más se fue: '+dondeVa+'.':'');
   if(gOk&&aOk) return '🎉 '+(esActual?('Este '+per+' va excelente'):('Fue un gran '+per))+': gastaste el '+gPct.toFixed(0)+'% de tus ingresos y '+textoAporte(m)+' — muy buen ritmo de ahorro e inversión.'+(infl?' Un dato: '+infl.cat+' fue arriba de tu promedio.':' Sigue así y diciembre llega solo.');
@@ -23711,31 +23756,70 @@ function tnFilaCuenta(r) {
     + (sub ? '<div class="item-meta' + (venc && venc.est !== 'corre' ? ' tn-aviso' : '') + '"><span class="tn-t">' + escapeHtml(sub) + '</span></div>' : '')
     + '</div><div class="tn-v">' + (r.monto === null ? '<span class="tn-t">sin tipo de cambio</span>' : fmt(r.monto)) + '</div></div>';
 }
+// (10-dic-2026, reacomodo de Beto) subpestañas de Activos y de Deudas, en memoria (cada carga abre en general y en el gestor)
+let actSubActual = 'general', deuSubActual = 'gestor';
+const ACT_SUBS = ['general', 'bancos', 'inversiones', 'largo', 'deben'];
+function pintarActTabs() {
+  document.querySelectorAll('.act-tabs .stab').forEach(b => { const es = b.dataset.act === actSubActual; b.classList.toggle('active', es); if (es) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+}
+window.activosSub = function(cual) {
+  if (!ACT_SUBS.includes(cual)) return;
+  actSubActual = cual;
+  const enTablero = document.getElementById('page-dashboard').classList.contains('active');
+  if (cual === 'largo' && dashboardEncendido()) { if (!enTablero) showPage('dashboard', true); else pintarActTabs(); return; }
+  if (enTablero) { showPage('tienes', true); return; }
+  pintarActTabs(); renderTienes();
+};
+function pintarDeuTabs() {
+  const gestor = document.getElementById('deu-sub-gestor'), pers = document.getElementById('deu-sub-personas'); if (!gestor || !pers) return;
+  gestor.hidden = deuSubActual !== 'gestor'; pers.hidden = deuSubActual !== 'personas';
+  [['gestor', 'deutab-gestor'], ['personas', 'deutab-personas']].forEach(([k, id]) => { const b = document.getElementById(id); if (!b) return; const es = k === deuSubActual; b.classList.toggle('active', es); if (es) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  // sin el gestor (Fundview hasta los terminos) la subpestaña solo tiene tus tarjetas y tus prestamos
+  const bg = document.getElementById('deutab-gestor'); if (bg && typeof CON_GESTOR !== 'undefined' && !CON_GESTOR) bg.textContent = CFG.multi ? 'Tarjetas y préstamos' : 'tarjetas y préstamos';
+}
+window.deudasSub = function(cual) {
+  if (cual !== 'gestor' && cual !== 'personas') return;
+  deuSubActual = cual; pintarDeuTabs();
+};
 function renderTienes() {
   const banda = document.getElementById('tn-banda'), cont = document.getElementById('tn-grupos');
   if (!banda || !cont) return;
   // un solo escucha (sin funciones globales nuevas): "agregar una inversion a plazo" lleva a agregar una cuenta con ese tipo elegido
-  if (!cont.dataset.listo) { cont.dataset.listo = '1'; cont.addEventListener('click', ev => { const b = ev.target.closest('[data-tn-ir="plazo"]'); if (!b) return; irAAgregarCuenta(); cxElegirTipo('plazo'); }); }
+  if (!cont.dataset.listo) { cont.dataset.listo = '1'; cont.addEventListener('click', ev => { const t = ev.target.closest('[data-tn-ir="tablero"]'); if (t) { encenderTableroLargo(t); return; } const b = ev.target.closest('[data-tn-ir="plazo"]'); if (!b) return; irAAgregarCuenta(); cxElegirTipo('plazo'); }); }
   if (!document.getElementById('page-tienes').classList.contains('active')) { banda.innerHTML = ''; cont.innerHTML = ''; return; }   // fuera de su pestaña no deja montos en el DOM
   if (!totalesInicio.listo) { banda.innerHTML = '<div class="item-meta">calculando…</div>'; cont.innerHTML = ''; return; }
-  const D = datosTienes();
-  banda.innerHTML = '<div class="section-title" style="margin-top:0">lo que tienes</div><div class="tn-gran">' + fmt(D.tienes) + '</div>'
+  const D = datosTienes(), sub = actSubActual;
+  const gk = k => D.grupos.find(x => x.k === k);
+  const SUB_TIT = {bancos: ['bancos con rendimiento', gk('cajitas').monto], inversiones: ['inversiones', gk('plazo').monto], largo: ['inversiones a largo plazo', gk('bolsa').monto], deben: ['lo que te deben', D.teDebenTot]};
+  if (sub === 'general') banda.innerHTML = '<div class="section-title" style="margin-top:0">tus activos</div><div class="tn-gran">' + fmt(D.tienes) + '</div>'
     + '<div class="tn-sub"><span class="tn-t">' + (D.bolsaPend ? 'Sin el precio de tu bolsa: cuando llegue, se suma. ' : '')
     + (D.cxPend ? 'Falta el tipo de cambio de una cuenta: cuando llegue, se suma. ' : '')
-    + (D.fondos > 0.005 ? 'Incluye ' + fmt(D.fondos) + ' apartado en tus fondos. ' : '')
-    + (D.debes > 0.005 ? 'Lo que debes son ' + fmt(D.debes) + ': te quedan ' + fmt(D.neto) + ' de patrimonio neto.' : 'No debes nada: todo esto es tuyo.')
+    + (D.fondos > 0.005 ? 'Incluye lo que apartaste en tus fondos. ' : '')
+    + (D.debes > 0.005 ? 'Tus deudas son ' + fmt(D.debes) + ': te quedan ' + fmt(D.neto) + ' de patrimonio neto.' : 'No debes nada: todo esto es tuyo.')
     + (D.seguro ? '' : ' Copia local, sin confirmar.') + '</span></div>';
+  else { const av = (sub === 'largo' && D.bolsaPend ? 'Sin el precio de tu bolsa: cuando llegue, se suma. ' : '') + ((sub === 'bancos' || sub === 'inversiones') && D.cxPend ? 'Falta el tipo de cambio de una cuenta: cuando llegue, se suma. ' : '') + (D.seguro ? '' : 'Copia local, sin confirmar.');
+    banda.innerHTML = '<div class="section-title" style="margin-top:0"><span class="tn-t">' + SUB_TIT[sub][0] + '</span></div><div class="tn-gran">' + fmt(SUB_TIT[sub][1]) + '</div>'
+    + (av ? '<div class="tn-sub"><span class="tn-t">' + av.trim() + '</span></div>' : ''); }
+  const ver = k => sub === 'general' || (sub === 'bancos' && k === 'cajitas') || (sub === 'inversiones' && k === 'plazo') || (sub === 'largo' && k === 'bolsa');
   const g = (titulo, cuerpo, pie) => '<section class="tn-grupo"><div class="section-title"><span class="tn-t">' + titulo + '</span></div><div class="panel">' + cuerpo + (pie || '') + '</div></section>';
   const pieTot = v => '<div class="tn-pie"><span><span class="tn-t">en total</span></span><span>' + fmt(v) + '</span></div>';
   let h = '';
   for (const gr of D.grupos) {
+    if (!ver(gr.k)) continue;
     if (gr.k === 'bolsa') {
-      if (!(gr.monto > 0.005) && !gr.pend) continue;
-      h += g(gr.t, '<div class="tn-fila"><div class="tn-n"><div class="item-cat"><span class="tn-t">tus acciones</span></div>' + (gr.pend ? '<div class="item-meta"><span class="tn-t">falta el precio de parte de tu bolsa</span></div>' : '') + '</div><div class="tn-v">' + fmt(gr.monto) + '</div></div>',
-        ctaApagada('stocks') ? '' : '<button type="button" class="volver-btn tn-ir" onclick="showPage(\'' + (document.getElementById('tab-dashboard') && !document.getElementById('tab-dashboard').hidden ? 'dashboard' : 'resumen') + '\', true)">ver tu bolsa</button>');
+      // el tablero encendido ya es esta subpestaña (showPage); aqui llega con el tablero apagado
+      const pie = ctaApagada('stocks') ? '' : dashboardEncendido() ? '<button type="button" class="volver-btn tn-ir" onclick="activosSub(\'largo\')">ver tu tablero de inversiones</button>' : '<button type="button" class="volver-btn tn-ir" data-tn-ir="tablero">encender el tablero de inversiones</button>';
+      if (!(gr.monto > 0.005) && !gr.pend) {
+        if (sub === 'largo') h += g('acciones en bolsa', '<div class="item-meta" style="padding:10px 0"><span class="tn-t">Aquí van tus acciones y fondos en bolsa. Enciende el tablero de inversiones para anotar lo que compras y vendes.</span></div>', pie);
+        continue;
+      }
+      h += g('acciones en bolsa', '<div class="tn-fila"><div class="tn-n"><div class="item-cat"><span class="tn-t">tus acciones</span></div>' + (gr.pend ? '<div class="item-meta"><span class="tn-t">falta el precio de parte de tu bolsa</span></div>' : '') + '</div><div class="tn-v">' + fmt(gr.monto) + '</div></div>',
+        sub === 'general' ? '<button type="button" class="volver-btn tn-ir" onclick="activosSub(\'largo\')">ver tu bolsa</button>' : pie);
       continue;
     }
     if (!gr.filas.length) {
+      if (gr.k === 'plazo' && sub === 'inversiones' && !document.querySelector('#cx-nuevo-tipo option[value="plazo"]')) h += g(gr.t, '<div class="item-meta" style="padding:10px 0"><span class="tn-t">Aquí van tus inversiones a plazo, como CETES o un pagaré. Pronto podrás agregarlas.</span></div>');
+      if (gr.k === 'cajitas' && sub === 'bancos') h += g(gr.t, '<div class="item-meta" style="padding:10px 0"><span class="tn-t">No tienes cajitas ni cuentas que den rendimiento con dinero.</span></div>');
       if (gr.k === 'plazo' && document.querySelector('#cx-nuevo-tipo option[value="plazo"]')) h += g(gr.t, '<div class="item-meta" style="padding:10px 0"><span class="tn-t">¿Tienes CETES o un pagaré? Agrégalo como «inversión a plazo»: la app suma su interés hasta que vence y te avisa.</span></div>',
         '<button type="button" class="volver-btn tn-ir" data-tn-ir="plazo">agregar una inversión a plazo</button>');
       continue;
@@ -23743,29 +23827,17 @@ function renderTienes() {
     const otroPlazo = gr.k === 'plazo' && document.querySelector('#cx-nuevo-tipo option[value="plazo"]') ? '<button type="button" class="volver-btn tn-ir" data-tn-ir="plazo">agregar otra inversión a plazo</button>' : '';
     h += g(gr.t, gr.filas.map(tnFilaCuenta).join(''), (gr.filas.length > 1 ? pieTot(gr.monto) : '') + otroPlazo);
   }
-  if (Math.abs(D.otros) >= 0.01) h += g('otros', '<div class="tn-fila"><div class="tn-n"><div class="item-cat"><span class="tn-t">lo que no cae en un grupo</span></div></div><div class="tn-v">' + fmt(D.otros) + '</div></div>');
-  if (D.aFavor > 0.005) h += g('saldo a favor', '<div class="tn-fila"><div class="tn-n"><div class="item-cat"><span class="tn-t">en tus tarjetas de crédito</span></div></div><div class="tn-v">' + fmt(D.aFavor) + '</div></div>');
-  if (D.fondos > 0.005) h += g('tus fondos', '<div class="tn-fila"><div class="tn-n"><div class="item-cat"><span class="tn-t">apartado dentro de tus cuentas</span></div><div class="item-meta"><span class="tn-t">ya va dentro de los grupos de arriba: no se suma dos veces</span></div></div><div class="tn-v">' + fmt(D.fondos) + '</div></div>',
-    !document.getElementById('tab-fondo') || document.getElementById('tab-fondo').hidden ? '' : '<button type="button" class="volver-btn tn-ir" onclick="showPage(\'fondo\', true)">ver tus fondos</button>');
+  if (sub === 'general' && Math.abs(D.otros) >= 0.01) h += g('otros', '<div class="tn-fila"><div class="tn-n"><div class="item-cat"><span class="tn-t">lo que no cae en un grupo</span></div></div><div class="tn-v">' + fmt(D.otros) + '</div></div>');
+  if (sub === 'general' && D.aFavor > 0.005) h += g('saldo a favor', '<div class="tn-fila"><div class="tn-n"><div class="item-cat"><span class="tn-t">en tus tarjetas de crédito</span></div></div><div class="tn-v">' + fmt(D.aFavor) + '</div></div>');
   // lo que te deben: cuentas por cobrar, con su tasa y a que ritmo te pagan (hechos, sin juzgar)
   const filaDeben = r => '<div class="tn-fila"><div class="tn-n"><div class="item-cat">' + escapeHtml(r.nombre) + '</div><div class="item-meta"><span class="tn-t">'
     + (r.tasa ? 'con ' + r.tasa.pct + '% ' + (r.tasa.per === 'mes' ? 'al mes' : 'anual') + ' · ' : '')
     + (r.ritmo && r.ritmo.mes ? 'a ese ritmo (unos ' + fmt(r.ritmo.ritmo) + ' al mes) te termina de pagar en ' + gdMesLargo(r.ritmo.mes) : r.ritmo ? 'te paga unos ' + fmt(r.ritmo.ritmo) + ' al mes' : 'sin pagos en los últimos meses')
     + '</span></div></div><div class="tn-v">' + fmt(r.monto) + '</div></div>';
-  h += g('lo que te deben', D.teDeben.length ? D.teDeben.map(filaDeben).join('') + (D.teDeben.length > 1 ? pieTot(D.teDebenTot) : '')
+  if (sub === 'general' || sub === 'deben') h += g('lo que te deben', D.teDeben.length ? D.teDeben.map(filaDeben).join('') + (D.teDeben.length > 1 ? pieTot(D.teDebenTot) : '')
       : '<div class="item-meta" style="padding:10px 0"><span class="tn-t">Nadie te debe nada.</span></div>',
-    '<button type="button" class="volver-btn tn-ir" onclick="showPage(\'deudas\', true)">anotar un préstamo a alguien</button>');
+    '<button type="button" class="volver-btn tn-ir" onclick="showPage(\'deudas\', true); deudasSub(\'personas\')">anotar un préstamo a alguien</button>');
   cont.innerHTML = h;
-}
-// Inicio: lo que tienes, lo que debes y la resta (un toque lleva a cada pestaña). Con la copia local o la bolsa sin precio, lo dice
-function renderBalanceInicio() {
-  const el = document.getElementById('inicio-balance'); if (!el) return;
-  if (!totalesInicio.listo) { el.hidden = true; el.innerHTML = ''; return; }
-  const D = datosTienes();
-  const fila = (cls, t, v, ir) => '<' + (ir ? 'button type="button" onclick="showPage(\'' + ir + '\', true)"' : 'div') + ' class="tn-ini-fila ' + cls + '"><span><span class="tn-t">' + t + '</span></span><span><span class="tn-v">' + v + '</span>' + (ir ? '<span class="tn-ini-chev" aria-hidden="true">›</span>' : '') + '</span></' + (ir ? 'button' : 'div') + '>';
-  el.innerHTML = fila('tn-tienes', 'lo que tienes', fmt(D.tienes), 'tienes') + fila('tn-debes', 'lo que debes', D.debes > 0.005 ? '−' + fmt(D.debes) : fmt(0), 'deudas')
-    + fila('tn-neto', (D.fondos > 0.005 ? 'patrimonio neto con tus fondos' : 'patrimonio neto') + (D.bolsaPend ? ', sin el precio de tu bolsa' : '') + (D.cxPend ? ', sin una cuenta en otra moneda' : '') + (D.seguro ? '' : ' · copia local, sin confirmar'), fmt(D.neto));
-  el.hidden = false;
 }
 
 // ── LO QUE VIENE (10-dic-2026, la idea del papa; plan del 9-dic, parte 1) ──
